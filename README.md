@@ -1,6 +1,6 @@
 # Kreavo
 
-Kreavo adalah platform etalase untuk kreator dan penyedia jasa. Fondasi P0 menjalankan dua etalase sintetis dalam satu Cloudflare Worker. Katalog dan revisi terbit dibaca dari D1. Demo ini bersifat baca saja.
+Kreavo adalah platform etalase untuk kreator dan penyedia jasa. Fondasi P0 menjalankan dua etalase sintetis dalam satu Cloudflare Worker. Katalog dan revisi terbit dibaca dari D1. Demo publik memakai data sintetis. Simulator interaktif memperagakan katalog, pilihan warna, dan penerbitan di browser.
 
 ## Jalankan lokal
 
@@ -35,7 +35,8 @@ flowchart TB
 
 | Rute | Fungsi |
 | --- | --- |
-| `/` dan `/app` | Shell React baca saja. |
+| `/` | Landing page dan demo dengan animasi otomatis yang dapat dijeda. |
+| `/app` | Simulator interaktif untuk katalog, pilihan warna, dan penerbitan. |
 | `/api/v1/health` | Pemeriksaan proses Worker tanpa kueri D1. |
 | `/api/v1/ready` | Pemeriksaan akses Worker ke skema D1. |
 | `/t/:slug` | Etalase SSR dari revisi yang telah terbit. |

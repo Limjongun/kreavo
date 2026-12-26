@@ -47,6 +47,7 @@ test('Kreavo serves published tenants from a fresh local D1 database', { timeout
       assert.equal(shell.status, 200);
       assert.equal(shell.headers.get('X-Robots-Tag'), 'noindex, nofollow');
       const html = await shell.text();
+      assert.match(html, /href="\/theme\.css"/);
       const script = html.match(/src="(\/assets\/[^"]+\.js)"/)?.[1];
       assert.ok(script, 'React shell points to a built asset');
       assert.equal((await get(script)).status, 200);
@@ -75,11 +76,24 @@ test('Kreavo serves published tenants from a fresh local D1 database', { timeout
     assert.equal(storefront.headers.get('X-Robots-Tag'), 'noindex, nofollow');
     assert.match(storefront.headers.get('Content-Security-Policy'), /frame-ancestors/);
     const html = await storefront.text();
+    assert.match(html, /^<!doctype html>/i);
+    assert.match(html, /href="\/theme\.css"/);
     assert.match(html, /Desain untuk kerja kreatif/);
     assert.doesNotMatch(html, /Judul draf internal|Konsultasi Layout|Penawaran Draf/);
     assert.equal((await get('/t/studio-larik/p/paket-vektor')).status, 200);
     assert.equal((await get('/t/studio-larik', { method: 'HEAD' })).status, 200);
-    assert.equal((await get('/storefront.css')).status, 200);
+    for (const path of ['/theme.css', '/storefront.css']) {
+      const css = await get(path);
+      assert.equal(css.status, 200, path);
+      assert.match(css.headers.get('Content-Type'), /^text\/css/);
+      await css.body.cancel();
+    }
+    for (const path of ['/media/studio-larik.webp', '/media/ruang-rakit.webp']) {
+      const cover = await get(path);
+      assert.equal(cover.status, 200, path);
+      assert.equal(cover.headers.get('Content-Type'), 'image/webp');
+      await cover.body.cancel();
+    }
 
     for (const path of [
       '/t/studio-larik/p/konsultasi-layout', '/t/studio-larik/p/paket-rahasia',
