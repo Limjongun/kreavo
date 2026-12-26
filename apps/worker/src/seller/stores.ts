@@ -21,6 +21,7 @@ export const storeForm = z.strictObject({
 
 export const draftForm = z.strictObject({
   ...profileFields,
+  focus: z.union([storeFocus, z.literal('')]).optional(),
   title: z.string().trim().min(1).max(120),
   accent: z.enum(['violet', 'forest']),
   revision: z.string().regex(/^(0|[1-9][0-9]{0,14})$/).transform(Number),
@@ -111,9 +112,13 @@ export async function createStore(db: D1Database, userId: string, input: z.infer
 }
 
 export async function saveDraft(db: D1Database, store: SellerStore, userId: string, input: z.infer<typeof draftForm>) {
+  const focus = input.focus === undefined ? store.config.profile?.focus : input.focus || undefined;
+  const profile = store.config.profile || focus || input.name !== store.name
+    ? { name: input.name, focus }
+    : undefined;
   const config = JSON.stringify(storefrontConfig.parse({
     ...store.config,
-    profile: { name: input.name, focus: input.focus },
+    profile,
     theme: { accent: input.accent },
     hero: { title: input.title, description: input.description },
   }));

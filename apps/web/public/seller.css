@@ -73,7 +73,7 @@
 .mode-fieldset legend { padding: 0; margin-bottom: .61rem; font-size: 1.02rem; font-weight: 750; }
 .onboard-step .mode-fieldset legend { font-size: clamp(1.25rem, 3vw, 1.72rem); letter-spacing: -.047em; }
 .mode-grid, .theme-choices { display: grid; gap: .55rem; }
-.compact-modes .mode-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.compact-modes .mode-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .theme-choices { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .mode-choice { display: flex; align-items: center; gap: .53rem; padding: .64rem .74rem; border: 1px solid var(--line); border-radius: .68rem; min-height: 47px; cursor: pointer; background: #f6f8fd; font-size: .87rem; }
 .mode-choice:has(input:checked) { background: #eaf0ff; border-color: var(--royal); box-shadow: inset 0 0 0 1px var(--royal); }

@@ -223,8 +223,8 @@ async function verifySeller(get, base, command) {
   const editor = await page(pathA + '/edit', aCurrent);
   assert.equal(editor.status, 200);
   assert.match(await editor.text(), /value="Toko A"/);
-  const draft = { name: 'Studio A', title: 'Judul baru', description: 'Draf privat terbaru.',
-    focus: 'services', accent: 'forest', revision: '1' };
+  const draft = { name: 'Toko A', title: 'Judul baru', description: 'Draf privat terbaru.',
+    focus: '', accent: 'forest', revision: '1' };
 
   for (const suffix of ['/edit', '/preview', '/account']) {
     assert.equal((await page(pathA + suffix, b)).status, 404);
@@ -240,7 +240,7 @@ async function verifySeller(get, base, command) {
   assert.deepEqual(writes.map(response => response.status).sort(), [303, 409]);
   assert.match(await writes.find(response => response.status === 409).text(), /Draf berubah/);
   const dashboard = await page(pathA, aCurrent);
-  assert.match(await dashboard.text(), /<h1>Studio A<\/h1>/);
+  assert.match(await dashboard.text(), /<h1>Toko A<\/h1>/);
   const preview = await page(pathA + '/preview?device=mobile', aCurrent);
   assert.equal(preview.status, 200);
   assert.equal(preview.headers.get('Cache-Control'), 'no-store');
@@ -315,6 +315,7 @@ async function verifyPublication({ get, page, post, command, base, pathA, pathB,
   assert.equal(v1.active, 1);
   const snapshot = await publicStore('toko-a');
   assert.deepEqual(snapshot.config, JSON.parse(v1.config));
+  assert.equal(snapshot.config.profile, undefined, 'Editing a legacy draft must not add an unselected focus');
   const publishedPage = await page(publish + '?result=published', a);
   const publishedHtml = await publishedPage.text();
   assert.match(publishedHtml, /Etalase berhasil diterbitkan/);

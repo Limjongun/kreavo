@@ -96,9 +96,13 @@ export function ModeChoices({ value, errors, compact = false }: { value?: string
   return <fieldset class={'mode-fieldset' + (compact ? ' compact-modes' : '')}>
     <legend>{compact ? 'Fokus toko' : 'Apa yang akan kamu tawarkan?'}</legend>
     <div class="mode-grid">
+      {compact && <label class="mode-choice">
+        <input type="radio" name="focus" value="" checked={!value} required />
+        <span><strong>Belum dipilih</strong></span>
+      </label>}
       {Object.entries(storeModes).map(([key, mode]) =>
         <label class="mode-choice" key={key}>
-          <input type="radio" name="focus" value={key} checked={(value ?? 'hybrid') === key} required aria-describedby={errors.focus ? 'error-focus' : undefined} />
+          <input type="radio" name="focus" value={key} checked={(value ?? (compact ? '' : 'hybrid')) === key} required aria-describedby={errors.focus ? 'error-focus' : undefined} />
           <span class="mode-icon" aria-hidden="true">{mode.icon}</span>
           <span><strong>{mode.label}</strong>{!compact && <small>{mode.hint}</small>}</span>
         </label>

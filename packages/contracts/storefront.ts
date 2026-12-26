@@ -11,7 +11,7 @@ export const storefrontConfig = z.strictObject({
   }),
   profile: z.strictObject({
     name: z.string().trim().min(1).max(100),
-    focus: storeFocus,
+    focus: storeFocus.optional(),
   }).optional(),
   hero: z.strictObject({
     title: z.string().trim().min(1).max(120),
