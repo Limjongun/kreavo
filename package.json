@@ -1,0 +1,36 @@
+{
+  "name": "kreavo",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@11.25.0",
+  "engines": {
+    "node": ">=24.0.0 <25"
+  },
+  "scripts": {
+    "build": "vite build apps/web",
+    "typecheck": "tsc --noEmit -p apps/worker/tsconfig.json && tsc --noEmit -p apps/web/tsconfig.json",
+    "dev": "wrangler dev --config wrangler.local.jsonc --local --ip 127.0.0.1",
+    "db:migrate": "wrangler d1 migrations apply kreavo-local --config wrangler.local.jsonc --local",
+    "db:seed": "wrangler d1 execute kreavo-local --config wrangler.local.jsonc --local --file seeds/demo.sql",
+    "test": "pnpm build && node --test scripts/smoke.test.mjs",
+    "trial:migrate": "wrangler d1 migrations apply kreavo-trial -c wrangler.jsonc --remote",
+    "trial:seed": "wrangler d1 execute kreavo-trial -c wrangler.jsonc --remote --file seeds/demo.sql",
+    "trial:deploy": "pnpm build && wrangler deploy -c wrangler.jsonc"
+  },
+  "dependencies": {
+    "hono": "5.0.6",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "5.20261223.1",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "6.4.0",
+    "typescript": "7.1.2",
+    "vite": "8.4.6",
+    "wrangler": "4.177.0"
+  }
+}

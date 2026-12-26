@@ -46,7 +46,7 @@ D1 menyimpan toko, keanggotaan, draf, revisi dan katalog. Routing publik mencari
 
 ## Cloudflare trial
 
-`wrangler.local.jsonc` menggunakan D1 lokal. `wrangler.trial.jsonc` menggunakan Worker dan database `kreavo-trial` yang terpisah. Trial dirancang untuk Workers Free dan memakai subdomain `workers.dev`. Resource yang dibutuhkan hanya Worker, Static Assets dan D1. Seluruh tenant memakai deployment yang sama.
+`wrangler.local.jsonc` menggunakan D1 lokal. `wrangler.jsonc` menggunakan Worker dan database `kreavo-trial` yang terpisah. Trial dirancang untuk Workers Free dan memakai subdomain `workers.dev`. Resource yang dibutuhkan hanya Worker, Static Assets dan D1. Seluruh tenant memakai deployment yang sama.
 
 Jalankan dari akun Cloudflare yang memiliki database trial dan kuota Free yang tersedia.
 
@@ -57,3 +57,4 @@ pnpm trial:deploy
 ```
 
 CI menjalankan verifikasi lokal. Deployment dapat dijalankan dengan Wrangler atau dihubungkan melalui Workers Builds dengan deploy command `pnpm trial:deploy`.
+
