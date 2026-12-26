@@ -10,13 +10,17 @@
       "/",
       "/app",
       "/api/*",
+      "/seller",
+      "/seller/*",
+      "/auth/*",
       "/t/*"
     ]
   },
   "name": "kreavo-trial",
   "workers_dev": true,
   "vars": {
-    "APP_ENV": "trial"
+    "APP_ENV": "trial",
+    "APP_ORIGIN": "https://kreavo-trial.ekoalem55.workers.dev"
   },
   "d1_databases": [
     {

@@ -1,18 +1,16 @@
-import { Hono, type Context } from 'hono';
+import { Hono } from 'hono';
 import { requestId } from 'hono/request-id';
 import { secureHeaders } from 'hono/secure-headers';
 import { findPublicStorefront } from './stores/repository';
 import { Notice, StoreView } from './stores/view';
 
-type Env = {
-  Bindings: { DB: D1Database; ASSETS: Fetcher; APP_ENV: 'local' | 'trial' };
-  Variables: { requestId: string };
-};
-type RequestContext = Context<Env>;
+import type { Env, RequestContext } from './env';
+import { seller } from './seller/routes';
 
 const app = new Hono<Env>();
 app.use('*', requestId({ headerName: '' }));
 app.use('*', secureHeaders({
+  overwrite: false,
   contentSecurityPolicy: {
     defaultSrc: ["'self'"],
     objectSrc: ["'none'"],
@@ -48,7 +46,9 @@ app.get('/api/v1/health', c => c.json({
 }));
 
 app.get('/api/v1/ready', async c => {
-  await c.env.DB.prepare('SELECT id FROM stores LIMIT 1').first();
+  await c.env.DB.prepare(`
+    SELECT (SELECT id FROM stores LIMIT 1), (SELECT token_hash FROM seller_sessions LIMIT 1)
+  `).first();
   return c.json({ data: { status: 'ready', database: 'ready' }, requestId: c.get('requestId') });
 });
 
@@ -74,6 +74,8 @@ async function renderShell(c: RequestContext) {
   // The asset response has immutable headers, so copy them before middleware runs.
   return new Response(asset.body, asset);
 }
+
+app.route('/', seller);
 
 app.get('/', renderShell);
 app.get('/app', renderShell);

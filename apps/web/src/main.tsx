@@ -23,15 +23,14 @@ function Brand() {
   return <a className="brand" href="/" aria-label="Kreavo, beranda"><span className="brand-mark" aria-hidden="true" />kreavo</a>;
 }
 
-function Header({ app }: { app: boolean }) {
+function Header() {
   return <header className="container site-nav">
     <Brand />
     <nav aria-label="Navigasi utama">
       <a href="/#cara-kerja">Cara kerja</a>
       <a href="/#etalase">Contoh etalase</a>
     </nav>
-    {app ? <a className="button button-outline" href="/">← Beranda</a>
-      : <a className="button button-dark" href="/app">Coba demo <span aria-hidden="true">↗</span></a>}
+    <a className="button button-dark" href="/seller">Ruang seller <span aria-hidden="true">↗</span></a>
   </header>;
 }
 
@@ -39,7 +38,7 @@ function Footer() {
   return <footer className="container site-footer">
     <Brand />
     <p>Etalase digital untuk produk dan jasa.</p>
-    <a href="/#etalase" className="quiet-link">Lihat etalase <span aria-hidden="true">↗</span></a>
+    <a href="/seller" className="quiet-link">Ruang seller <span aria-hidden="true">↗</span></a>
   </footer>;
 }
 
@@ -65,7 +64,7 @@ function StoreShowcase() {
 
 function LandingPage() {
   return <>
-    <Header app={false} />
+    <Header />
     <main>
       <section className="container hero" aria-labelledby="hero-title">
         <div className="hero-copy">
@@ -106,7 +105,7 @@ function LandingPage() {
 
 function DemoPage() {
   return <>
-    <Header app />
+    <Header />
     <main className="container app-page">
       <div className="app-intro">
         <a className="quiet-link" href="/">← Beranda</a>

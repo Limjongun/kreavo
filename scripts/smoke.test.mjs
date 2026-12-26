@@ -6,12 +6,13 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
 
-test('Kreavo serves published tenants from a fresh local D1 database', { timeout: 60_000 }, async t => {
+test('Kreavo isolates public and seller routes with fresh D1 data', { timeout: 90_000 }, async t => {
   const persistence = await mkdtemp(join(tmpdir(), 'kreavo-test-'));
   const wrangler = 'node_modules/wrangler/bin/wrangler.js';
   const config = ['-c', 'wrangler.local.jsonc', '--local', '--persist-to', persistence];
+  const env = { ...process.env, WRANGLER_SEND_METRICS: 'false', WRANGLER_HIDE_BANNER: 'true' };
   const command = (...args) => execFileSync(process.execPath, [wrangler, ...args, ...config], {
-    stdio: 'pipe', timeout: 20_000,
+    env, stdio: 'pipe', timeout: 20_000,
   });
   let server;
   let output = '';
@@ -24,7 +25,7 @@ test('Kreavo serves published tenants from a fresh local D1 database', { timeout
       "UPDATE stores SET published_revision_id = 'demo-revision-ruang' WHERE id = 'demo-store-larik'"),
     /FOREIGN KEY constraint failed/i);
 
-    server = spawn(process.execPath, [wrangler, 'dev', '--ip', '127.0.0.1', '--port', '0', '--inspector-port', '0', ...config]);
+    server = spawn(process.execPath, [wrangler, 'dev', '--ip', '127.0.0.1', '--port', '0', '--inspector-port', '0', ...config], { env });
     server.stderr.on('data', chunk => { output += chunk; });
     const base = await new Promise((resolve, reject) => {
       const timer = setTimeout(() => reject(new Error('Local Worker did not start in time')), 20_000);
@@ -103,6 +104,7 @@ test('Kreavo serves published tenants from a fresh local D1 database', { timeout
       assert.equal((await get(path)).status, 404, path);
     }
     assert.equal((await get('/api/v1/public/stores/studio-larik', { method: 'POST' })).status, 404);
+    await verifySeller(get, base, command);
   } catch (error) {
     if (output) t.diagnostic(output);
     throw error;
@@ -118,3 +120,107 @@ test('Kreavo serves published tenants from a fresh local D1 database', { timeout
     }
   }
 });
+
+async function verifySeller(get, base, command) {
+  const post = (path, data, cookie, origin = base) => get(path, {
+    method: 'POST',
+    redirect: 'manual',
+    headers: { Origin: origin, ...(cookie ? { Cookie: cookie } : {}) },
+    body: new URLSearchParams(data),
+  });
+  const enter = async persona => {
+    const response = await post('/auth/local', { persona });
+    assert.equal(response.status, 303);
+    const header = response.headers.get('Set-Cookie');
+    assert.match(header, /^kreavo-local-seller=[a-f0-9]{64};/);
+    assert.match(header, /HttpOnly/i);
+    assert.match(header, /SameSite=Lax/i);
+    assert.match(header, /Max-Age=28800/i);
+    return header.split(';')[0];
+  };
+  const profile = (slug, name) => ({
+    slug, name, description: 'Deskripsi toko contoh.', terms: 'kreavo-trial-v1',
+  });
+  const page = (path, cookie) => get(path, { headers: { Cookie: cookie }, redirect: 'manual' });
+
+  const loginPage = await get('/seller');
+  assert.equal(loginPage.headers.get('Referrer-Policy'), 'same-origin');
+  assert.match(await loginPage.text(), /Masuk sebagai Seller A/);
+  assert.equal((await post('/auth/local', { persona: 'seller-a' }, null, 'https://example.com')).status, 403);
+  assert.equal((await post('/auth/local', { persona: 'seller-fake' })).status, 422);
+  assert.equal((await post('/seller/stores', profile('toko-uji', 'Toko Uji'))).status, 303);
+  assert.equal((await post('/auth/google/start', {})).status, 404);
+
+  const firstCookie = await enter('seller-a');
+  const a = await enter('seller-a');
+  const b = await enter('seller-b');
+  assert.notEqual(firstCookie, a);
+  assert.notEqual(a, b);
+  const rotated = await post('/auth/local', { persona: 'seller-a' }, firstCookie);
+  const aCurrent = rotated.headers.get('Set-Cookie').split(';')[0];
+  assert.match(await (await page('/seller', firstCookie)).text(), /Masuk sebagai seller/);
+  assert.match(await (await page('/seller', aCurrent)).text(), /Buat toko pertamamu/);
+
+  assert.equal((await post('/seller/stores', profile('admin', 'Alamat Dicadangkan'), aCurrent)).status, 422);
+  assert.equal((await post('/seller/stores', { ...profile('toko-a', 'Toko A'), terms: '' }, aCurrent)).status, 422);
+  assert.equal((await post('/seller/stores', { ...profile('toko-a', 'Toko A'), owner_user_id: 'demo-user-larik' }, aCurrent)).status, 422);
+  assert.equal((await post('/seller/stores', profile('toko-a', 'Toko A'), aCurrent, 'https://example.com')).status, 403);
+
+  const createA = await post('/seller/stores', profile('toko-a', 'Toko A'), aCurrent);
+  assert.equal(createA.status, 303);
+  const pathA = createA.headers.get('Location');
+  assert.match(pathA, /^\/seller\/stores\/[a-f0-9-]{36}$/);
+  assert.equal((await post('/seller/stores', profile('toko-a', 'Toko B'), b)).status, 409);
+  assert.equal((await post('/seller/stores', profile('toko-lain', 'Toko Lain'), aCurrent)).status, 409);
+
+  const repeated = await Promise.all([
+    post('/seller/stores', profile('toko-b', 'Toko B'), b),
+    post('/seller/stores', profile('toko-b', 'Toko B'), b),
+  ]);
+  const pathB = repeated[0].headers.get('Location');
+  for (const response of repeated) {
+    assert.equal(response.status, 303);
+    assert.equal(response.headers.get('Location'), pathB);
+  }
+  assert.notEqual(pathA, pathB);
+
+  for (const [path, owner, outsider, name] of [[pathA, aCurrent, b, 'Toko A'], [pathB, b, aCurrent, 'Toko B']]) {
+    const own = await page(path, owner);
+    assert.equal(own.status, 200);
+    assert.match(await own.text(), new RegExp('<h1>' + name + '</h1>'));
+    assert.equal(own.headers.get('Cache-Control'), 'no-store');
+    const other = await page(path, outsider);
+    assert.equal(other.status, 404);
+    assert.doesNotMatch(await other.text(), new RegExp(name));
+    assert.equal((await page(path, '')).status, 303);
+  }
+
+  for (const slug of ['toko-a', 'toko-b']) {
+    assert.equal((await get('/t/' + slug)).status, 404);
+    assert.equal((await get('/api/v1/public/stores/' + slug)).status, 404);
+  }
+  const db = JSON.parse(command('d1', 'execute', 'kreavo-local', '--json', '--command', `
+    SELECT s.slug, s.status, s.published_revision_id AS published, m.role,
+           d.revision_no AS draft, t.version AS terms
+    FROM stores AS s
+    JOIN store_members AS m ON m.store_id = s.id AND m.user_id = s.owner_user_id
+    JOIN store_drafts AS d ON d.store_id = s.id
+    JOIN seller_terms_acceptances AS t ON t.user_id = s.owner_user_id
+    WHERE s.slug IN ('toko-a', 'toko-b') ORDER BY s.slug
+  `).toString());
+  assert.deepEqual(db[0].results, ['toko-a', 'toko-b'].map(slug =>
+    ({ slug, status: 'DRAFT', published: null, role: 'OWNER', draft: 1, terms: 'kreavo-trial-v1' })));
+
+  assert.equal((await post('/auth/logout', {}, aCurrent, 'https://example.com')).status, 403);
+  assert.equal((await post('/auth/logout', {}, aCurrent)).status, 303);
+  assert.equal((await page(pathA, aCurrent)).status, 303);
+  assert.equal((await page(pathB, b)).status, 200);
+
+  const stored = JSON.parse(command('d1', 'execute', 'kreavo-local', '--json', '--command',
+    'SELECT token_hash FROM seller_sessions').toString())[0].results;
+  assert.ok(stored.length > 0);
+  const rawB = b.split('=')[1];
+  assert.ok(stored.every(({ token_hash }) => token_hash.length === 64 && token_hash !== rawB));
+  command('d1', 'execute', 'kreavo-local', '--command', 'UPDATE seller_sessions SET expires_at = unixepoch() - 1');
+  assert.equal((await page(pathB, b)).status, 303);
+}
