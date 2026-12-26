@@ -39,7 +39,7 @@ function Layout({ title, description, accent, children }: PropsWithChildren<{
       <main class="container">{children}</main>
       <footer class="container site-footer">
         <Brand />
-        <p>Etalase contoh Kreavo.</p>
+        <p>Etalase dibuat dengan Kreavo.</p>
         <a class="quiet-link" href="/#etalase">Lihat etalase lain <span aria-hidden="true">↗</span></a>
       </footer>
     </body>
@@ -72,7 +72,7 @@ export function StoreView({ store, offer }: { store: PublicStorefront; offer?: O
         <h1>{offer.name}</h1>
         <p class="offer-description">{offer.description}</p>
         <OfferPrice offer={offer} />
-        <p class="demo-note">Penawaran contoh. Pemesanan belum tersedia di demo.</p>
+        <p class="demo-note">Pemesanan belum tersedia di trial.</p>
         <a class="button button-outline" href={url}>← Kembali ke katalog</a>
       </div>
     </article>
@@ -98,7 +98,7 @@ export function StorefrontContent({ store, preview = false }: { store: PublicSto
         <p class="store-label">{store.name}</p>
         <Title id="store-title">{hero.title}</Title>
         <p>{hero.description}</p>
-        <a class="button button-lime" href="#katalog">Lihat katalog <span aria-hidden="true">↓</span></a>
+        {store.offers.length > 0 && <a class="button button-lime" href="#katalog">Lihat katalog <span aria-hidden="true">↓</span></a>}
       </div>
       <div class="store-hero-cover" aria-hidden="true">
         {cover ? <img src={cover} alt="" width="960" height="540" /> : <span class="cover-star">✦</span>}

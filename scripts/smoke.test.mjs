@@ -265,6 +265,8 @@ async function verifySeller(get, base, command) {
   assert.equal((await post(pathB + '/edit', { ...draft, title: 'Draf baru', revision: '0' }, b)).status, 303);
   assert.match(await (await page(pathB + '/preview', b)).text(), /Draf baru/);
 
+  await verifyPublication({ get, page, post, command, base, pathA, pathB, a: aCurrent, b, draft });
+
   assert.equal((await post('/auth/logout', {}, aCurrent, 'https://example.com')).status, 403);
   assert.equal((await post('/auth/logout', {}, aCurrent)).status, 303);
   assert.equal((await page(pathA, aCurrent)).status, 303);
@@ -277,4 +279,91 @@ async function verifySeller(get, base, command) {
   assert.ok(stored.every(({ token_hash }) => token_hash.length === 64 && token_hash !== rawB));
   command('d1', 'execute', 'kreavo-local', '--command', 'UPDATE seller_sessions SET expires_at = unixepoch() - 1');
   assert.equal((await page(pathB, b)).status, 303);
+}
+
+async function verifyPublication({ get, page, post, command, base, pathA, pathB, a, b, draft }) {
+  const publish = pathA + '/publish';
+  const history = pathA + '/revisions';
+  const restore = pathA + '/restore';
+  const readSnapshots = () => JSON.parse(command('d1', 'execute', 'kreavo-local', '--json', '--command', `
+    SELECT r.id, r.revision_no AS version, r.name, r.config_json AS config,
+           (r.id = s.published_revision_id) AS active
+    FROM store_revisions AS r JOIN stores AS s ON s.id = r.store_id
+    WHERE s.slug = 'toko-a' ORDER BY r.revision_no
+  `).toString())[0].results;
+  const publicStore = async slug => {
+    const response = await get('/api/v1/public/stores/' + slug);
+    assert.equal(response.status, 200);
+    return (await response.json()).data;
+  };
+  const first = { draft: '2', current: '', confirm: 'yes' };
+
+  assert.match(await (await page(history, a)).text(), /Belum ada revisi terbit/);
+  assert.match(await (await page(publish, a)).text(), /Kesiapan etalase/);
+  assert.equal((await page(publish, b)).status, 404);
+  assert.equal((await page(history, b)).status, 404);
+  assert.equal((await page(history, '')).status, 303);
+  assert.equal((await post(publish, first, b)).status, 404);
+  assert.equal((await post(publish, first, a, 'https://example.com')).status, 403);
+  assert.equal((await post(publish, { ...first, confirm: '' }, a)).status, 422);
+
+  const writes = await Promise.all([post(publish, first, a), post(publish, first, a)]);
+  assert.deepEqual(writes.map(response => response.status).sort(), [303, 409]);
+  assert.equal(writes.find(response => response.status === 303).headers.get('Location'), publish + '?result=published');
+  const [v1] = readSnapshots();
+  assert.equal(v1.version, 1);
+  assert.equal(v1.active, 1);
+  const snapshot = await publicStore('toko-a');
+  assert.deepEqual(snapshot.config, JSON.parse(v1.config));
+  const publishedPage = await page(publish + '?result=published', a);
+  const publishedHtml = await publishedPage.text();
+  assert.match(publishedHtml, /Etalase berhasil diterbitkan/);
+  assert.ok(publishedHtml.includes(base + '/t/toko-a'));
+  assert.match(publishedHtml, /Salin tautan/);
+  assert.equal((await get('/t/toko-a')).status, 200);
+
+  const changed = { ...draft, name: 'Studio A Revisi', title: 'Revisi etalase berikutnya', accent: 'violet', revision: '2' };
+  assert.equal((await post(pathA + '/edit', changed, a)).status, 303);
+  assert.equal((await publicStore('toko-a')).config.hero.title, snapshot.config.hero.title);
+  assert.match(await (await page(pathA + '/preview', a)).text(), /Revisi etalase berikutnya/);
+  assert.equal((await post(publish, { ...first, current: v1.id }, a)).status, 409);
+
+  const second = { draft: '3', current: v1.id, confirm: 'yes' };
+  assert.equal((await post(publish, second, a)).status, 303);
+  const [, v2] = readSnapshots();
+  assert.equal(v2.version, 2);
+  assert.equal(v2.active, 1);
+  assert.equal((await publicStore('toko-a')).config.hero.title, changed.title);
+  assert.equal((await post(publish, { ...second, current: v2.id }, a)).status, 409);
+
+  const rollback = { source: v1.id, current: v2.id, confirm: 'yes' };
+  assert.equal((await post(restore, rollback, b)).status, 404);
+  assert.equal((await post(restore, rollback, a, 'https://example.com')).status, 403);
+  assert.equal((await post(restore, { ...rollback, source: 'toko-b-snapshot' }, a)).status, 404);
+  assert.equal((await post(restore, { ...rollback, source: v2.id }, a)).status, 409);
+  assert.equal((await post(restore, { ...rollback, confirm: '' }, a)).status, 422);
+
+  const restores = await Promise.all([post(restore, rollback, a), post(restore, rollback, a)]);
+  assert.deepEqual(restores.map(response => response.status).sort(), [303, 409]);
+  const [old, secondStored, active] = readSnapshots();
+  assert.equal(active.version, 3);
+  assert.equal(active.active, 1);
+  assert.equal(old.active, 0);
+  assert.equal(secondStored.active, 0);
+  assert.equal(old.config, v1.config);
+  assert.equal(secondStored.config, v2.config);
+  assert.equal(active.config, v1.config);
+  assert.equal(active.name, v1.name);
+  assert.deepEqual(await publicStore('toko-a'), snapshot);
+  assert.match(await (await page(pathA + '/preview', a)).text(), /Revisi etalase berikutnya/);
+
+  const renderedHistory = await page(history + '?result=restored', a);
+  assert.equal(renderedHistory.headers.get('Cache-Control'), 'no-store');
+  const historyHtml = await renderedHistory.text();
+  assert.match(historyHtml, /Versi 3 .*Sedang tayang.*Versi 2 .*Versi 1 /s);
+  assert.match(await (await page(history + '?before=3', a)).text(), /Versi 2 .*Versi 1 /s);
+
+  assert.equal((await post(pathB + '/publish', { draft: '1', current: 'toko-b-snapshot', confirm: 'yes' }, b)).status, 303);
+  assert.equal((await publicStore('toko-b')).config.hero.title, 'Draf baru');
+  assert.deepEqual(await publicStore('toko-a'), snapshot);
 }

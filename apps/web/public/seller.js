@@ -77,3 +77,21 @@ function setupOnboarding(form) {
   form.noValidate = true;
   show(current);
 }
+
+const sharePanel = document.querySelector('[data-share]');
+if (sharePanel) {
+  const input = sharePanel.querySelector('[data-share-url]');
+  const button = sharePanel.querySelector('[data-copy-link]');
+  const status = sharePanel.querySelector('[data-copy-status]');
+  button.hidden = false;
+  button.addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(input.value);
+      status.textContent = 'Tautan berhasil disalin.';
+    } catch {
+      input.focus();
+      input.select();
+      status.textContent = 'Tautan sudah dipilih. Gunakan opsi salin di browser.';
+    }
+  });
+}

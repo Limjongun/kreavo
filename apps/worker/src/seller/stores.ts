@@ -31,10 +31,14 @@ type StorefrontConfig = z.infer<typeof storefrontConfig>;
 type StoreRow = {
   id: string; slug: string; name: string; status: StoreStatus; configJson: string | null;
   revision: number; updatedAt: number | null; activeOffers: number;
+  publishedId: string | null; publishedVersion: number | null; publishedName: string | null;
+  configChanged: number; acceptedTerms: number;
 };
-export type SellerStore = Omit<StoreRow, 'configJson'> & { config: StorefrontConfig };
+export type SellerStore = Omit<StoreRow, 'configJson' | 'configChanged' | 'publishedName' | 'acceptedTerms'> & {
+  config: StorefrontConfig; draftChanged: boolean; termsAccepted: boolean;
+};
 
-const ownership = `
+export const storeOwnership = `
   JOIN store_members AS m ON m.store_id = s.id AND m.user_id = s.owner_user_id AND m.role = 'OWNER'
   JOIN users AS u ON u.id = s.owner_user_id AND u.status = 'ACTIVE'
 `;
@@ -48,21 +52,28 @@ export async function ownedStore(db: D1Database, userId: string, storeId?: strin
     SELECT s.id, s.slug, COALESCE(s.display_name, r.name, s.slug) AS name, s.status,
            COALESCE(d.config_json, r.config_json) AS configJson,
            COALESCE(d.revision_no, 0) AS revision, d.updated_at AS updatedAt,
+           r.id AS publishedId, r.revision_no AS publishedVersion, r.name AS publishedName,
+           (d.config_json IS NOT NULL AND d.config_json IS NOT r.config_json) AS configChanged,
+           EXISTS (
+             SELECT 1 FROM seller_terms_acceptances WHERE user_id = s.owner_user_id AND version = ?
+           ) AS acceptedTerms,
            (SELECT COUNT(*) FROM offers WHERE store_id = s.id AND status = 'PUBLISHED') AS activeOffers
     FROM stores AS s
-    ${ownership}
+    ${storeOwnership}
     LEFT JOIN store_revisions AS r ON r.store_id = s.id AND r.id = s.published_revision_id
     LEFT JOIN store_drafts AS d ON d.store_id = s.id
     WHERE s.owner_user_id = ?
   ` + (storeId === undefined ? '' : ' AND s.id = ?'));
 
-  const row = await (storeId === undefined ? statement.bind(userId) : statement.bind(userId, storeId)).first<StoreRow>();
+  const row = await (storeId === undefined ? statement.bind(trialTerms, userId) : statement.bind(trialTerms, userId, storeId)).first<StoreRow>();
   if (!row) return null;
-  const { configJson, ...store } = row;
+  const { configJson, configChanged, publishedName, acceptedTerms, ...store } = row;
   const config = storefrontConfig.parse(configJson ? JSON.parse(configJson) : {
     schemaVersion: 1, theme: { accent: 'violet' }, hero: { title: store.name, description: 'Etalase ' + store.name + '.' },
   });
-  return { ...store, name: config.profile?.name ?? store.name, config };
+  const name = config.profile?.name ?? store.name;
+  return { ...store, name, config, draftChanged: store.revision > 0 && (Boolean(configChanged) || name !== publishedName),
+    termsAccepted: Boolean(acceptedTerms) };
 }
 
 export async function createStore(db: D1Database, userId: string, input: z.infer<typeof storeForm>) {
@@ -107,7 +118,7 @@ export async function saveDraft(db: D1Database, store: SellerStore, userId: stri
     hero: { title: input.title, description: input.description },
   }));
   const writable = `
-    SELECT s.id FROM stores AS s ${ownership}
+    SELECT s.id FROM stores AS s ${storeOwnership}
     WHERE s.id = ? AND s.owner_user_id = ? AND s.status IN ('DRAFT', 'LIVE', 'PAUSED')
   `;
   const write = input.revision === 0

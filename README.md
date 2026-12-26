@@ -40,6 +40,8 @@ flowchart TB
 | `/seller`, `/seller/login`, `/seller/register` | Masuk atau daftar dengan Google di trial, atau akun uji di localhost. Seller baru melanjutkan pendaftaran toko. |
 | `/seller/stores/:id/edit` | Editor nama, judul, deskripsi, fokus, dan aksen warna. Penyimpanan memeriksa versi draf. |
 | `/seller/stores/:id/preview` | Pratinjau draf privat, dengan ukuran desktop dan HP. |
+| `/seller/stores/:id/publish` | Checklist publikasi, tombol Terbitkan, dan tautan etalase. |
+| `/seller/stores/:id/revisions` | Riwayat revisi publik dan pemulihan versi melalui revisi baru. |
 | `/seller/stores/:id/account` | Metode login dan waktu kedaluwarsa sesi. |
 | `/seller/stores/:id` | Dashboard toko yang hanya dapat dibuka pemilik dengan session aktif. |
 | `/api/v1/health` | Pemeriksaan proses Worker tanpa kueri D1. |
@@ -48,7 +50,7 @@ flowchart TB
 | `/t/:slug/p/:offer` | Detail penawaran terbit dalam toko tersebut. |
 | `/api/v1/public/stores/:slug` | DTO etalase dengan kolom publik saja. |
 
-D1 menyimpan toko, keanggotaan, draf, revisi dan katalog. Routing publik mencari toko berstatus `LIVE`, mengikuti pointer revisi milik toko tersebut, lalu membaca penawaran `PUBLISHED` yang dibatasi ID toko. Dashboard seller memeriksa session dan keanggotaan pemilik di D1. Pembuatan toko, keanggotaan pemilik, draf awal, dan persetujuan ketentuan trial disimpan dalam satu transaksi. Pendaftaran toko terdiri dari pemilihan fokus, profil, dan tinjauan. Editor memperbarui draf yang terpisah dari revisi publik. Penerbitan, pembayaran, fulfillment dan KC berada di fase berikutnya.
+D1 menyimpan toko, keanggotaan, draf, revisi dan katalog. Routing publik mencari toko berstatus `LIVE`, mengikuti pointer revisi milik toko tersebut, lalu membaca penawaran `PUBLISHED` yang dibatasi ID toko. Dashboard seller memeriksa session dan keanggotaan pemilik di D1. Pembuatan toko, keanggotaan pemilik, draf awal, dan persetujuan ketentuan trial disimpan dalam satu transaksi. Pendaftaran toko terdiri dari pemilihan fokus, profil, dan tinjauan. Editor memperbarui draf yang terpisah dari revisi publik. Penerbitan menyimpan snapshot dan mengaktifkannya dalam satu transaksi D1. Pemulihan menyalin snapshot terdahulu menjadi revisi publik baru sehingga versi sebelumnya tetap bisa ditinjau. Trial mendukung etalase profil tanpa penawaran. Pemesanan, pembayaran, dan fulfillment berada di fase berikutnya.
 
 ## Cloudflare trial
 

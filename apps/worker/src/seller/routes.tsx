@@ -8,7 +8,8 @@ import { authIntent, googleConfig, googleFlowCookie, googleFlowOptions, readGoog
 import { createSession, currentUser, endSession, isLocal, resolveIdentity } from './identity';
 import { canEditStore, createStore, draftForm, ownedStore, saveDraft, storeForm } from './stores';
 import { CreateStorePage, SellerLogin, type AuthIntent, type FormErrors, type FormValues } from './view';
-import { EditStorePage, SellerAccount, SellerDashboard, StorePreview } from './workbench';
+import { historyCursor, listRevisions, publishDraft, publishForm, restoreForm, restoreRevision } from './publication';
+import { EditStorePage, PublishPage, RevisionHistory, SellerAccount, SellerDashboard, StorePreview } from './workbench';
 
 export const seller = new Hono<Env>();
 const loginMessages = {
@@ -153,7 +154,13 @@ seller.post('/seller/stores', formLimit, async c => {
   return c.html(<CreateStorePage values={displayValues(body)} errors={errors} />, 409);
 });
 
-seller.get('/seller/stores/:id', requireStore, c => c.html(<SellerDashboard store={c.get('sellerStore')} />));
+function publicStoreUrl(c: RequestContext) {
+  return new URL('/t/' + c.get('sellerStore').slug, c.env.APP_ORIGIN ?? c.req.url).href;
+}
+
+seller.get('/seller/stores/:id', requireStore, c => c.html(<SellerDashboard
+  store={c.get('sellerStore')} publicUrl={publicStoreUrl(c)}
+/>));
 
 seller.get('/seller/stores/:id/edit', requireStore, c => c.html(<EditStorePage
   store={c.get('sellerStore')} saved={c.req.query('saved') === '1'}
@@ -180,3 +187,60 @@ seller.get('/seller/stores/:id/preview', requireStore, async c => {
 seller.get('/seller/stores/:id/account', requireStore, c => c.html(<SellerAccount
   store={c.get('sellerStore')} expiresAt={c.get('sellerUser').expiresAt} local={isLocal(c)}
 />));
+
+seller.get('/seller/stores/:id/publish', requireStore, c => c.html(<PublishPage store={c.get('sellerStore')}
+  publicUrl={publicStoreUrl(c)} success={c.req.query('result') === 'published'}
+/>));
+
+seller.post('/seller/stores/:id/publish', requireStore, formLimit, async c => {
+  const store = c.get('sellerStore');
+  const parsed = publishForm.safeParse(await c.req.parseBody({ all: true }));
+  if (!parsed.success) return c.html(<PublishPage store={store} publicUrl={publicStoreUrl(c)}
+    error="Tinjau dan konfirmasi draf sebelum menerbitkan." />, 422);
+
+  const result = await publishDraft(c.env.DB, store, c.get('sellerUser').id, parsed.data);
+  if (result === 'published') return c.redirect('/seller/stores/' + store.id + '/publish?result=published', 303);
+  const latest = await ownedStore(c.env.DB, c.get('sellerUser').id, store.id);
+  if (!latest) return c.notFound();
+  const errors = {
+    conflict: ['Draf atau versi publik sudah berubah. Tinjau kembali sebelum menerbitkan.', 409],
+    unchanged: ['Draf sudah sama dengan versi publik.', 409],
+    blocked: ['Status atau persetujuan trial belum mengizinkan penerbitan.', 403],
+    incomplete: ['Lengkapi profil dan simpan draf sebelum menerbitkan.', 422],
+  } as const;
+  const [message, status] = errors[result];
+  return c.html(<PublishPage store={latest} publicUrl={publicStoreUrl(c)} error={message} />, status);
+});
+
+seller.get('/seller/stores/:id/revisions', requireStore, async c => {
+  const before = c.req.query('before');
+  const cursor = historyCursor.optional().safeParse(before);
+  if (!cursor.success) return c.notFound();
+  const store = c.get('sellerStore');
+  const history = await listRevisions(c.env.DB, store.id, cursor.data);
+  return c.html(<RevisionHistory store={store} {...history} older={cursor.data !== undefined}
+    restored={c.req.query('result') === 'restored'}
+  />);
+});
+
+seller.post('/seller/stores/:id/restore', requireStore, formLimit, async c => {
+  const store = c.get('sellerStore');
+  const parsed = restoreForm.safeParse(await c.req.parseBody({ all: true }));
+  const result = parsed.success
+    ? await restoreRevision(c.env.DB, store, c.get('sellerUser').id, parsed.data)
+    : 'invalid';
+  if (result === 'restored') return c.redirect('/seller/stores/' + store.id + '/revisions?result=restored', 303);
+  if (result === 'missing') return c.notFound();
+
+  const latest = await ownedStore(c.env.DB, c.get('sellerUser').id, store.id);
+  if (!latest) return c.notFound();
+  const history = await listRevisions(c.env.DB, latest.id);
+  const errors = {
+    conflict: ['Versi publik sudah berubah atau revisi ini sedang tayang. Pilih kembali versi yang akan dipulihkan.', 409],
+    blocked: ['Pemulihan versi tersedia untuk etalase yang sedang tayang.', 403],
+    incomplete: ['Versi ini tidak dapat dirender dengan pengaturan etalase saat ini.', 422],
+    invalid: ['Konfirmasi versi yang akan dipulihkan.', 422],
+  } as const;
+  const [message, status] = errors[result];
+  return c.html(<RevisionHistory store={latest} {...history} error={message} />, status);
+});
