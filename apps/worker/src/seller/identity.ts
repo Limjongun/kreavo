@@ -41,10 +41,10 @@ export async function currentUser(c: RequestContext) {
   const hash = await sessionHash(c);
   if (!hash) return null;
   return c.env.DB.prepare(`
-    SELECT u.id FROM seller_sessions AS s
+    SELECT u.id, s.expires_at AS expiresAt FROM seller_sessions AS s
     JOIN users AS u ON u.id = s.user_id
     WHERE s.token_hash = ? AND s.expires_at > unixepoch() AND u.status = 'ACTIVE'
-  `).bind(hash).first<{ id: string }>();
+  `).bind(hash).first<{ id: string; expiresAt: number }>();
 }
 
 export async function createSession(c: RequestContext, userId: string) {

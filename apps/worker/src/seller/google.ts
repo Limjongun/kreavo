@@ -8,7 +8,10 @@ const keys = createRemoteJWKSet(new URL('https://www.googleapis.com/oauth2/v3/ce
 
 export const googleFlowCookie = '__Host-kreavo-oauth';
 export const googleFlowOptions = { path: '/', secure: true, httpOnly: true, sameSite: 'Lax' as const, maxAge: 600 };
+export const authIntent = z.enum(['login', 'register']);
+
 const flowSchema = z.strictObject({
+  intent: authIntent.default('login'),
   state: z.string().regex(/^[a-f0-9]{64}$/),
   nonce: z.string().regex(/^[a-f0-9]{64}$/),
   verifier: z.string().regex(/^[a-f0-9]{64}$/),
@@ -32,9 +35,9 @@ export function googleConfig(c: RequestContext) {
 }
 type GoogleConfig = NonNullable<ReturnType<typeof googleConfig>>;
 
-export async function startGoogle(config: GoogleConfig) {
+export async function startGoogle(config: GoogleConfig, intent: z.infer<typeof authIntent>) {
   const flow: GoogleFlow = {
-    state: randomToken(), nonce: randomToken(), verifier: randomToken(), expiresAt: Date.now() + 600_000,
+    intent, state: randomToken(), nonce: randomToken(), verifier: randomToken(), expiresAt: Date.now() + 600_000,
   };
   const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(flow.verifier));
   const challenge = btoa(String.fromCharCode(...new Uint8Array(digest))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');

@@ -83,7 +83,7 @@ test('Kreavo isolates public and seller routes with fresh D1 data', { timeout: 9
     assert.doesNotMatch(html, /Judul draf internal|Konsultasi Layout|Penawaran Draf/);
     assert.equal((await get('/t/studio-larik/p/paket-vektor')).status, 200);
     assert.equal((await get('/t/studio-larik', { method: 'HEAD' })).status, 200);
-    for (const path of ['/theme.css', '/storefront.css']) {
+    for (const path of ['/theme.css', '/storefront.css', '/seller.css']) {
       const css = await get(path);
       assert.equal(css.status, 200, path);
       assert.match(css.headers.get('Content-Type'), /^text\/css/);
@@ -146,6 +146,10 @@ async function verifySeller(get, base, command) {
   const loginPage = await get('/seller');
   assert.equal(loginPage.headers.get('Referrer-Policy'), 'same-origin');
   assert.match(await loginPage.text(), /Masuk sebagai Seller A/);
+  const register = await get('/seller/register');
+  assert.equal(register.status, 200);
+  assert.match(await register.text(), /Daftar sebagai seller/);
+  assert.equal((await get('/seller.js')).status, 200);
   assert.equal((await post('/auth/local', { persona: 'seller-a' }, null, 'https://example.com')).status, 403);
   assert.equal((await post('/auth/local', { persona: 'seller-fake' })).status, 422);
   assert.equal((await post('/seller/stores', profile('toko-uji', 'Toko Uji'))).status, 303);
@@ -210,6 +214,56 @@ async function verifySeller(get, base, command) {
   `).toString());
   assert.deepEqual(db[0].results, ['toko-a', 'toko-b'].map(slug =>
     ({ slug, status: 'DRAFT', published: null, role: 'OWNER', draft: 1, terms: 'kreavo-trial-v1' })));
+
+  // Remove metadata added by onboarding to simulate a store saved before the editor existed.
+  command('d1', 'execute', 'kreavo-local', '--command', `
+    UPDATE store_drafts SET config_json = json_remove(config_json, '$.profile')
+    WHERE store_id = (SELECT id FROM stores WHERE slug = 'toko-a')
+  `);
+  const editor = await page(pathA + '/edit', aCurrent);
+  assert.equal(editor.status, 200);
+  assert.match(await editor.text(), /value="Toko A"/);
+  const draft = { name: 'Studio A', title: 'Judul baru', description: 'Draf privat terbaru.',
+    focus: 'services', accent: 'forest', revision: '1' };
+
+  for (const suffix of ['/edit', '/preview', '/account']) {
+    assert.equal((await page(pathA + suffix, b)).status, 404);
+  }
+  assert.equal((await post(pathA + '/edit', draft, b)).status, 404);
+  assert.equal((await post(pathA + '/edit', draft, aCurrent, 'https://example.com')).status, 403);
+  assert.equal((await post(pathA + '/edit', { ...draft, accent: 'red' }, aCurrent)).status, 422);
+
+  const writes = await Promise.all([
+    post(pathA + '/edit', draft, aCurrent),
+    post(pathA + '/edit', { ...draft, title: 'Judul kedua' }, aCurrent),
+  ]);
+  assert.deepEqual(writes.map(response => response.status).sort(), [303, 409]);
+  assert.match(await writes.find(response => response.status === 409).text(), /Draf berubah/);
+  const dashboard = await page(pathA, aCurrent);
+  assert.match(await dashboard.text(), /<h1>Studio A<\/h1>/);
+  const preview = await page(pathA + '/preview?device=mobile', aCurrent);
+  assert.equal(preview.status, 200);
+  assert.equal(preview.headers.get('Cache-Control'), 'no-store');
+  assert.match(await preview.text(), /preview-mobile.*lime-store.*Judul (baru|kedua)/s);
+  assert.match(await (await page(pathA + '/account', aCurrent)).text(), /Akun uji lokal/);
+  assert.equal((await get('/t/toko-a')).status, 404);
+
+  command('d1', 'execute', 'kreavo-local', '--command', `
+    INSERT INTO store_revisions (id, store_id, revision_no, name, config_json)
+    SELECT 'toko-b-snapshot', s.id, 1, s.display_name, d.config_json
+    FROM stores s JOIN store_drafts d ON d.store_id = s.id WHERE s.slug = 'toko-b';
+    UPDATE stores SET status = 'LIVE', published_revision_id = 'toko-b-snapshot' WHERE slug = 'toko-b';
+  `);
+  assert.equal((await post(pathB + '/edit', { ...draft, title: 'Perubahan belum terbit' }, b)).status, 303);
+  const publicB = (await (await get('/api/v1/public/stores/toko-b')).json()).data;
+  assert.equal(publicB.config.hero.title, 'Toko B');
+  assert.match(await (await page(pathB + '/preview', b)).text(), /Perubahan belum terbit/);
+  command('d1', 'execute', 'kreavo-local', '--command', `
+    DELETE FROM store_drafts WHERE store_id = (SELECT id FROM stores WHERE slug = 'toko-b')
+  `);
+  assert.match(await (await page(pathB + '/edit', b)).text(), /name="revision" value="0"/);
+  assert.equal((await post(pathB + '/edit', { ...draft, title: 'Draf baru', revision: '0' }, b)).status, 303);
+  assert.match(await (await page(pathB + '/preview', b)).text(), /Draf baru/);
 
   assert.equal((await post('/auth/logout', {}, aCurrent, 'https://example.com')).status, 403);
   assert.equal((await post('/auth/logout', {}, aCurrent)).status, 303);

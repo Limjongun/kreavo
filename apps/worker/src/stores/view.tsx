@@ -59,7 +59,6 @@ function OfferCover({ type }: { type: OfferSummary['type'] }) {
 export function StoreView({ store, offer }: { store: PublicStorefront; offer?: OfferSummary }) {
   const url = '/t/' + store.slug;
   const { hero, theme } = store.config;
-  const cover = demoCovers.get(store.slug);
   if (offer) return <Layout
     title={offer.name + ' | ' + store.name} description={offer.description} accent={theme.accent}
   >
@@ -83,10 +82,21 @@ export function StoreView({ store, offer }: { store: PublicStorefront; offer?: O
     <nav class="breadcrumbs" aria-label="Jejak halaman">
       <a href="/#etalase">Contoh etalase</a><span aria-hidden="true">/</span><span aria-current="page">{store.name}</span>
     </nav>
+    <StorefrontContent store={store} />
+  </Layout>;
+}
+
+export function StorefrontContent({ store, preview = false }: { store: PublicStorefront; preview?: boolean }) {
+  const { hero, theme } = store.config;
+  const url = '/t/' + store.slug;
+  const cover = demoCovers.get(store.slug);
+  const Title = preview ? 'h2' : 'h1';
+
+  return <div class={theme.accent === 'forest' ? 'store-content lime-store' : 'store-content blue-store'}>
     <section class="store-hero" aria-labelledby="store-title">
       <div class="store-intro">
         <p class="store-label">{store.name}</p>
-        <h1 id="store-title">{hero.title}</h1>
+        <Title id="store-title">{hero.title}</Title>
         <p>{hero.description}</p>
         <a class="button button-lime" href="#katalog">Lihat katalog <span aria-hidden="true">↓</span></a>
       </div>
@@ -100,20 +110,23 @@ export function StoreView({ store, offer }: { store: PublicStorefront; offer?: O
       </div>
       {store.offers.length === 0 && <p>Belum ada penawaran.</p>}
       <div class="catalog-grid">
-        {store.offers.map(item => <article key={item.slug} class="offer-card">
-          <a href={url + '/p/' + item.slug}>
+        {store.offers.map(item => {
+          const content = <>
             <OfferCover type={item.type} />
             <div class="offer-content">
               <p class="store-label">{offerTypes[item.type]}</p>
-              <h3>{item.name} <span aria-hidden="true">↗</span></h3>
+              <h3>{item.name}{!preview && <span aria-hidden="true">↗</span>}</h3>
               <p>{item.description}</p>
               <OfferPrice offer={item} />
             </div>
-          </a>
-        </article>)}
+          </>;
+          return <article key={item.slug} class="offer-card">
+            {preview ? content : <a href={url + '/p/' + item.slug}>{content}</a>}
+          </article>;
+        })}
       </div>
     </section>
-  </Layout>;
+  </div>;
 }
 
 export function Notice({ title, message }: { title: string; message: string }) {

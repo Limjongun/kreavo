@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { storeSlug, storefrontConfig } from '../../../../packages/contracts/storefront';
+import { storeFocus, storeSlug, storefrontConfig } from '../../../../packages/contracts/storefront';
 
 const reserved = new Set([
   'admin', 'api', 'app', 'assets', 'auth', 'checkout', 'dashboard', 'demo', 'kreavo',
@@ -7,36 +7,70 @@ const reserved = new Set([
 ]);
 export const trialTerms = 'kreavo-trial-v1';
 
-export const storeForm = z.strictObject({
+const profileFields = {
   name: z.string().trim().min(1).max(100),
-  slug: z.string().trim().max(48).regex(storeSlug).refine(slug => !reserved.has(slug)),
   description: z.string().trim().min(1).max(500),
+  focus: storeFocus.default('hybrid'),
+};
+
+export const storeForm = z.strictObject({
+  ...profileFields,
+  slug: z.string().trim().max(48).regex(storeSlug).refine(slug => !reserved.has(slug)),
   terms: z.literal(trialTerms),
 });
 
-export type SellerStore = {
-  id: string;
-  slug: string;
-  name: string;
-  status: 'DRAFT' | 'LIVE' | 'PAUSED' | 'SUSPENDED' | 'CLOSED';
-};
+export const draftForm = z.strictObject({
+  ...profileFields,
+  title: z.string().trim().min(1).max(120),
+  accent: z.enum(['violet', 'forest']),
+  revision: z.string().regex(/^(0|[1-9][0-9]{0,14})$/).transform(Number),
+});
 
-export async function ownedStore(db: D1Database, userId: string, storeId?: string) {
+type StoreStatus = 'DRAFT' | 'LIVE' | 'PAUSED' | 'SUSPENDED' | 'CLOSED';
+type StorefrontConfig = z.infer<typeof storefrontConfig>;
+type StoreRow = {
+  id: string; slug: string; name: string; status: StoreStatus; configJson: string | null;
+  revision: number; updatedAt: number | null; activeOffers: number;
+};
+export type SellerStore = Omit<StoreRow, 'configJson'> & { config: StorefrontConfig };
+
+const ownership = `
+  JOIN store_members AS m ON m.store_id = s.id AND m.user_id = s.owner_user_id AND m.role = 'OWNER'
+  JOIN users AS u ON u.id = s.owner_user_id AND u.status = 'ACTIVE'
+`;
+
+export function canEditStore(status: StoreStatus) {
+  return status === 'DRAFT' || status === 'LIVE' || status === 'PAUSED';
+}
+
+export async function ownedStore(db: D1Database, userId: string, storeId?: string): Promise<SellerStore | null> {
   const statement = db.prepare(`
-    SELECT s.id, s.slug, COALESCE(s.display_name, r.name, s.slug) AS name, s.status
+    SELECT s.id, s.slug, COALESCE(s.display_name, r.name, s.slug) AS name, s.status,
+           COALESCE(d.config_json, r.config_json) AS configJson,
+           COALESCE(d.revision_no, 0) AS revision, d.updated_at AS updatedAt,
+           (SELECT COUNT(*) FROM offers WHERE store_id = s.id AND status = 'PUBLISHED') AS activeOffers
     FROM stores AS s
-    JOIN store_members AS m ON m.store_id = s.id AND m.user_id = s.owner_user_id AND m.role = 'OWNER'
+    ${ownership}
     LEFT JOIN store_revisions AS r ON r.store_id = s.id AND r.id = s.published_revision_id
+    LEFT JOIN store_drafts AS d ON d.store_id = s.id
     WHERE s.owner_user_id = ?
   ` + (storeId === undefined ? '' : ' AND s.id = ?'));
 
-  return (storeId === undefined ? statement.bind(userId) : statement.bind(userId, storeId)).first<SellerStore>();
+  const row = await (storeId === undefined ? statement.bind(userId) : statement.bind(userId, storeId)).first<StoreRow>();
+  if (!row) return null;
+  const { configJson, ...store } = row;
+  const config = storefrontConfig.parse(configJson ? JSON.parse(configJson) : {
+    schemaVersion: 1, theme: { accent: 'violet' }, hero: { title: store.name, description: 'Etalase ' + store.name + '.' },
+  });
+  return { ...store, name: config.profile?.name ?? store.name, config };
 }
 
 export async function createStore(db: D1Database, userId: string, input: z.infer<typeof storeForm>) {
   const id = crypto.randomUUID();
   const config = storefrontConfig.parse({
-    schemaVersion: 1, theme: { accent: 'violet' }, hero: { title: input.name, description: input.description },
+    schemaVersion: 1, theme: { accent: 'violet' },
+    profile: { name: input.name, focus: input.focus },
+    hero: { title: input.name, description: input.description },
   });
   const result = await db.batch([
     db.prepare(`
@@ -63,4 +97,29 @@ export async function createStore(db: D1Database, userId: string, input: z.infer
   const own = await ownedStore(db, userId);
   if (own?.slug === input.slug) return { status: 'existing', id: own.id } as const;
   return { status: own ? 'owner-conflict' : 'slug-conflict' } as const;
+}
+
+export async function saveDraft(db: D1Database, store: SellerStore, userId: string, input: z.infer<typeof draftForm>) {
+  const config = JSON.stringify(storefrontConfig.parse({
+    ...store.config,
+    profile: { name: input.name, focus: input.focus },
+    theme: { accent: input.accent },
+    hero: { title: input.title, description: input.description },
+  }));
+  const writable = `
+    SELECT s.id FROM stores AS s ${ownership}
+    WHERE s.id = ? AND s.owner_user_id = ? AND s.status IN ('DRAFT', 'LIVE', 'PAUSED')
+  `;
+  const write = input.revision === 0
+    ? db.prepare(`
+      INSERT INTO store_drafts (store_id, revision_no, config_json)
+      SELECT s.id, 1, ? FROM (${writable}) AS s WHERE true
+      ON CONFLICT (store_id) DO NOTHING
+    `).bind(config, store.id, userId)
+    : db.prepare(`
+      UPDATE store_drafts
+      SET config_json = ?, revision_no = revision_no + 1, updated_at = unixepoch()
+      WHERE revision_no = ? AND store_id IN (${writable})
+    `).bind(config, input.revision, store.id, userId);
+  return (await write.run()).meta.changes === 1;
 }

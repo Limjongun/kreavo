@@ -20,13 +20,16 @@ export async function findPublicStorefront(
   if (!store) return null;
 
   const config = storefrontConfig.parse(JSON.parse(store.configJson));
-  const { results: offers } = await db.prepare(`
+  return { slug: store.slug, name: store.name, config, offers: await listPublicOffers(db, store.id) };
+}
+
+export async function listPublicOffers(db: D1Database, storeId: string) {
+  const { results } = await db.prepare(`
     SELECT slug, name, description, type, price_idr AS priceIdr
     FROM offers
     WHERE store_id = ? AND status = 'PUBLISHED'
     ORDER BY slug
     LIMIT 10
-  `).bind(store.id).all<OfferSummary>();
-
-  return { slug: store.slug, name: store.name, config, offers };
+  `).bind(storeId).all<OfferSummary>();
+  return results;
 }
