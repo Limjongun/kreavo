@@ -57,4 +57,3 @@ pnpm trial:deploy
 ```
 
 CI menjalankan verifikasi lokal. Deployment dapat dijalankan dengan Wrangler atau dihubungkan melalui Workers Builds dengan deploy command `pnpm trial:deploy`.
-
