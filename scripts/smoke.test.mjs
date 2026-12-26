@@ -104,6 +104,15 @@ test('Kreavo isolates public and seller routes with fresh D1 data', { timeout: 9
       assert.equal((await get(path)).status, 404, path);
     }
     assert.equal((await get('/api/v1/public/stores/studio-larik', { method: 'POST' })).status, 404);
+    for (const path of ['', '/pages/produk', '/pages/tentang', '/pages/faq', '/pages/kontak', '/p/kit-identitas']) {
+      assert.equal((await get('/templates/digital-store' + path)).status, 200, path);
+    }
+    const template = await (await get('/templates/digital-store')).text();
+    assert.match(template, /Studio Setara.*mod-hero/s);
+    assert.match(template, /Bangun identitas visualmu/);
+    assert.equal((await get('/templates/digital-store/pages/unknown')).status, 404);
+    assert.equal((await get('/templates/unknown')).status, 404);
+    assert.equal((await get('/t/studio-larik/pages/produk')).status, 404);
     await verifySeller(get, base, command);
   } catch (error) {
     if (output) t.diagnostic(output);
@@ -266,6 +275,7 @@ async function verifySeller(get, base, command) {
   assert.match(await (await page(pathB + '/preview', b)).text(), /Draf baru/);
 
   await verifyPublication({ get, page, post, command, base, pathA, pathB, a: aCurrent, b, draft });
+  await verifyTemplate({ get, page, post, command, base, pathA, pathB, a: aCurrent, b });
 
   assert.equal((await post('/auth/logout', {}, aCurrent, 'https://example.com')).status, 403);
   assert.equal((await post('/auth/logout', {}, aCurrent)).status, 303);
@@ -367,4 +377,91 @@ async function verifyPublication({ get, page, post, command, base, pathA, pathB,
   assert.equal((await post(pathB + '/publish', { draft: '1', current: 'toko-b-snapshot', confirm: 'yes' }, b)).status, 303);
   assert.equal((await publicStore('toko-b')).config.hero.title, 'Draf baru');
   assert.deepEqual(await publicStore('toko-a'), snapshot);
+}
+
+async function verifyTemplate({ get, page, post, command, base, pathA, pathB, a, b }) {
+  const editor = pathA + '/builder';
+  const published = '/t/toko-a';
+  const catalog = published + '/pages/produk';
+  const current = () => JSON.parse(command('d1', 'execute', 'kreavo-local', '--json', '--command', `
+    SELECT s.published_revision_id AS current, d.revision_no AS revision, d.config_json AS config
+    FROM stores s JOIN store_drafts d ON d.store_id = s.id WHERE s.slug = 'toko-a'
+  `).toString())[0].results[0];
+  const update = (revision, config, cookie = a, origin = base) => get(editor, {
+    method: 'POST', headers: { Cookie: cookie, Origin: origin, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ revision, config }),
+  });
+
+  const before = current();
+  const apply = { template: 'digital-store', revision: String(before.revision), confirm: 'yes' };
+  assert.match(await (await page(editor, a)).text(), /Gunakan template/);
+  assert.equal((await page(editor, b)).status, 404);
+  assert.equal((await post(editor + '/template', apply, b)).status, 404);
+  assert.equal((await post(editor + '/template', { ...apply, confirm: '' }, a)).status, 422);
+  assert.equal((await post(editor + '/template', apply, a)).status, 303);
+  assert.equal((await post(editor + '/template', apply, a)).status, 409);
+  assert.equal((await get(catalog)).status, 404);
+  assert.match(await (await get(published)).text(), /Judul (baru|kedua)/);
+  const builder = await (await page(editor, a)).text();
+  assert.match(builder, /Pengaturan global.*Nama merek di header.*Teks footer/s);
+  assert.match(builder, /data-page="faq"/);
+  assert.equal((await page(pathA + '/edit', a)).headers.get('Location'), editor);
+
+  const activated = current();
+  const version = activated.revision;
+  assert.equal(version, before.revision + 1);
+  const config = JSON.parse(activated.config);
+  assert.equal(config.schemaVersion, 2);
+  assert.deepEqual(config.site.pages.map(item => item.slug), ['home', 'produk', 'tentang', 'faq', 'kontak']);
+  assert.equal(config.site.pages[0].blocks[0].props.title, 'Revisi etalase berikutnya');
+  config.site.header.brand = 'Header toko A';
+  config.site.footer.title = 'Footer toko A';
+  config.site.pages[1].title = 'Koleksi A';
+  config.site.pages[0].blocks.splice(1, 0, {
+    id: 'promo-baru', type: 'feature', version: 1, visible: true,
+    props: { eyebrow: '', title: 'Kartu spesial A', body: 'Teks <b>aman</b>', tone: 'lime',
+      buttonLabel: 'Lihat koleksi', buttonLink: 'page:produk' },
+  });
+  config.site.pages[0].blocks[2].visible = false;
+  config.site.pages[1].blocks[0].props.layout = 'list';
+  const invalid = structuredClone(config);
+  invalid.site.header.buttonLink = 'page:tidak-ada';
+  assert.equal((await update(version, invalid)).status, 422);
+  invalid.site.header.buttonLink = 'http://example.com';
+  assert.equal((await update(version, invalid)).status, 422);
+  assert.equal((await update(version, config, b)).status, 404);
+  assert.equal((await update(version, config, a, 'https://example.com')).status, 403);
+  const responses = await Promise.all([update(version, config), update(version, config)]);
+  assert.deepEqual(responses.map(response => response.status).sort(), [200, 409]);
+  const saved = current();
+  assert.equal(saved.revision, version + 1);
+
+  const preview = await page(pathA + '/preview?device=mobile', a);
+  const previewHtml = await preview.text();
+  assert.match(previewHtml, /preview-mobile.*Header toko A.*Kartu spesial A.*Footer toko A/s);
+  assert.match(previewHtml, /Teks &lt;b&gt;aman&lt;\/b&gt;/);
+  assert.doesNotMatch(previewHtml, /class="mod-catalog"/);
+  const productPreview = await page(pathA + '/preview?device=mobile&page=produk', a);
+  assert.match(await productPreview.text(), /Koleksi A.*mod-offers-list/s);
+  assert.equal((await page(pathA + '/preview?page=produk', b)).status, 404);
+  assert.equal((await get(catalog)).status, 404);
+
+  assert.equal((await post(pathA + '/publish', { draft: String(saved.revision), current: before.current, confirm: 'yes' }, a)).status, 303);
+  const live = await (await get(published)).text();
+  assert.match(live, /Header toko A.*Kartu spesial A.*Footer toko A/s);
+  const catalogPage = await get(catalog);
+  assert.equal(catalogPage.status, 200);
+  assert.match(await catalogPage.text(), /Koleksi A.*mod-offers-list/s);
+  const activatedB = await post(pathB + '/builder/template', { ...apply, revision: '1' }, b);
+  assert.equal(activatedB.status, 303);
+  assert.doesNotMatch(await (await page(pathB + '/preview', b)).text(), /Kartu spesial A|Header toko A/);
+  assert.match(await (await get('/t/toko-b')).text(), /Draf baru/);
+
+  const modular = current();
+  assert.equal((await post(pathA + '/restore', { source: before.current, current: modular.current, confirm: 'yes' }, a)).status, 303);
+  assert.equal((await get(catalog)).status, 404);
+  assert.doesNotMatch(await (await get(published)).text(), /Kartu spesial A/);
+  assert.match(await (await page(pathA + '/preview', a)).text(), /Kartu spesial A/);
+  assert.equal((await post(pathA + '/restore', { source: modular.current, current: current().current, confirm: 'yes' }, a)).status, 303);
+  assert.equal((await get(catalog)).status, 200);
 }

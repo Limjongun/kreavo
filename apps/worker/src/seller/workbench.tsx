@@ -1,5 +1,7 @@
 import type { PropsWithChildren } from 'hono/jsx';
 import type { OfferSummary } from '../../../../packages/contracts/storefront';
+import type { SitePage } from '../../../../packages/contracts/site-builder';
+import { SiteContent } from '../stores/site-view';
 import { StorefrontContent } from '../stores/view';
 import { publicationChecks, type PublicationRevision } from './publication';
 import { canEditStore, type SellerStore } from './stores';
@@ -11,6 +13,7 @@ const statuses: Record<SellerStore['status'], string> = {
 const sections = {
   overview: { label: 'Ringkasan', href: '', icon: '▦' },
   edit: { label: 'Edit etalase', href: '/edit', icon: '✎' },
+  builder: { label: 'Template website', href: '/builder', icon: '▤' },
   preview: { label: 'Pratinjau', href: '/preview', icon: '◫' },
   publication: { label: 'Penerbitan', href: '/publish', icon: '↗' },
   account: { label: 'Akun', href: '/account', icon: '◉' },
@@ -19,11 +22,11 @@ const dateTime = new Intl.DateTimeFormat('id-ID', {
   dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Jakarta',
 });
 
-function Workspace({ store, current, children }: PropsWithChildren<{
+export function Workspace({ store, current, children }: PropsWithChildren<{
   store: SellerStore; current: keyof typeof sections;
 }>) {
   const base = '/seller/stores/' + store.id;
-  return <SellerLayout title={sections[current].label + ' · ' + store.name} signedIn preview={current === 'preview'}>
+  return <SellerLayout title={sections[current].label + ' · ' + store.name} signedIn preview={current === 'preview'} builder={current === 'builder'}>
     <div class="workbench-grid">
       <aside class="workbench-sidebar" aria-label="Ruang kerja toko">
         <div class="workbench-identity">
@@ -31,7 +34,7 @@ function Workspace({ store, current, children }: PropsWithChildren<{
           <div><strong>{store.name}</strong><small>/t/{store.slug}</small></div>
         </div>
         <nav aria-label="Menu seller" class="workbench-nav">
-          {Object.entries(sections).map(([key, section]) =>
+          {Object.entries(sections).filter(([key]) => key !== 'edit' || store.config.schemaVersion === 1).map(([key, section]) =>
             <a key={key} href={base + section.href} aria-current={key === current ? 'page' : undefined}>
               <span aria-hidden="true">{section.icon}</span>{section.label}
             </a>
@@ -43,7 +46,7 @@ function Workspace({ store, current, children }: PropsWithChildren<{
   </SellerLayout>;
 }
 
-function PageTitle({ title, description }: { title: string; description: string }) {
+export function PageTitle({ title, description }: { title: string; description: string }) {
   return <div class="seller-title"><h1>{title}</h1><p>{description}</p></div>;
 }
 
@@ -90,6 +93,10 @@ export function EditStorePage({ store, values = {}, errors = {}, saved = false }
   store: SellerStore; values?: FormValues; errors?: FormErrors; saved?: boolean;
 }) {
   const base = '/seller/stores/' + store.id;
+  if (store.config.schemaVersion === 2) return <Workspace store={store} current="builder">
+    <p class="seller-feedback" role="status">Tampilan toko memakai template modular.</p>
+    <a class="button button-dark" href={base + '/builder'}>Buka editor template</a>
+  </Workspace>;
   const accent = values.accent ?? store.config.theme.accent;
   return <Workspace store={store} current="edit">
     <PageTitle title="Edit etalase" description="Atur profil, judul utama, dan tema toko di draf." />
@@ -138,23 +145,39 @@ export function EditStorePage({ store, values = {}, errors = {}, saved = false }
   </Workspace>;
 }
 
-export function StorePreview({ store, offers, mobile }: { store: SellerStore; offers: OfferSummary[]; mobile: boolean }) {
+export function StorePreview({ store, offers, mobile, page, offer }: {
+  store: SellerStore; offers: OfferSummary[]; mobile: boolean; page?: SitePage; offer?: OfferSummary;
+}) {
   const path = '/seller/stores/' + store.id + '/preview';
+  function previewUrl(small: boolean, slug?: string, offerSlug?: string) {
+    const query = new URLSearchParams();
+    if (small) query.set('device', 'mobile');
+    if (slug && slug !== 'home') query.set('page', slug);
+    if (offerSlug) query.set('offer', offerSlug);
+    return query.size ? path + '?' + query.toString() : path;
+  }
   return <Workspace store={store} current="preview">
     <div class="preview-toolbar">
       <PageTitle title="Pratinjau etalase" description="Pratinjau privat berdasarkan draf tersimpan." />
       <nav class="access-tabs preview-tabs" aria-label="Ukuran pratinjau">
-        <a href={path} aria-current={mobile ? undefined : 'page'}>Desktop</a>
-        <a href={path + '?device=mobile'} aria-current={mobile ? 'page' : undefined}>HP</a>
+        <a href={previewUrl(false, page?.slug, offer?.slug)} aria-current={mobile ? undefined : 'page'}>Desktop</a>
+        <a href={previewUrl(true, page?.slug, offer?.slug)} aria-current={mobile ? 'page' : undefined}>HP</a>
       </nav>
     </div>
     <div class="form-actions">
       <a class="button button-dark" href={'/seller/stores/' + store.id + '/publish'}>Tinjau penerbitan <span aria-hidden="true">↗</span></a>
     </div>
+    {store.config.schemaVersion === 2 && <nav class="access-tabs builder-preview-pages" aria-label="Halaman pratinjau">
+      {store.config.site.pages.map(item => <a key={item.slug} href={previewUrl(mobile, item.slug)}
+        aria-current={page?.slug === item.slug ? 'page' : undefined}>{item.title}</a>)}
+    </nav>}
     <div class="private-preview">
       <div class={'preview-device' + (mobile ? ' preview-mobile' : '')}>
-        <div class="preview-address"><span aria-hidden="true">◉</span> /t/{store.slug}</div>
-        <StorefrontContent store={{ slug: store.slug, name: store.name, config: store.config, offers }} preview />
+        <div class="preview-address"><span aria-hidden="true">◉</span> /t/{store.slug}{page && page.slug !== 'home' ? '/pages/' + page.slug : ''}{offer ? '/p/' + offer.slug : ''}</div>
+        {store.config.schemaVersion === 2
+          ? <SiteContent store={{ slug: store.slug, name: store.name, config: store.config, offers }} page={page} offer={offer}
+            links={{ page: slug => previewUrl(mobile, slug), offer: slug => previewUrl(mobile, undefined, slug) }} />
+          : <StorefrontContent store={{ slug: store.slug, name: store.name, config: store.config, offers }} preview />}
       </div>
     </div>
   </Workspace>;

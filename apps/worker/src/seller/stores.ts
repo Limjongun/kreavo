@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { storeFocus, storeSlug, storefrontConfig } from '../../../../packages/contracts/storefront';
+import { legacyStorefrontConfig, storeFocus, storeSlug, storefrontConfig, type StorefrontConfig } from '../../../../packages/contracts/storefront';
 
 const reserved = new Set([
   'admin', 'api', 'app', 'assets', 'auth', 'checkout', 'dashboard', 'demo', 'kreavo',
@@ -28,7 +28,6 @@ export const draftForm = z.strictObject({
 });
 
 type StoreStatus = 'DRAFT' | 'LIVE' | 'PAUSED' | 'SUSPENDED' | 'CLOSED';
-type StorefrontConfig = z.infer<typeof storefrontConfig>;
 type StoreRow = {
   id: string; slug: string; name: string; status: StoreStatus; configJson: string | null;
   revision: number; updatedAt: number | null; activeOffers: number;
@@ -116,26 +115,31 @@ export async function saveDraft(db: D1Database, store: SellerStore, userId: stri
   const profile = store.config.profile || focus || input.name !== store.name
     ? { name: input.name, focus }
     : undefined;
-  const config = JSON.stringify(storefrontConfig.parse({
+  const config = legacyStorefrontConfig.parse({
     ...store.config,
     profile,
     theme: { accent: input.accent },
     hero: { title: input.title, description: input.description },
-  }));
+  });
+  return writeDraft(db, store.id, userId, input.revision, config);
+}
+
+export async function writeDraft(db: D1Database, storeId: string, userId: string, revision: number, config: StorefrontConfig) {
+  const json = JSON.stringify(config);
   const writable = `
     SELECT s.id FROM stores AS s ${storeOwnership}
     WHERE s.id = ? AND s.owner_user_id = ? AND s.status IN ('DRAFT', 'LIVE', 'PAUSED')
   `;
-  const write = input.revision === 0
+  const write = revision === 0
     ? db.prepare(`
       INSERT INTO store_drafts (store_id, revision_no, config_json)
       SELECT s.id, 1, ? FROM (${writable}) AS s WHERE true
       ON CONFLICT (store_id) DO NOTHING
-    `).bind(config, store.id, userId)
+    `).bind(json, storeId, userId)
     : db.prepare(`
       UPDATE store_drafts
       SET config_json = ?, revision_no = revision_no + 1, updated_at = unixepoch()
       WHERE revision_no = ? AND store_id IN (${writable})
-    `).bind(config, input.revision, store.id, userId);
+    `).bind(json, revision, storeId, userId);
   return (await write.run()).meta.changes === 1;
 }

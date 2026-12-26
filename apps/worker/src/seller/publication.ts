@@ -40,7 +40,13 @@ export function publicationChecks(store: SellerStore) {
 
 export async function listRevisions(db: D1Database, storeId: string, before?: number) {
   const select = db.prepare(`
-    SELECT id, revision_no AS number, name, json_extract(config_json, '$.hero.title') AS title,
+    SELECT id, revision_no AS number, name,
+           COALESCE(json_extract(config_json, '$.hero.title'), (
+             SELECT json_extract(b.value, '$.props.title')
+             FROM json_each(config_json, '$.site.pages[0].blocks') AS b
+             WHERE json_extract(b.value, '$.type') = 'hero' AND json_extract(b.value, '$.visible') = 1
+             ORDER BY b.key LIMIT 1
+           )) AS title,
            created_at AS createdAt
     FROM store_revisions
     WHERE store_id = ?` + (before === undefined ? '' : ' AND revision_no < ?') +

@@ -14,8 +14,8 @@ export const storeModes = {
   hybrid: { label: 'Produk dan jasa', icon: '◒', hint: 'Gabungkan keduanya dalam satu etalase.' },
 } as const;
 
-export function SellerLayout({ title, signedIn = false, preview = false, children }: PropsWithChildren<{
-  title: string; signedIn?: boolean; preview?: boolean;
+export function SellerLayout({ title, signedIn = false, preview = false, builder = false, children }: PropsWithChildren<{
+  title: string; signedIn?: boolean; preview?: boolean; builder?: boolean;
 }>) {
   return html`<!doctype html>${<html lang="id">
     <head>
@@ -25,7 +25,12 @@ export function SellerLayout({ title, signedIn = false, preview = false, childre
       <title>{title} | Kreavo</title>
       <link rel="stylesheet" href="/theme.css" />
       <link rel="stylesheet" href="/seller.css" />
-      {preview && <link rel="stylesheet" href="/storefront.css" />}
+      {preview && <>
+        <link rel="stylesheet" href="/storefront.css" />
+        <link rel="stylesheet" href="/template.css" />
+        <script type="module" src="/storefront.js"></script>
+      </>}
+      {builder && <script type="module" src="/builder.js"></script>}
       <script type="module" src="/seller.js"></script>
     </head>
     <body class="seller-shell">

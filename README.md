@@ -22,7 +22,7 @@ Buka `http://127.0.0.1:8787`. Jalankan `pnpm typecheck` dan `pnpm test` untuk me
 | --- | --- |
 | `apps/web` | React dan Vite untuk halaman demo dan shell di `/app`. |
 | `apps/worker` | Hono untuk API dan SSR etalase. Data publik dibaca melalui repository D1. |
-| `packages/contracts` | Validasi konfigurasi versi 1 serta tipe etalase publik. |
+| `packages/contracts` | Validasi konfigurasi etalase lama dan modular, tipe blok, serta batas draf. |
 | `migrations` dan `seeds` | Skema D1 dan data sintetis. Foreign key gabungan menjaga pointer revisi berada dalam toko yang sama. |
 
 ```mermaid
@@ -38,8 +38,9 @@ flowchart TB
 | `/` | Landing page dan demo dengan animasi otomatis yang dapat dijeda. |
 | `/app` | Simulator interaktif untuk katalog, pilihan warna, dan penerbitan. |
 | `/seller`, `/seller/login`, `/seller/register` | Masuk atau daftar dengan Google di trial, atau akun uji di localhost. Seller baru melanjutkan pendaftaran toko. |
-| `/seller/stores/:id/edit` | Editor nama, judul, deskripsi, fokus, dan aksen warna. Penyimpanan memeriksa versi draf. |
-| `/seller/stores/:id/preview` | Pratinjau draf privat, dengan ukuran desktop dan HP. |
+| `/seller/stores/:id/edit` | Editor etalase lama. Toko yang memakai template masuk ke editor modular. |
+| `/seller/stores/:id/builder` | Pilih template dan atur bagian, halaman, header, footer, serta tema. |
+| `/seller/stores/:id/preview` | Pratinjau draf privat per halaman, dengan ukuran desktop dan HP. |
 | `/seller/stores/:id/publish` | Checklist publikasi, tombol Terbitkan, dan tautan etalase. |
 | `/seller/stores/:id/revisions` | Riwayat revisi publik dan pemulihan versi melalui revisi baru. |
 | `/seller/stores/:id/account` | Metode login dan waktu kedaluwarsa sesi. |
@@ -47,10 +48,20 @@ flowchart TB
 | `/api/v1/health` | Pemeriksaan proses Worker tanpa kueri D1. |
 | `/api/v1/ready` | Pemeriksaan akses Worker ke skema D1. |
 | `/t/:slug` | Etalase SSR dari revisi yang telah terbit. |
+| `/t/:slug/pages/:page` | Halaman template dari revisi yang telah terbit. |
 | `/t/:slug/p/:offer` | Detail penawaran terbit dalam toko tersebut. |
+| `/templates/digital-store` | Demo lengkap template Digital Store dengan data sintetis. |
 | `/api/v1/public/stores/:slug` | DTO etalase dengan kolom publik saja. |
 
 D1 menyimpan toko, keanggotaan, draf, revisi dan katalog. Routing publik mencari toko berstatus `LIVE`, mengikuti pointer revisi milik toko tersebut, lalu membaca penawaran `PUBLISHED` yang dibatasi ID toko. Dashboard seller memeriksa session dan keanggotaan pemilik di D1. Pembuatan toko, keanggotaan pemilik, draf awal, dan persetujuan ketentuan trial disimpan dalam satu transaksi. Pendaftaran toko terdiri dari pemilihan fokus, profil, dan tinjauan. Editor memperbarui draf yang terpisah dari revisi publik. Penerbitan menyimpan snapshot dan mengaktifkannya dalam satu transaksi D1. Pemulihan menyalin snapshot terdahulu menjadi revisi publik baru sehingga versi sebelumnya tetap bisa ditinjau. Trial mendukung etalase profil tanpa penawaran. Pemesanan, pembayaran, dan fulfillment berada di fase berikutnya.
+
+## Template modular
+
+Digital Store menyediakan Beranda, Produk, Tentang, FAQ, dan Kontak. Seller dapat mengubah judul halaman, visibilitas menu, susunan bagian, tipe tampilan katalog, tombol, dan pengaturan global. Tautan internal memakai format `page:produk` dan editor memberi saran alamat halaman yang tersedia. Katalog dan detail penawaran membaca D1 berdasarkan toko yang sedang dibuka.
+
+Untuk memakai template, buka **Template website** dari ruang kerja seller, pilih **Gunakan template**, lalu simpan perubahan dan periksa setiap halaman di **Pratinjau**. Aktivasi mengisi draf dari profil dan aksen yang ada. Halaman publik beralih ke template ketika seller menerbitkan draf. Riwayat menerima snapshot etalase lama dan modular sehingga versi keduanya dapat dipulihkan.
+
+Untuk template berikutnya, buat preset dalam daftar `templates` di `apps/worker/src/stores/templates.ts`. Definisikan identitas unik, komposisi halaman dan blok awal, serta demo sintetis. Preset memakai blok yang sudah terdaftar di `blockLibrary`. Tambahkan jenis blok hanya bila dibutuhkan, dengan schema di `packages/contracts/site-builder.ts`, metadata editor di `blockLibrary`, dan renderer di `apps/worker/src/stores/site-view.tsx`. Renderer yang sama dipakai untuk demo, pratinjau privat, dan halaman terbit. Konfigurasi trial dibatasi lima halaman, 20 blok per halaman, dan 64 KiB per snapshot. Tidak ada migrasi D1 untuk konfigurasi modular.
 
 ## Cloudflare trial
 
