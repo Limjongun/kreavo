@@ -151,6 +151,19 @@ function HeroArt({ artwork, title }: { artwork: BlockProps<'hero'>['artwork']; t
     const word = (words[words.length - 1] ?? title).replace(/[.,!?;:]+$/u, '');
     return <div class="mod-hero-art mod-hero-art-words" aria-hidden="true"><span>{word.slice(0, 10)}</span></div>;
   }
+  if (artwork === 'cards') return <div class="mod-hero-art mod-hero-art-cards" aria-hidden="true">
+    <span class="mod-fan-card mod-fan-back"><i>◆</i></span>
+    <span class="mod-fan-card mod-fan-mid"><i>✦</i></span>
+    <span class="mod-fan-card mod-fan-front"><i>★</i><b /><b /><b /></span>
+  </div>;
+  if (artwork === 'window') return <div class="mod-hero-art mod-hero-art-window" aria-hidden="true">
+    <span class="mod-win-bar"><i /><i /><i /></span>
+    <span class="mod-win-side"><i /><i /><i /><i /></span>
+    <span class="mod-win-main">
+      <i class="mod-win-line is-strong" /><i class="mod-win-line" /><i class="mod-win-line is-short" />
+      <span class="mod-win-tiles"><i /><i /><i /></span>
+    </span>
+  </div>;
   return null;
 }
 
@@ -193,6 +206,29 @@ function Testimonials({ props }: { props: BlockProps<'testimonials'> }) {
       {props.items.map((item, index) => <li class="mod-quote" key={index}>
         <blockquote>“{item.quote}”</blockquote>
         <footer><strong>{item.name}</strong>{item.role && <span>{item.role}</span>}</footer>
+      </li>)}
+    </ul>}
+  </section>;
+}
+
+function Gallery({ props }: { props: BlockProps<'gallery'> }) {
+  return <section class={'mod-gallery mod-gallery-' + props.style}>
+    <SectionHead eyebrow={props.eyebrow} title={props.title} body={props.body} />
+    {props.items.length > 0 && <ul class="mod-gallery-list">
+      {props.items.map((item, index) => <li class="mod-gallery-item" key={index}>
+        <div class="mod-gallery-art" aria-hidden="true"><span>{String(index + 1).padStart(2, '0')}</span><i /></div>
+        <div class="mod-gallery-copy"><h3>{item.title}</h3>{item.caption && <p>{item.caption}</p>}</div>
+      </li>)}
+    </ul>}
+  </section>;
+}
+
+function Stats({ props }: { props: BlockProps<'stats'> }) {
+  return <section class={'mod-stats mod-tone-' + props.tone}>
+    {props.title && <h2>{props.title}</h2>}
+    {props.items.length > 0 && <ul class="mod-stat-list">
+      {props.items.map((item, index) => <li class="mod-stat" key={index}>
+        <strong>{item.value}</strong><span>{item.label}</span>
       </li>)}
     </ul>}
   </section>;
@@ -279,6 +315,10 @@ function BlockView({ block, store, links, primary }: {
       return <Testimonials props={block.props} />;
     case 'spotlight':
       return <Spotlight props={block.props} offers={store.offers} links={links} id={id} />;
+    case 'gallery':
+      return <Gallery props={block.props} />;
+    case 'stats':
+      return <Stats props={block.props} />;
   }
 }
 

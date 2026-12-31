@@ -575,6 +575,15 @@ async function verifyDigitalTemplates({ get, page, post, command, base, pathA, p
     ['lembar-notion', 'mod-palette-ocean', 'mod-hero-minimal'],
     ['sprint-kit', 'mod-palette-grove', 'mod-hero-art-bento'],
     ['lingkar', 'mod-palette-berry', 'mod-testimonials'],
+    ['arena-akun', 'mod-palette-neon', 'mod-hero-art-cards'],
+    ['rak-buku', 'mod-palette-rose', 'mod-card-poster'],
+    ['kanvas-templat', 'mod-palette-lilac', 'mod-offers-bento'],
+    ['notion-rapi', 'mod-palette-mint', 'mod-hero-art-window'],
+    ['huruf-supply', 'mod-palette-noir', 'mod-gallery-frames'],
+    ['grain-preset', 'mod-palette-ember', 'mod-gallery-tiles'],
+    ['toolbox-lisensi', 'mod-palette-slate', 'mod-win-side'],
+    ['kodek-voucher', 'mod-palette-candy', 'mod-cols-4'],
+    ['prompt-lab', 'mod-palette-cobalt', 'mod-hero-art-window'],
   ];
   const gallery = await get('/templates');
   assert.equal(gallery.status, 200);
@@ -611,6 +620,11 @@ async function verifyDigitalTemplates({ get, page, post, command, base, pathA, p
   const preset = await (await get('/templates/toko-preset')).text();
   assert.match(preset, /mod-hero-art-bento/);
   assert.match(preset, /mod-steps-compact/);
+  const kanvas = await (await get('/templates/kanvas-templat')).text();
+  assert.match(kanvas, /mod-gallery-frames.*mod-gallery-art/s);
+  const arena = await (await get('/templates/arena-akun')).text();
+  assert.match(arena, /mod-stat-list.*mod-stat/s);
+  assert.match(arena, /mod-hero-art-cards.*mod-fan-front/s);
 
   const editorB = pathB + '/builder';
   const readB = () => JSON.parse(command('d1', 'execute', 'kreavo-local', '--json', '--command', `
@@ -681,11 +695,16 @@ async function verifyDigitalTemplates({ get, page, post, command, base, pathA, p
       { id: 'unggulan-koleksi', type: 'spotlight', version: 1, visible: true,
         props: { eyebrow: 'Unggulan', title: '', body: '', offer: '', tone: 'lime',
           features: [{ text: 'File siap pakai' }, { text: 'Panduan singkat' }], buttonLabel: '', buttonLink: '' } },
+      { id: 'galeri-koleksi', type: 'gallery', version: 1, visible: true,
+        props: { eyebrow: 'Cuplikan', title: 'Isi paket', body: '', style: 'frames',
+          items: [{ title: 'Halaman 1', caption: 'Sampul' }, { title: 'Halaman 2', caption: 'Isi' }] } },
+      { id: 'angka-koleksi', type: 'stats', version: 1, visible: true,
+        props: { title: '', tone: 'lime', items: [{ value: '4.9/5', label: 'Rating' }, { value: '1.200+', label: 'Pembeli' }] } },
     ],
   });
 
   const invalidPalette = structuredClone(config);
-  invalidPalette.site.appearance.palette = 'neon';
+  invalidPalette.site.appearance.palette = 'ultraviolet';
   assert.equal((await update(version, invalidPalette)).status, 422);
   const tooManyPages = structuredClone(config);
   tooManyPages.site.pages.push({ slug: 'enam', title: 'Enam', showInNav: false, blocks: [] });
@@ -734,6 +753,10 @@ async function verifyDigitalTemplates({ get, page, post, command, base, pathA, p
   assert.match(previewHtml, /Preset A/);
   assert.match(previewHtml, /mod-spotlight/);
   assert.match(previewHtml, /Jasa B/);
+  assert.match(previewHtml, /mod-gallery-frames/);
+  assert.match(previewHtml, /mod-gallery-art/);
+  assert.match(previewHtml, /mod-stat-list/);
+  assert.match(previewHtml, /4\.9\/5/);
   assert.match(previewHtml, /Rilis baru minggu ini/);
   const homePreview = await (await page(pathB + '/preview', b)).text();
   assert.match(homePreview, /mod-hero-banner/);
@@ -762,6 +785,8 @@ async function verifyDigitalTemplates({ get, page, post, command, base, pathA, p
   assert.match(liveKoleksiHtml, /Preset A/);
   assert.match(liveKoleksiHtml, /Jasa B/);
   assert.match(liveKoleksiHtml, /File siap pakai/);
+  assert.match(liveKoleksiHtml, /mod-gallery-art/);
+  assert.match(liveKoleksiHtml, /4\.9\/5/);
   assert.equal((await get('/t/toko-b/pages/kontak')).status, 404);
 
   const afterPublish = readB();

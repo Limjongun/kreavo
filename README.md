@@ -59,24 +59,33 @@ D1 menyimpan toko, keanggotaan, draf, revisi dan katalog. Routing publik mencari
 
 ## Template modular
 
-Template toko digital berjalan di atas satu skema modular (`schemaVersion: 2`, `site`) yang sama untuk demo, pratinjau privat, dan etalase terbit. Ada delapan preset orisinal di `apps/worker/src/stores/templates.ts`, semuanya dapat dilihat di `/templates`:
+Template toko digital berjalan di atas satu skema modular (`schemaVersion: 2`, `site`) yang sama untuk demo, pratinjau privat, dan etalase terbit. Ada 17 preset orisinal di `apps/worker/src/stores/templates.ts` untuk berbagai jenis produk digital, semuanya dapat dilihat di `/templates`:
 
-| Template | Palet & tipografi | Cocok untuk |
-| --- | --- | --- |
-| Digital Store | Langit, modern, lembut | Etalase serbaguna produk digital dan jasa. |
-| Ruang Kelas | Koral, modern, membulat | Kelas online, kurikulum, testimoni, penawaran unggulan. |
-| Arsip Studio | Kertas, editorial, tegas | Katalog template, preset, dan kit visual bergaya majalah. |
-| Volt Market | Volt, teknis, tegas | Preset dan tool dengan kartu tiket neo-brutal serta filter katalog. |
-| Vault Nada | Midnight, editorial, membulat | Aset audio, loop, dan 3D bertema gelap dengan kartu kaca. |
-| Lembar | Samudra, editorial, tegas | Ebook dan lembar kerja dengan hero minimal. |
-| Sprint Kit | Rimba, modern, lembut | Kit UI, ikon, dan template berlisensi tim. |
-| Lingkar | Beri, lembut, membulat | Membership dan komunitas kreator. |
+| Template | Jenis produk | Palet & tipografi | Karakter |
+| --- | --- | --- | --- |
+| Digital Store | Serbaguna | Langit, modern, lembut | Etalase produk digital dan jasa. |
+| Ruang Kelas | Kelas online | Koral, modern, membulat | Kurikulum, testimoni, penawaran unggulan. |
+| Arsip Studio | Template & preset visual | Kertas, editorial, tegas | Katalog editorial bergaya majalah. |
+| Volt Market | Preset & tool | Volt, teknis, tegas | Neo-brutal, kartu tiket, filter katalog. |
+| Vault Nada | Audio & 3D | Midnight, editorial, membulat | Tema gelap, kartu kaca, orbit. |
+| Lembar | Ebook & lembar kerja | Samudra, editorial, tegas | Hero minimal, katalog daftar. |
+| Sprint Kit | Kit UI & SaaS | Rimba, modern, lembut | Header lengket, pengumuman, 3 kolom. |
+| Lingkar | Membership & komunitas | Beri, lembut, membulat | Hero tengah, testimoni, langkah gabung. |
+| Arena Akun | Akun game & top-up | Neon, berat (display), tegas | Kartu penggemar, angka kepercayaan, kartu poster, garis neon. |
+| Rak Buku | Ebook & novel | Mawar, editorial, lembut | Sampul buku 3:4, serif hangat, kata pembaca. |
+| Kanvas | Template desain | Lila, modern, membulat | Katalog bento, galeri bingkai, kartu poster. |
+| Rapi | Template Notion & planner | Mint, lembut, membulat | Mockup jendela aplikasi, galeri strip, daftar centang. |
+| Huruf Supply | Font & ikon | Noir, teknis, tegas | Monokrom Swiss, katalog spesimen, galeri bingkai. |
+| Grain | Preset foto & LUT | Bara, modern, tegas | Gelap hangat, hero minimal, galeri tile, kartu poster. |
+| Toolbox | Software & lisensi | Sabak, teknis, tegas | Mockup jendela, tiket lisensi, angka versi. |
+| Kodek | Voucher & top-up | Permen, lembut, membulat | Katalog 4 kolom, orbit koin, linimasa redeem. |
+| Prompt Lab | Paket prompt AI | Kobalt, modern, lembut | Jendela prompt, galeri contoh, panduan bertahap. |
 
 Semua preset memakai blok dan pengaturan yang sama, sehingga seller bebas merombaknya:
 
-- **Tampilan**: palet warna (`sky`, `paper`, `coral`, `volt`, `midnight`, `ocean`, `grove`, `berry`), aksen utama/alternatif, tipografi (`modern`, `editorial`, `tech`, `soft`), kerapatan (`relaxed`, `compact`), sudut elemen (`soft`, `sharp`, `round`), dan intensitas animasi (`full`, `subtle`). Semua animasi menghormati `prefers-reduced-motion`.
+- **Tampilan**: 17 palet warna (`sky`, `paper`, `coral`, `volt`, `midnight`, `ocean`, `grove`, `berry`, `neon`, `rose`, `lilac`, `mint`, `noir`, `ember`, `slate`, `candy`, `cobalt`) dengan aksen utama/alternatif, tipografi (`modern`, `editorial`, `tech`, `soft`, `heavy`), kerapatan (`relaxed`, `compact`), sudut elemen (`soft`, `sharp`, `round`), dan intensitas animasi (`full`, `subtle`). Setiap template juga punya gaya khas lewat kelas `mod-template-<id>` (mis. garis neon Arena, sampul buku Rak Buku, katalog bento Kanvas, tiket lisensi Toolbox). Semua animasi menghormati `prefers-reduced-motion`.
 - **Header, footer, pengumuman**: bilah pengumuman di atas header (teks, warna, tombol), header lengket, monogram atau nama saja, navigasi, serta tombol aksi.
-- **Blok**: `hero` (susunan terbelah, tengah, banner, minimal editorial; ilustrasi kartu bertumpuk, bento, orbit, tipografi, foto, atau tanpa gambar), `catalog` (grid, daftar, showcase; kartu sampul, minimal, tiket, atau kaca; 2–3 kolom; filter jenis, pencarian, dan urutan harga/nama yang berjalan di `storefront.js`), `feature`, `text`, `faq`, `contact`, `steps` (kartu, linimasa, ringkas), `perks` (kartu atau daftar centang), `testimonials`, dan `spotlight` yang membaca penawaran nyata dari D1. Blok daftar (`steps`, `perks`, `testimonials`, `spotlight.features`) memakai editor baris berulang dengan batas enam item.
+- **Blok**: `hero` (susunan terbelah, tengah, banner, minimal editorial; ilustrasi kartu bertumpuk, bento, orbit, kartu penggemar, mockup jendela aplikasi, tipografi, foto, atau tanpa gambar), `catalog` (grid, daftar, showcase, bento; kartu sampul, minimal, tiket, kaca, atau poster; 2–4 kolom; filter jenis, pencarian, dan urutan harga/nama yang berjalan di `storefront.js`), `feature`, `text`, `faq`, `contact`, `steps` (kartu, linimasa, ringkas), `perks` (kartu atau daftar centang), `testimonials`, `spotlight` yang membaca penawaran nyata dari D1, `gallery` (tile, bingkai, atau strip geser untuk cuplikan isi produk tanpa aset eksternal), dan `stats` (deretan angka kepercayaan). Blok daftar (`steps`, `perks`, `testimonials`, `spotlight.features`, `gallery`, `stats`) memakai editor baris berulang dengan batas enam item.
 - **Halaman kustom**: seller dapat menambah halaman (mulai dari halaman kosong, katalog, tentang, tanya jawab, kontak, langkah, atau penawaran unggulan), mengganti judul dan menu, menggeser urutan halaman, serta menghapus halaman yang tidak dipakai tautan tombol. Alamat halaman dibuat otomatis dari judul dan divalidasi unik. Batas tetap lima halaman termasuk Beranda, 20 blok per halaman, dan 64 KiB per snapshot.
 - **Ganti template**: draf modular dapat berpindah template lewat **Ganti template** → `/seller/stores/:id/builder/templates`. Komposisi halaman diganti dengan preset baru sementara profil, merek header, dan aksen toko dipertahankan. Perubahan hanya tampil publik setelah diterbitkan; riwayat revisi tetap dapat dipulihkan.
 

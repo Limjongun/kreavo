@@ -43,7 +43,7 @@ export const blockLibrary = {
   hero: {
     label: 'Hero',
     fields: [eyebrow, title, body,
-      { key: 'artwork', label: 'Ilustrasi', choices: [['stack', 'Kartu bertumpuk'], ['bento', 'Bento tile'], ['orbit', 'Orbit'], ['words', 'Tipografi besar'], ['photo', 'Foto studio'], ['none', 'Tanpa gambar']] },
+      { key: 'artwork', label: 'Ilustrasi', choices: [['stack', 'Kartu bertumpuk'], ['bento', 'Bento tile'], ['orbit', 'Orbit'], ['cards', 'Kartu penggemar'], ['window', 'Mockup jendela aplikasi'], ['words', 'Tipografi besar'], ['photo', 'Foto studio'], ['none', 'Tanpa gambar']] },
       { key: 'layout', label: 'Susunan hero', choices: [['split', 'Terbelah'], ['center', 'Tengah'], ['banner', 'Banner'], ['minimal', 'Minimal editorial']] },
       ...actionFields],
     defaults: { eyebrow: '', title: 'Selamat datang', body: '', artwork: 'stack', layout: 'split', buttonLabel: '', buttonLink: '' },
@@ -51,9 +51,9 @@ export const blockLibrary = {
   catalog: {
     label: 'Katalog',
     fields: [title, body,
-      { key: 'layout', label: 'Susunan', choices: [['grid', 'Grid'], ['list', 'Daftar'], ['showcase', 'Showcase']] },
-      { key: 'card', label: 'Gaya kartu', choices: [['cover', 'Sampul'], ['minimal', 'Minimal'], ['ticket', 'Tiket'], ['glass', 'Kaca']] },
-      { key: 'columns', label: 'Kolom grid', choices: [['auto', 'Otomatis'], ['2', '2 kolom'], ['3', '3 kolom']] },
+      { key: 'layout', label: 'Susunan', choices: [['grid', 'Grid'], ['list', 'Daftar'], ['showcase', 'Showcase'], ['bento', 'Bento']] },
+      { key: 'card', label: 'Gaya kartu', choices: [['cover', 'Sampul'], ['minimal', 'Minimal'], ['ticket', 'Tiket'], ['glass', 'Kaca'], ['poster', 'Poster']] },
+      { key: 'columns', label: 'Kolom grid', choices: [['auto', 'Otomatis'], ['2', '2 kolom'], ['3', '3 kolom'], ['4', '4 kolom']] },
       { key: 'category', label: 'Jenis penawaran', choices: [['all', 'Semua'], ['digital', 'Produk digital'], ['services', 'Jasa']] },
       { key: 'search', label: 'Tampilkan pencarian katalog', check: true },
       { key: 'sort', label: 'Tampilkan urutan katalog', check: true },
@@ -155,6 +155,39 @@ export const blockLibrary = {
       buttonLabel: '', buttonLink: '',
     },
   },
+  gallery: {
+    label: 'Galeri / cuplikan',
+    fields: [eyebrow, title, body,
+      { key: 'style', label: 'Gaya galeri', choices: [['tiles', 'Tile'], ['frames', 'Bingkai'], ['strip', 'Strip geser']] },
+      listField('items', 'Item galeri', [
+        { key: 'title', label: 'Judul item', max: 60, required: true },
+        { key: 'caption', label: 'Keterangan', max: 120, multiline: true },
+      ], { title: 'Item baru', caption: 'Tambahkan keterangan singkat.' })],
+    defaults: {
+      eyebrow: 'Cuplikan', title: 'Lihat isinya', body: '', style: 'tiles',
+      items: [
+        { title: 'Item pertama', caption: 'Keterangan singkat item pertama.' },
+        { title: 'Item kedua', caption: 'Keterangan singkat item kedua.' },
+        { title: 'Item ketiga', caption: 'Keterangan singkat item ketiga.' },
+      ],
+    },
+  },
+  stats: {
+    label: 'Angka & bukti',
+    fields: [{ key: 'title', label: 'Judul (opsional)', max: 120, hint: 'Kosongkan bila deretan angka tidak perlu judul.' }, tone,
+      listField('items', 'Angka', [
+        { key: 'value', label: 'Angka / nilai', max: 16, required: true },
+        { key: 'label', label: 'Keterangan', max: 40, required: true },
+      ], { value: '100+', label: 'Keterangan angka' })],
+    defaults: {
+      title: '', tone: 'white',
+      items: [
+        { value: '4.9/5', label: 'Rating pembeli' },
+        { value: '1.200+', label: 'Pembeli puas' },
+        { value: '24 jam', label: 'Dukungan' },
+      ],
+    },
+  },
 } satisfies { [T in BlockType]: { label: string; fields: EditorField[]; defaults: BlockProps<T> } };
 
 function section<T extends BlockType>(type: T, id: string, props: Partial<BlockProps<T>> = {}) {
@@ -193,7 +226,7 @@ export type Template = {
   category: string;
   tags: readonly string[];
   palette: PaletteId;
-  typeface: 'modern' | 'editorial' | 'tech' | 'soft';
+  typeface: 'modern' | 'editorial' | 'tech' | 'soft' | 'heavy';
   vibe: 'light' | 'dark' | 'bold' | 'warm' | 'cool';
   create: (content: { title: string; description: string }) => StoreSite;
   demo: () => ModularStorefront;
@@ -671,8 +704,615 @@ const lingkar: Template = {
   },
 };
 
+const arenaAkun: Template = {
+  id: 'arena-akun',
+  name: 'Arena Akun',
+  tagline: 'Tema gelap neon ala arena untuk akun game, top-up, dan item digital.',
+  description: 'Hero kartu penggemar, deretan angka kepercayaan, katalog kartu poster, alur pembelian, dan garansi yang jelas. Pas untuk toko akun game, top-up, atau item digital yang mengutamakan rasa aman dan cepat.',
+  category: 'Akun game & top-up',
+  tags: ['Akun game', 'Top-up', 'Garansi'],
+  palette: 'neon',
+  typeface: 'heavy',
+  vibe: 'dark',
+  create({ title, description }): StoreSite {
+    return {
+      template: 'arena-akun',
+      appearance: { typeface: 'heavy', spacing: 'compact', palette: 'neon', radius: 'sharp', motion: 'full' },
+      announcement: { text: 'PROSES INSTAN 24 JAM · GARANSI AKUN AMAN 100%', tone: 'accent', buttonLabel: 'Cek stok', buttonLink: 'page:akun' },
+      header: { brand: '', style: 'mark', links: true, sticky: true, buttonLabel: 'Beli akun', buttonLink: 'page:akun' },
+      footer: { title: '', body: 'Akun game, top-up, dan item digital dengan proses cepat dan garansi jelas.', links: true, email: '', buttonLabel: '', buttonLink: '' },
+      pages: [
+        page('home', 'Beranda',
+          section('hero', 'hero-arena', { eyebrow: 'Akun game & top-up', title, body: description, artwork: 'cards', layout: 'split', buttonLabel: 'Lihat stok akun', buttonLink: 'page:akun' }),
+          section('stats', 'angka-arena', { tone: 'white', items: [
+            { value: '4.9/5', label: 'Rating pembeli' }, { value: '12 rb+', label: 'Transaksi selesai' },
+            { value: '±5 mnt', label: 'Rata-rata proses' }, { value: '100%', label: 'Garansi akun' },
+          ] }),
+          section('catalog', 'katalog-beranda', { title: 'Stok populer', body: 'Akun pilihan dan top-up terlaris minggu ini.', layout: 'grid', card: 'poster', columns: '3', search: false }),
+          section('steps', 'cara-aman', { eyebrow: 'Cara beli', title: 'Tiga langkah, akun langsung aktif', body: 'Tanpa ribet, semua dipandu dari halaman produk.', items: [
+            { title: 'Pilih akun atau nominal', body: 'Cek detail rank, skin, dan bonus di halaman produk.' },
+            { title: 'Selesaikan pembayaran', body: 'Ikuti instruksi di halaman produk, lalu konfirmasi.' },
+            { title: 'Terima data akun', body: 'Detail login dan panduan ganti kata sandi dikirim setelah pembayaran terverifikasi.' },
+          ] }),
+          section('perks', 'kenapa-arena', { eyebrow: 'Kenapa aman', title: 'Main tanpa was-was', body: '', items: [
+            { title: 'Garansi akun', body: 'Bila data tidak sesuai deskripsi, kami bantu proses ulang atau refund.' },
+            { title: 'Data login lengkap', body: 'Email, kata sandi, dan panduan pengamanan diserahkan sejak awal.' },
+            { title: 'Stok diverifikasi', body: 'Setiap akun dicek ulang sebelum ditampilkan di etalase.' },
+          ] }),
+          section('testimonials', 'kata-player', { eyebrow: 'Kata pembeli', title: 'Ribuan transaksi, cerita yang sama', items: [
+            { quote: 'Prosesnya cepat, data akun langsung dikirim dan sesuai deskripsi.', name: 'Rizky A.', role: 'Pemain ranked' },
+            { quote: 'Sempat ragu beli akun pertama, ternyata dibantu sampai bisa login.', name: 'Dewi N.', role: 'Pembeli pertama' },
+          ] }),
+          section('feature', 'sorotan-arena', { eyebrow: 'Garansi', title: 'Akun tidak sesuai? Kami ganti atau refund', body: 'Klaim garansi cukup dengan nomor pesanan dan tangkapan layar kendala.', tone: 'blue', layout: 'row', buttonLabel: 'Baca garansi', buttonLink: 'page:garansi' }),
+          section('faq', 'faq-akun', { question: 'Apakah akun aman setelah dibeli?', answer: 'Kami menyerahkan email dan kata sandi penuh, lalu kamu dapat mengganti data pengamanan sesuai panduan yang disertakan.' }),
+          section('faq', 'faq-garansi', { question: 'Bagaimana klaim garansi?', answer: 'Hubungi kontak di halaman bantuan dengan menyertakan nomor pesanan dan tangkapan layar kendala. Klaim diproses pada hari yang sama.' })),
+        page('akun', 'Stok akun',
+          section('catalog', 'katalog-akun', { title: 'Semua akun & top-up', body: 'Saring akun game, top-up, atau item digital.', layout: 'grid', card: 'poster', columns: '3', search: true, sort: true, filters: true })),
+        page('garansi', 'Garansi',
+          section('text', 'garansi-teks', { title: 'Garansi & keamanan', body: 'Setiap akun diperiksa sebelum dijual: rank, skin, dan status pengamanan dicatat di halaman produk.\n\nGaransi berlaku 3 x 24 jam sejak data akun diterima. Jika data tidak sesuai deskripsi, kami mengganti akun setara atau mengembalikan dana sesuai ketentuan.', tone: 'white' }),
+          section('steps', 'alur-garansi', { style: 'timeline', eyebrow: 'Alur klaim', title: 'Cara klaim garansi', body: 'Pastikan kamu menyimpan nomor pesanan dan tangkapan layar kendala.', items: [
+            { title: 'Hubungi kami', body: 'Kirim nomor pesanan, nama produk, dan tangkapan layar kendala.' },
+            { title: 'Pemeriksaan', body: 'Tim memeriksa riwayat akun dan mencocokkan dengan deskripsi produk.' },
+            { title: 'Penggantian atau refund', body: 'Kami kirim akun pengganti setara atau proses pengembalian dana.' },
+          ] })),
+        page('bantuan', 'Bantuan',
+          section('faq', 'faq-bayar', { question: 'Bagaimana cara membayar?', answer: 'Ikuti tombol di halaman produk. Setelah pembayaran terkonfirmasi, data akun atau kode top-up dikirim ke kontak yang kamu cantumkan.' }),
+          section('faq', 'faq-proses', { question: 'Berapa lama proses pengiriman?', answer: 'Rata-rata selesai dalam lima menit pada jam operasional. Produk dengan catatan khusus bisa memerlukan waktu lebih lama.' }),
+          section('faq', 'faq-tukar', { question: 'Apakah akun bisa ditukar?', answer: 'Penukaran hanya berlaku bila data akun tidak sesuai deskripsi dan diajukan dalam masa garansi.' }),
+          section('contact', 'kontak-arena', { title: 'Butuh bantuan cepat?', body: 'Balas cepat setiap hari pukul 08.00–22.00 WIB. Sertakan nomor pesanan agar kami bisa langsung memeriksa.' })),
+      ],
+    };
+  },
+  demo(): ModularStorefront {
+    const site = arenaAkun.create({
+      title: 'Akun game siap pakai, proses kilat, garansi jelas.',
+      description: 'Pilih akun dengan rank dan skin yang sudah dicek, atau isi ulang saldo game favoritmu tanpa menunggu lama.',
+    });
+    site.header.brand = 'Arena Akun';
+    site.footer = { title: 'Arena Akun', body: 'Akun game, top-up, dan item digital dengan proses cepat.', links: true, email: '', buttonLabel: 'Lihat garansi', buttonLink: 'page:garansi' };
+    return {
+      slug: 'arena-akun', name: 'Arena Akun', config: { schemaVersion: 2, theme: { accent: 'violet' }, site },
+      offers: [
+        { slug: 'akun-arena-legenda', name: 'Akun Arena Legenda · Mythic', description: 'Rank Mythic dengan 120+ skin, hero lengkap, dan email penuh yang bisa diganti.', type: 'DIGITAL', priceIdr: 450000 },
+        { slug: 'akun-petualangan-lv55', name: 'Akun Petualangan Lv 55', description: 'Akun RPG petualangan level 55 dengan karakter langka dan area terbuka lengkap.', type: 'DIGITAL', priceIdr: 285000 },
+        { slug: 'top-up-500-kristal', name: 'Top Up 500 Kristal', description: 'Isi ulang 500 kristal untuk akun game favoritmu, diproses otomatis.', type: 'DIGITAL', priceIdr: 65000 },
+      ],
+    };
+  },
+};
+
+const rakBuku: Template = {
+  id: 'rak-buku',
+  name: 'Rak Buku',
+  tagline: 'Toko ebook bergaya buku: sampul poster, serif hangat, dan rak pilihan editor.',
+  description: 'Hero dengan tumpukan sampul, katalog sampul poster bergaya buku, kata pembaca, serta halaman tentang dan tanya jawab. Pas untuk toko ebook, novel digital, atau bacaan independen.',
+  category: 'Ebook & bacaan',
+  tags: ['Ebook', 'Novel', 'Bacaan'],
+  palette: 'rose',
+  typeface: 'editorial',
+  vibe: 'warm',
+  create({ title, description }): StoreSite {
+    return {
+      template: 'rak-buku',
+      appearance: { typeface: 'editorial', spacing: 'relaxed', palette: 'rose', radius: 'soft', motion: 'full' },
+      header: { brand: '', style: 'text', links: true, sticky: false, buttonLabel: 'Lihat rak', buttonLink: 'page:katalog' },
+      footer: { title: '', body: 'Ebook dan bacaan digital pilihan untuk pembaca yang menghargai cerita.', links: true, email: '', buttonLabel: '', buttonLink: '' },
+      pages: [
+        page('home', 'Beranda',
+          section('hero', 'hero-rak', { eyebrow: 'Toko ebook independen', title, body: description, artwork: 'stack', layout: 'split', buttonLabel: 'Jelajahi rak', buttonLink: 'page:katalog' }),
+          section('catalog', 'katalog-beranda', { title: 'Rak pilihan editor', body: 'Buku digital yang paling sering dibaca ulang pembaca kami.', layout: 'grid', card: 'poster', columns: '3', search: false }),
+          section('perks', 'kenapa-baca', { eyebrow: 'Membaca dengan tenang', title: 'Dibuat untuk pembaca digital', body: '', items: [
+            { title: 'Langsung bisa dibaca', body: 'Unduh EPUB atau PDF setelah pemesanan dikonfirmasi.' },
+            { title: 'Tata letak nyaman', body: 'Ukuran huruf dan margin dirapikan untuk ponsel maupun tablet.' },
+            { title: 'Pembaruan edisi', body: 'Perbaikan ejaan dan edisi revisi dikirim tanpa biaya tambahan.' },
+          ] }),
+          section('testimonials', 'kata-pembaca', { eyebrow: 'Kata pembaca', title: 'Cerita yang tinggal setelah halaman terakhir', items: [
+            { quote: 'Novel pendeknya menghangatkan malam Minggu saya. Bahasanya sederhana tapi kuat.', name: 'Maya R.', role: 'Pembaca setia' },
+            { quote: 'Ebook produktivitasnya ringkas, tips-nya langsung bisa dipraktikkan besok pagi.', name: 'Andi S.', role: 'Pekerja lepas' },
+          ] }),
+          section('feature', 'sorotan-buku', { eyebrow: 'Paket hemat', title: 'Ambil tiga buku sekaligus dan hemat 30%', body: 'Paket produktivitas berisi tiga ebook pilihan yang saling melengkapi.', tone: 'blue', layout: 'center', buttonLabel: 'Lihat paket', buttonLink: 'page:katalog' })),
+        page('katalog', 'Katalog',
+          section('catalog', 'katalog-utama', { title: 'Semua buku digital', body: 'Cari judul atau saring jenis bacaan favoritmu.', layout: 'grid', card: 'poster', columns: '3', search: true, sort: true, filters: true })),
+        page('tentang', 'Tentang',
+          section('text', 'tentang-rak', { title: 'Tentang Rak Buku', body: 'Rak Buku adalah etalase kecil untuk ebook dan novel pendek yang dikurasi satu per satu.\n\nKami memilih naskah yang selesai dibaca dalam sekali duduk, lalu merapikannya untuk layar ponsel, tablet, dan pembaca ebook.', tone: 'white' }),
+          section('steps', 'cara-membaca', { style: 'compact', eyebrow: 'Cara membaca', title: 'Dari rak ke perangkatmu dalam tiga langkah', body: '', items: [
+            { title: 'Pilih buku', body: 'Buka halaman produk untuk membaca ringkasan dan format berkasnya.' },
+            { title: 'Selesaikan pemesanan', body: 'Tautan unduhan tersedia setelah pemesanan dikonfirmasi.' },
+            { title: 'Kirim ke perangkat', body: 'Buka EPUB atau PDF di ponsel, tablet, atau pembaca ebook favoritmu.' },
+          ] })),
+        page('tanya-jawab', 'Tanya jawab',
+          section('faq', 'faq-format', { question: 'Format apa yang saya terima?', answer: 'Setiap judul tersedia dalam EPUB dan PDF. Tautan unduhan ada di halaman penawaran setelah pemesanan dikonfirmasi.' }),
+          section('faq', 'faq-pembaruan', { question: 'Apakah edisi revisi dikenakan biaya?', answer: 'Tidak. Pembaruan edisi untuk judul yang sama bisa diunduh ulang tanpa biaya tambahan.' }),
+          section('faq', 'faq-cetak', { question: 'Apakah buku tersedia versi cetak?', answer: 'Saat ini semua judul hanya tersedia dalam format digital agar bisa dibaca di semua perangkat.' }),
+          section('contact', 'kontak-rak', { title: 'Usul judul atau tanya edisi?', body: 'Kami senang mendengar dari pembaca. Kirim pesan singkat lewat email di bawah.' })),
+      ],
+    };
+  },
+  demo(): ModularStorefront {
+    const site = rakBuku.create({
+      title: 'Buku digital yang enak dibaca di ponsel maupun kertas.',
+      description: 'Ebook dan novel pendek pilihan editor, ditata rapi untuk pembaca yang ingin cerita tanpa distraksi.',
+    });
+    site.header.brand = 'Rak Buku';
+    site.footer = { title: 'Rak Buku', body: 'Ebook dan bacaan digital pilihan untuk pembaca yang menghargai cerita.', links: true, email: '', buttonLabel: 'Tentang rak', buttonLink: 'page:tentang' };
+    return {
+      slug: 'rak-buku', name: 'Rak Buku', config: { schemaVersion: 2, theme: { accent: 'violet' }, site },
+      offers: [
+        { slug: 'ebook-kebiasaan-menulis', name: 'Ebook Membangun Kebiasaan Menulis', description: 'Panduan 21 hari untuk menulis setiap hari tanpa menunggu inspirasi.', type: 'DIGITAL', priceIdr: 79000 },
+        { slug: 'novel-kota-hujan', name: 'Novel Pendek: Kota Hujan', description: 'Cerita tentang pulang, kenangan, dan hujan yang tak pernah salah waktu.', type: 'DIGITAL', priceIdr: 55000 },
+        { slug: 'paket-produktivitas', name: 'Paket Tiga Ebook Produktivitas', description: 'Tiga ebook pilihan tentang fokus, ritme kerja, dan kebiasaan membaca.', type: 'DIGITAL', priceIdr: 149000 },
+      ],
+    };
+  },
+};
+
+const kanvasTemplat: Template = {
+  id: 'kanvas-templat',
+  name: 'Kanvas',
+  tagline: 'Toko template desain ceria dengan katalog bento dan galeri cuplikan.',
+  description: 'Palet lavender-koral, katalog bento dengan kartu poster, galeri bingkai untuk melihat isi paket, dan blok langkah pakai. Pas untuk template presentasi, feed media sosial, dan kit desain siap edit.',
+  category: 'Template desain',
+  tags: ['Template', 'Presentasi', 'Sosial media'],
+  palette: 'lilac',
+  typeface: 'modern',
+  vibe: 'cool',
+  create({ title, description }): StoreSite {
+    return {
+      template: 'kanvas-templat',
+      appearance: { typeface: 'modern', spacing: 'relaxed', palette: 'lilac', radius: 'round', motion: 'full' },
+      announcement: { text: 'Paket baru: 40 template presentasi siap pakai.', tone: 'soft', buttonLabel: 'Lihat paket', buttonLink: 'page:template' },
+      header: { brand: '', style: 'mark', links: true, sticky: true, buttonLabel: 'Pilih template', buttonLink: 'page:template' },
+      footer: { title: '', body: 'Template desain siap edit untuk kreator, tim, dan pemilik usaha kecil.', links: true, email: '', buttonLabel: '', buttonLink: '' },
+      pages: [
+        page('home', 'Beranda',
+          section('hero', 'hero-kanvas', { eyebrow: 'Template desain siap edit', title, body: description, artwork: 'bento', layout: 'split', buttonLabel: 'Jelajahi template', buttonLink: 'page:template' }),
+          section('catalog', 'katalog-beranda', { title: 'Paket terlaris', body: 'Tinggal ganti teks dan warna, langsung siap dibagikan.', layout: 'bento', card: 'poster', columns: '3', search: false }),
+          section('gallery', 'cuplikan-template', { style: 'frames', eyebrow: 'Cuplikan', title: 'Lihat isi paketnya', body: 'Contoh halaman dan slide yang ada di dalam template.', items: [
+            { title: 'Slide pembuka', caption: 'Judul besar dengan ruang foto' },
+            { title: 'Halaman data', caption: 'Grafik dan tabel yang rapi' },
+            { title: 'Penutup', caption: 'Ajakan bertindak yang jelas' },
+            { title: 'Feed carousel', caption: 'Rasio 4:5 untuk media sosial' },
+          ] }),
+          section('perks', 'alasan-kanvas', { eyebrow: 'Kenapa Kanvas', title: 'Dirancang untuk kreator sibuk', body: '', items: [
+            { title: 'Siap edit', body: 'Kompatibel dengan alat desain populer dan aplikasi presentasi.' },
+            { title: 'Palet konsisten', body: 'Warna dan tipografi sudah dipadukan di setiap halaman.' },
+            { title: 'Panduan singkat', body: 'Ikuti langkah penggunaan lewat video lima menit.' },
+          ] }),
+          section('steps', 'cara-pakai', { style: 'compact', eyebrow: 'Cara pakai', title: 'Tiga langkah, template siap tayang', body: '', items: [
+            { title: 'Pilih paket template', body: 'Unduh berkas setelah pemesanan terkonfirmasi.' },
+            { title: 'Ganti teks dan warna', body: 'Ikuti palet yang tersedia, lalu masukkan logo dan foto merekmu.' },
+            { title: 'Ekspor dan bagikan', body: 'Simpan sebagai PDF atau gambar, lalu unggah ke kanal pilihanmu.' },
+          ] }),
+          section('feature', 'bantuan-kanvas', { eyebrow: 'Butuh versi khusus?', title: 'Kami bisa menyesuaikan template dengan warna merekmu', body: 'Kirim contoh warna dan logo, kami sesuaikan dalam dua hari kerja.', tone: 'blue', layout: 'center', buttonLabel: 'Konsultasi dulu', buttonLink: 'page:bantuan' })),
+        page('template', 'Template',
+          section('catalog', 'katalog-template', { title: 'Semua template', body: 'Saring berdasarkan jenis atau cari nama paketnya.', layout: 'bento', card: 'poster', columns: '3', search: true, sort: true, filters: true })),
+        page('faq', 'FAQ',
+          section('faq', 'faq-aplikasi', { question: 'Aplikasi apa yang didukung?', answer: 'Setiap paket mencantumkan aplikasi yang didukung di halaman produk, misalnya aplikasi presentasi, alat desain populer, atau Notion.' }),
+          section('faq', 'faq-edit', { question: 'Apakah saya perlu keahlian desain?', answer: 'Tidak. Semua teks, warna, dan foto bisa diganti tanpa alat khusus. Panduan singkat disertakan di setiap paket.' }),
+          section('faq', 'faq-merek', { question: 'Boleh dipakai untuk klien?', answer: 'Boleh untuk satu klien per pembelian. Untuk dipakai ulang di banyak klien, pilih lisensi studio di halaman bantuan.' })),
+        page('bantuan', 'Bantuan',
+          section('contact', 'kontak-kanvas', { title: 'Ceritakan proyekmu', body: 'Kami membalas di hari kerja untuk pertanyaan paket, lisensi, atau permintaan penyesuaian warna.' })),
+      ],
+    };
+  },
+  demo(): ModularStorefront {
+    const site = kanvasTemplat.create({
+      title: 'Template desain yang bikin karyamu terlihat rapi dalam hitungan menit.',
+      description: 'Paket presentasi, feed media sosial, dan dasbor siap edit dengan palet warna yang sudah dipadukan.',
+    });
+    site.header.brand = 'Kanvas';
+    site.footer = { title: 'Kanvas', body: 'Template desain siap edit untuk kreator dan tim kecil.', links: true, email: '', buttonLabel: 'Lihat FAQ', buttonLink: 'page:faq' };
+    return {
+      slug: 'kanvas-templat', name: 'Kanvas', config: { schemaVersion: 2, theme: { accent: 'violet' }, site },
+      offers: [
+        { slug: 'template-presentasi-pitch', name: 'Paket Template Presentasi Pitch', description: 'Empat puluh slide presentasi untuk menawarkan ide, produk, atau jasa dengan percaya diri.', type: 'DIGITAL', priceIdr: 149000 },
+        { slug: 'template-feed-instagram', name: 'Template Feed Instagram Estetik', description: 'Enam puluh tata letak feed dan story dengan palet hangat yang mudah diganti.', type: 'DIGITAL', priceIdr: 89000 },
+        { slug: 'kit-notion-kreator', name: 'Kit Template Notion Kreator', description: 'Dasbor perencanaan konten, portofolio, dan pelacakan klien di Notion.', type: 'DIGITAL', priceIdr: 99000 },
+      ],
+    };
+  },
+};
+
+const notionRapi: Template = {
+  id: 'notion-rapi',
+  name: 'Rapi',
+  tagline: 'Toko template Notion dan planner digital dengan mockup jendela aplikasi.',
+  description: 'Palet mint yang tenang, hero dengan mockup jendela aplikasi, galeri strip untuk isi planner, dan blok keunggulan bergaya daftar centang. Pas untuk template Notion, planner, dan dasbor produktivitas.',
+  category: 'Template Notion & planner',
+  tags: ['Notion', 'Planner', 'Produktivitas'],
+  palette: 'mint',
+  typeface: 'soft',
+  vibe: 'light',
+  create({ title, description }): StoreSite {
+    return {
+      template: 'notion-rapi',
+      appearance: { typeface: 'soft', spacing: 'compact', palette: 'mint', radius: 'round', motion: 'subtle' },
+      header: { brand: '', style: 'mark', links: true, sticky: false, buttonLabel: 'Lihat template', buttonLink: 'page:katalog' },
+      footer: { title: '', body: 'Template Notion dan planner digital untuk kerja yang lebih ringan.', links: true, email: '', buttonLabel: '', buttonLink: '' },
+      pages: [
+        page('home', 'Beranda',
+          section('hero', 'hero-rapi', { eyebrow: 'Template Notion & planner digital', title, body: description, artwork: 'window', layout: 'split', buttonLabel: 'Buka katalog', buttonLink: 'page:katalog' }),
+          section('catalog', 'katalog-beranda', { title: 'Planner favorit', body: 'Dasbor siap pakai untuk merapikan kerja dan hidup sehari-hari.', layout: 'grid', card: 'cover', columns: '3', search: false }),
+          section('gallery', 'isi-planner', { style: 'strip', eyebrow: 'Isi planner', title: 'Semua yang kamu butuhkan ada di satu dasbor', body: '', items: [
+            { title: 'Dasbor utama', caption: 'Ringkasan hari ini dan target pekan' },
+            { title: 'Pelacak kebiasaan', caption: 'Checklist harian dan tren mingguan' },
+            { title: 'Catatan rapat', caption: 'Template notulen dengan aksi lanjutan' },
+          ] }),
+          section('perks', 'kenapa-rapi', { style: 'list', columns: '2', eyebrow: 'Kenapa Rapi', title: 'Sekali pasang, langsung terpakai', body: '' }),
+          section('steps', 'cara-pasang', { style: 'compact', eyebrow: 'Cara pasang', title: 'Tiga langkah mulai rapi', body: '', items: [
+            { title: 'Buka tautan template', body: 'Klik tautan yang dikirim setelah pembayaran terkonfirmasi.' },
+            { title: 'Duplikat ke Notion', body: 'Tekan tombol duplikat, lalu pilih ruang kerja tujuanmu.' },
+            { title: 'Sesuaikan halaman', body: 'Ganti nama, ikon, dan properti sesuai kebutuhanmu.' },
+          ] }),
+          section('faq', 'faq-notion', { question: 'Apakah perlu akun Notion berbayar?', answer: 'Tidak. Semua template bisa dipakai di akun Notion gratis. Beberapa fitur tim opsional bisa disesuaikan.' }),
+          section('faq', 'faq-update', { question: 'Apakah template mendapat pembaruan?', answer: 'Ya. Perbaikan struktur dan tambahan halaman dikirim ke pembeli yang sama tanpa biaya tambahan.' }),
+          section('feature', 'sorotan-rapi', { eyebrow: 'Cocok untuk', title: 'Freelancer, mahasiswa, dan tim kecil', body: 'Gunakan apa adanya atau duplikat halaman untuk kebutuhanmu.', tone: 'lime', layout: 'center', buttonLabel: 'Lihat FAQ', buttonLink: 'page:faq' })),
+        page('katalog', 'Katalog',
+          section('catalog', 'katalog-utama', { title: 'Semua template', body: 'Cari atau urutkan sesuai kebutuhan.', layout: 'grid', card: 'cover', columns: '3', search: true, sort: true, filters: true })),
+        page('faq', 'FAQ',
+          section('faq', 'faq-duplikat', { question: 'Bagaimana cara memakai template?', answer: 'Buka tautan template setelah pembelian, lalu klik duplikat ke ruang kerja Notion-mu. Panduan langkah demi langkah disertakan.' }),
+          section('faq', 'faq-hp', { question: 'Apakah bisa dibuka di ponsel?', answer: 'Bisa. Tata letak dirancang tetap nyaman dibaca di aplikasi Notion ponsel.' }),
+          section('faq', 'faq-tim', { question: 'Bisa dipakai untuk tim?', answer: 'Bisa. Untuk pemakaian bersama tim, pilih lisensi tim yang tersedia di halaman kontak.' })),
+        page('kontak', 'Kontak',
+          section('contact', 'kontak-rapi', { title: 'Minta rekomendasi template', body: 'Ceritakan rutinitasmu, kami bantu pilih planner yang paling pas.' })),
+      ],
+    };
+  },
+  demo(): ModularStorefront {
+    const site = notionRapi.create({
+      title: 'Rapikan hari-harimu dengan template Notion yang langsung bisa dipakai.',
+      description: 'Planner, dasbor freelancer, dan paket mahasiswa dengan struktur rapi dan panduan pemasangan singkat.',
+    });
+    site.header.brand = 'Rapi';
+    site.footer = { title: 'Rapi', body: 'Template Notion dan planner digital untuk kerja yang lebih ringan.', links: true, email: '', buttonLabel: 'Tanya dulu', buttonLink: 'page:kontak' };
+    return {
+      slug: 'notion-rapi', name: 'Rapi', config: { schemaVersion: 2, theme: { accent: 'violet' }, site },
+      offers: [
+        { slug: 'planner-harian-notion', name: 'Planner Harian Notion', description: 'Dasbor harian lengkap dengan target, jurnal, dan pelacak kebiasaan.', type: 'DIGITAL', priceIdr: 49000 },
+        { slug: 'dasbor-freelancer', name: 'Dasbor Freelancer Notion', description: 'Kelola proyek, klien, invoice, dan portofolio dari satu halaman.', type: 'DIGITAL', priceIdr: 79000 },
+        { slug: 'paket-mahasiswa', name: 'Paket Mahasiswa Teratur', description: 'Template catatan kuliah, jadwal ujian, dan perencana tugas akhir.', type: 'DIGITAL', priceIdr: 45000 },
+      ],
+    };
+  },
+};
+
+const hurufSupply: Template = {
+  id: 'huruf-supply',
+  name: 'Huruf Supply',
+  tagline: 'Toko font dan ikon bergaya Swiss: monokrom, tegas, dan penuh spesimen.',
+  description: 'Hero banner dengan tipografi besar, deretan angka, katalog daftar bergaya spesimen, dan galeri bingkai untuk melihat bentuk huruf sebelum membeli. Pas untuk penjualan font, ikon, dan aset desain bergaya minimal.',
+  category: 'Font & ikon',
+  tags: ['Font', 'Ikon', 'Lisensi'],
+  palette: 'noir',
+  typeface: 'tech',
+  vibe: 'bold',
+  create({ title, description }): StoreSite {
+    return {
+      template: 'huruf-supply',
+      appearance: { typeface: 'tech', spacing: 'compact', palette: 'noir', radius: 'sharp', motion: 'subtle' },
+      header: { brand: '', style: 'text', links: true, sticky: true, buttonLabel: 'Beli lisensi', buttonLink: 'page:katalog' },
+      footer: { title: '', body: 'Font dan pustaka ikon independen dengan lisensi yang jelas.', links: true, email: '', buttonLabel: '', buttonLink: '' },
+      pages: [
+        page('home', 'Beranda',
+          section('hero', 'hero-huruf', { eyebrow: 'Font & ikon independen', title, body: description, artwork: 'words', layout: 'banner', buttonLabel: 'Lihat spesimen', buttonLink: 'page:katalog' }),
+          section('stats', 'angka-huruf', { tone: 'white', items: [
+            { value: '28', label: 'Keluarga font' }, { value: '1.400+', label: 'Ikon vektor' },
+            { value: '6', label: 'Lisensi komersial' }, { value: '200+', label: 'Studio memakai' },
+          ] }),
+          section('catalog', 'katalog-beranda', { title: 'Rilisan unggulan', body: 'Huruf dan pustaka ikon dengan lisensi jelas.', layout: 'list', card: 'minimal', search: false }),
+          section('gallery', 'spesimen', { style: 'frames', eyebrow: 'Spesimen', title: 'Lihat bentuknya sebelum membeli', body: '', items: [
+            { title: 'Grotesk 01', caption: 'Netral, tegas, sembilan bobot' },
+            { title: 'Mono 02', caption: 'Untuk kode dan label teknis' },
+            { title: 'Ikon Garis', caption: '1.400+ ikon konsisten' },
+          ] }),
+          section('perks', 'lisensi-huruf', { style: 'list', columns: '2', eyebrow: 'Lisensi', title: 'Pakai untuk klien tanpa ribet', body: '' }),
+          section('feature', 'sorotan-huruf', { eyebrow: 'Paket studio', title: 'Butuh lisensi untuk tim dan aplikasi?', body: 'Tersedia lisensi extended untuk produk digital dan aplikasi.', tone: 'blue', layout: 'row', buttonLabel: 'Tanya lisensi', buttonLink: 'page:lisensi' }),
+          section('faq', 'faq-format', { question: 'Format file apa yang saya terima?', answer: 'Font tersedia dalam berkas desktop dan web, sedangkan pustaka ikon dikirim dalam SVG serta berkas desain vektor.' }),
+          section('faq', 'faq-tim', { question: 'Bisa dipakai untuk tim?', answer: 'Lisensi standar berlaku untuk satu kreator. Untuk tim, studio, atau aplikasi, gunakan lisensi extended.' })),
+        page('katalog', 'Katalog',
+          section('catalog', 'katalog-utama', { title: 'Semua font & ikon', body: 'Cari nama keluarga atau saring jenisnya.', layout: 'list', card: 'minimal', search: true, sort: true, filters: true })),
+        page('lisensi', 'Lisensi',
+          section('text', 'lisensi-teks', { title: 'Lisensi pemakaian', body: 'Lisensi standar berlaku untuk satu kreator: merek pribadi, materi promosi, dan pekerjaan klien.\n\nLisensi extended mencakup aplikasi, situs, dan produk berbayar. Menjual ulang berkas aslinya tidak diperbolehkan.', tone: 'white' }),
+          section('faq', 'faq-lisensi-aplikasi', { question: 'Apakah lisensi mencakup aplikasi?', answer: 'Lisensi extended mencakup aplikasi, situs, dan produk berbayar. Lisensi standar untuk merek dan materi promosi.' })),
+        quiet(page('kontak', 'Kontak',
+          section('contact', 'kontak-huruf', { title: 'Tanya spesimen atau lisensi', body: 'Kirim pesan singkat, kami balas di hari kerja.' }))),
+      ],
+    };
+  },
+  demo(): ModularStorefront {
+    const site = hurufSupply.create({
+      title: 'Huruf yang tegas dan ikon yang konsisten untuk karyamu.',
+      description: 'Keluarga font dan pustaka ikon buatan desainer independen, siap dipakai untuk merek, antarmuka, dan materi cetak.',
+    });
+    site.header.brand = 'Huruf Supply';
+    site.footer = { title: 'Huruf Supply', body: 'Font dan pustaka ikon independen dengan lisensi yang jelas.', links: true, email: '', buttonLabel: 'Tentang lisensi', buttonLink: 'page:lisensi' };
+    return {
+      slug: 'huruf-supply', name: 'Huruf Supply', config: { schemaVersion: 2, theme: { accent: 'violet' }, site },
+      offers: [
+        { slug: 'font-grotesk-01', name: 'Huruf Grotesk 01', description: 'Keluarga sans-serif netral dengan sembilan bobot dan huruf Latin lengkap.', type: 'DIGITAL', priceIdr: 349000 },
+        { slug: 'pustaka-ikon-garis', name: 'Pustaka Ikon Garis', description: '1.400 ikon vektor konsisten dalam SVG dan berkas desain.', type: 'DIGITAL', priceIdr: 149000 },
+        { slug: 'paket-font-mono', name: 'Paket Font Mono', description: 'Tiga huruf monospace untuk kode, label, dan antarmuka teknis.', type: 'DIGITAL', priceIdr: 229000 },
+      ],
+    };
+  },
+};
+
+const grainPreset: Template = {
+  id: 'grain-preset',
+  name: 'Grain',
+  tagline: 'Toko preset foto dan LUT sinematik bertema gelap hangat.',
+  description: 'Hero minimal gelap dengan kartu bertumpuk, katalog kartu poster dua kolom, galeri tile untuk cuplikan sebelum-sesudah, dan deretan angka. Pas untuk preset Lightroom, LUT video, dan aset fotografi.',
+  category: 'Preset foto & LUT',
+  tags: ['Preset', 'Lightroom', 'Sinematik'],
+  palette: 'ember',
+  typeface: 'modern',
+  vibe: 'dark',
+  create({ title, description }): StoreSite {
+    return {
+      template: 'grain-preset',
+      appearance: { typeface: 'modern', spacing: 'compact', palette: 'ember', radius: 'sharp', motion: 'full' },
+      header: { brand: '', style: 'mark', links: true, sticky: false, buttonLabel: 'Ambil preset', buttonLink: 'page:katalog' },
+      footer: { title: '', body: 'Preset foto dan LUT sinematik untuk warna yang konsisten di setiap karya.', links: true, email: '', buttonLabel: '', buttonLink: '' },
+      pages: [
+        page('home', 'Beranda',
+          section('hero', 'hero-grain', { eyebrow: 'Preset & LUT sinematik', title, body: description, artwork: 'stack', layout: 'minimal', buttonLabel: 'Lihat katalog', buttonLink: 'page:katalog' }),
+          section('catalog', 'katalog-beranda', { title: 'Preset pilihan', body: 'Satu klik untuk warna yang hangat dan konsisten.', layout: 'grid', card: 'poster', columns: '2', search: false }),
+          section('gallery', 'cuplikan-grain', { style: 'tiles', eyebrow: 'Cuplikan', title: 'Sebelum dan sesudah dalam satu paket', body: 'Cocok untuk foto jalanan, potret, dan video pendek.', items: [
+            { title: 'Kota Senja', caption: 'Oranye hangat dengan bayangan lembut' },
+            { title: 'Potret Analog', caption: 'Kulit natural dengan grain halus' },
+            { title: 'LUT Sinematik', caption: 'Kontras teal-oranye untuk video' },
+          ] }),
+          section('stats', 'angka-grain', { tone: 'white', items: [
+            { value: '12', label: 'LUT sinematik' }, { value: '4.9', label: 'Rating pembeli' },
+            { value: '2.500+', label: 'Kreator memakai' }, { value: '1 klik', label: 'Impor ke aplikasi' },
+          ] }),
+          section('steps', 'cara-pasang', { style: 'compact', eyebrow: 'Cara pakai', title: 'Tiga langkah memasang preset', body: '', items: [
+            { title: 'Unduh paket preset', body: 'Tautan unduhan tersedia di halaman produk setelah pemesanan.' },
+            { title: 'Impor ke aplikasi', body: 'Ikuti panduan singkat untuk memasang preset atau LUT .cube.' },
+            { title: 'Terapkan ke foto', body: 'Sesuaikan intensitas sesuai selera, lalu simpan sebagai favorit.' },
+          ] }),
+          section('feature', 'sorotan-grain', { eyebrow: 'Paket lengkap', title: 'Ambil semua preset dan LUT sekaligus', body: 'Hemat 35% dibanding membeli terpisah, termasuk panduan impor.', tone: 'lime', layout: 'center', buttonLabel: 'Buka katalog', buttonLink: 'page:katalog' })),
+        page('katalog', 'Katalog',
+          section('catalog', 'katalog-utama', { title: 'Semua preset & LUT', body: 'Cari atau urutkan sesuai gaya warnamu.', layout: 'grid', card: 'poster', columns: '2', search: true, sort: true, filters: true })),
+        page('faq', 'FAQ',
+          section('faq', 'faq-aplikasi', { question: 'Aplikasi apa yang didukung?', answer: 'Preset tersedia untuk aplikasi penyunting foto populer, sedangkan LUT dapat diimpor ke aplikasi video yang mendukung berkas .cube.' }),
+          section('faq', 'faq-format', { question: 'Format file apa yang saya terima?', answer: 'Setiap paket berisi berkas preset, LUT .cube untuk video, dan panduan impor singkat dalam PDF.' }),
+          section('faq', 'faq-pembaruan', { question: 'Apakah pembaruan dikenakan biaya?', answer: 'Pembaruan preset untuk paket yang sama gratis. Kamu bisa mengunduh ulang versi terbaru kapan saja.' })),
+        quiet(page('kontak', 'Kontak',
+          section('contact', 'kontak-grain', { title: 'Butuh preset khusus untuk brand?', body: 'Ceritakan gaya warna yang kamu inginkan, kami bantu susun paketnya.' }))),
+      ],
+    };
+  },
+  demo(): ModularStorefront {
+    const site = grainPreset.create({
+      title: 'Warna yang konsisten di setiap foto dan video, tanpa menebak-nebak.',
+      description: 'Preset Lightroom dan LUT sinematik yang diuji di berbagai kondisi cahaya untuk foto jalanan, potret, dan video pendek.',
+    });
+    site.header.brand = 'Grain';
+    site.footer = { title: 'Grain', body: 'Preset foto dan LUT sinematik untuk warna yang konsisten.', links: true, email: '', buttonLabel: 'Lihat FAQ', buttonLink: 'page:faq' };
+    return {
+      slug: 'grain-preset', name: 'Grain', config: { schemaVersion: 2, theme: { accent: 'violet' }, site },
+      offers: [
+        { slug: 'preset-kota-senja', name: 'Preset Lightroom Kota Senja', description: 'Dua belas preset hangat untuk foto jalanan dan arsitektur saat matahari turun.', type: 'DIGITAL', priceIdr: 69000 },
+        { slug: 'paket-lut-sinematik', name: 'Paket LUT Sinematik 12', description: 'Dua belas LUT bergaya film untuk video pendek, reels, dan dokumenter.', type: 'DIGITAL', priceIdr: 99000 },
+        { slug: 'preset-potret-analog', name: 'Preset Potret Analog', description: 'Delapan preset potret dengan grain halus dan warna kulit natural.', type: 'DIGITAL', priceIdr: 59000 },
+        { slug: 'preset-makanan-hangat', name: 'Preset Makanan Hangat', description: 'Sepuluh preset untuk foto makanan dengan tone hangat dan kontras lembut.', type: 'DIGITAL', priceIdr: 49000 },
+      ],
+    };
+  },
+};
+
+const toolboxLisensi: Template = {
+  id: 'toolbox-lisensi',
+  name: 'Toolbox',
+  tagline: 'Toko lisensi software dan plugin indie bergaya teknis industrial.',
+  description: 'Hero mockup jendela aplikasi, katalog daftar bergaya tiket lisensi, deretan angka versi, dan langkah aktivasi. Pas untuk software, plugin, CLI, dan tools berlangganan sekali beli.',
+  category: 'Software & lisensi',
+  tags: ['Software', 'Lisensi', 'Tools'],
+  palette: 'slate',
+  typeface: 'tech',
+  vibe: 'cool',
+  create({ title, description }): StoreSite {
+    return {
+      template: 'toolbox-lisensi',
+      appearance: { typeface: 'tech', spacing: 'compact', palette: 'slate', radius: 'sharp', motion: 'subtle' },
+      header: { brand: '', style: 'mark', links: true, sticky: true, buttonLabel: 'Lihat produk', buttonLink: 'page:produk' },
+      footer: { title: '', body: 'Software dan plugin indie dengan lisensi sekali beli dan pembaruan rutin.', links: true, email: '', buttonLabel: '', buttonLink: '' },
+      pages: [
+        page('home', 'Beranda',
+          section('hero', 'hero-toolbox', { eyebrow: 'Software & plugin indie', title, body: description, artwork: 'window', layout: 'split', buttonLabel: 'Jelajahi produk', buttonLink: 'page:produk' }),
+          section('catalog', 'katalog-beranda', { title: 'Tools terlaris', body: 'Lisensi sekali beli, pembaruan rutin.', layout: 'list', card: 'ticket', search: false }),
+          section('stats', 'angka-toolbox', { tone: 'blue', items: [
+            { value: 'v3.4', label: 'Rilis terbaru' }, { value: '8.200+', label: 'Lisensi aktif' },
+            { value: '99,9%', label: 'Uptime sinkronisasi' }, { value: '< 2 mnt', label: 'Waktu aktivasi' },
+          ] }),
+          section('steps', 'cara-aktivasi', { style: 'compact', eyebrow: 'Aktivasi', title: 'Tiga langkah aktivasi lisensi', body: '', items: [
+            { title: 'Unduh pemasang', body: 'Pilih versi sesuai sistem operasi dari tautan di halaman produk.' },
+            { title: 'Tempel kunci lisensi', body: 'Masukkan kunci lisensi saat aplikasi pertama kali dijalankan.' },
+            { title: 'Sinkronkan pekerjaan', body: 'Hubungkan folder proyek dan biarkan alat merapikan berkas otomatis.' },
+          ] }),
+          section('feature', 'sorotan-toolbox', { eyebrow: 'Untuk tim', title: 'Butuh lisensi beberapa kursi?', body: 'Tersedia paket tim dengan faktur dan dukungan prioritas.', tone: 'blue', layout: 'row', buttonLabel: 'Lihat lisensi', buttonLink: 'page:lisensi' }),
+          section('faq', 'faq-sistem', { question: 'Sistem operasi apa yang didukung?', answer: 'Semua alat berjalan di Windows, macOS, dan Linux. Kebutuhan versi minimum tercantum di halaman produk.' }),
+          section('faq', 'faq-update', { question: 'Apakah pembaruan versi mayor dikenakan biaya?', answer: 'Pembaruan versi minor gratis. Versi mayor berikutnya ditawarkan dengan harga khusus pembeli lama.' })),
+        page('produk', 'Produk',
+          section('catalog', 'katalog-produk', { title: 'Semua tools', body: 'Saring berdasarkan jenis atau cari nama produk.', layout: 'list', card: 'ticket', search: true, sort: true, filters: true })),
+        page('lisensi', 'Lisensi',
+          section('text', 'lisensi-teks', { title: 'Cara kerja lisensi', body: 'Setiap pembelian menghasilkan kunci lisensi yang diikat ke akunmu. Kunci dapat diaktifkan di beberapa perangkat pribadi dan dikelola dari dasbor.\n\nLisensi tidak kedaluwarsa. Pembaruan dan dukungan berjalan selama produk dikembangkan.', tone: 'white' }),
+          section('faq', 'faq-lisensi-perangkat', { question: 'Berapa perangkat yang didukung?', answer: 'Satu lisensi berlaku untuk dua perangkat pribadi dan satu cadangan. Paket tim menambah kursi sesuai jumlah anggota.' })),
+        page('faq', 'FAQ',
+          section('faq', 'faq-instalasi', { question: 'Bagaimana cara memasang alatnya?', answer: 'Unduh pemasang dari tautan di halaman produk, jalankan, lalu tempel kunci lisensi saat diminta.' }),
+          section('faq', 'faq-refund', { question: 'Apakah ada garansi uang kembali?', answer: 'Jika alat tidak berjalan di sistem yang didukung dan tim kami tidak dapat memperbaikinya dalam tujuh hari, dana dikembalikan penuh.' }),
+          section('contact', 'kontak-toolbox', { title: 'Laporkan bug atau tanya teknis', body: 'Sertakan versi alat dan sistem operasi agar kami cepat menelusuri.' })),
+      ],
+    };
+  },
+  demo(): ModularStorefront {
+    const site = toolboxLisensi.create({
+      title: 'Alat kecil yang menghemat berjam-jam kerja teknis.',
+      description: 'CLI, plugin, dan skrip otomasi buatan indie developer untuk merapikan ekspor, backup, dan rilis proyek.',
+    });
+    site.header.brand = 'Toolbox';
+    site.footer = { title: 'Toolbox', body: 'Software dan plugin indie dengan lisensi sekali beli.', links: true, email: '', buttonLabel: 'Baca lisensi', buttonLink: 'page:lisensi' };
+    return {
+      slug: 'toolbox-lisensi', name: 'Toolbox', config: { schemaVersion: 2, theme: { accent: 'violet' }, site },
+      offers: [
+        { slug: 'lisensi-cli-pro', name: 'Lisensi Toolbox CLI Pro', description: 'Alat baris perintah untuk mengotomasi ekspor, backup, dan laporan proyek.', type: 'DIGITAL', priceIdr: 249000 },
+        { slug: 'plugin-ekspor-cepat', name: 'Plugin Ekspor Cepat', description: 'Plugin editor untuk ekspor aset otomatis dengan penamaan yang rapi.', type: 'DIGITAL', priceIdr: 79000 },
+        { slug: 'paket-skrip-otomasi', name: 'Paket Skrip Otomasi', description: 'Dua belas skrip siap pakai untuk merapikan berkas dan jadwal rilis.', type: 'DIGITAL', priceIdr: 129000 },
+      ],
+    };
+  },
+};
+
+const kodekVoucher: Template = {
+  id: 'kodek-voucher',
+  name: 'Kodek',
+  tagline: 'Toko voucher dan top-up ceria: warna permen, katalog 4 kolom, dan panduan redeem.',
+  description: 'Hero orbit yang playful, katalog empat kolom untuk nominal kecil, galeri contoh kode, serta halaman cara redeem bergaya linimasa. Pas untuk voucher, top-up game, saldo aplikasi, dan langganan digital.',
+  category: 'Voucher & top-up',
+  tags: ['Voucher', 'Top-up', 'Instan'],
+  palette: 'candy',
+  typeface: 'soft',
+  vibe: 'warm',
+  create({ title, description }): StoreSite {
+    return {
+      template: 'kodek-voucher',
+      appearance: { typeface: 'soft', spacing: 'compact', palette: 'candy', radius: 'round', motion: 'full' },
+      announcement: { text: 'Kode langsung dikirim setelah pembayaran. Tanpa antre!', tone: 'accent', buttonLabel: 'Cara redeem', buttonLink: 'page:cara-redeem' },
+      header: { brand: '', style: 'mark', links: true, sticky: false, buttonLabel: 'Beli voucher', buttonLink: 'page:voucher' },
+      footer: { title: '', body: 'Voucher, saldo game, dan langganan digital yang dikirim instan.', links: true, email: '', buttonLabel: '', buttonLink: '' },
+      pages: [
+        page('home', 'Beranda',
+          section('hero', 'hero-kodek', { eyebrow: 'Voucher & top-up digital', title, body: description, artwork: 'orbit', layout: 'split', buttonLabel: 'Pilih voucher', buttonLink: 'page:voucher' }),
+          section('catalog', 'katalog-beranda', { title: 'Paling sering dicari', body: 'Voucher, saldo game, dan langganan aplikasi.', layout: 'grid', card: 'cover', columns: '4', search: false }),
+          section('perks', 'kenapa-kodek', { eyebrow: 'Kenapa Kodek', title: 'Semudah kirim pesan, secepat itu pula', body: '', items: [
+            { title: 'Kirim instan', body: 'Kode dikirim ke kontak yang kamu cantumkan setelah pembayaran terkonfirmasi.' },
+            { title: 'Harga transparan', body: 'Nominal dan masa berlaku tertulis jelas di setiap produk.' },
+            { title: 'Bantuan redeem', body: 'Panduan langkah demi langkah tersedia untuk setiap jenis kode.' },
+          ] }),
+          section('gallery', 'contoh-kode', { style: 'tiles', eyebrow: 'Contoh produk', title: 'Tiga jenis kode yang bisa kamu beli', body: '', items: [
+            { title: 'Voucher Belanja', caption: 'Kode unik 16 karakter untuk toko mitra' },
+            { title: 'Top Up Game', caption: 'Saldo masuk otomatis ke akunmu' },
+            { title: 'Langganan Aplikasi', caption: 'Aktif di akun aplikasi pilihanmu' },
+          ] }),
+          section('testimonials', 'kata-pembeli', { eyebrow: 'Kata pembeli', title: 'Kode sampai, langsung dipakai', items: [
+            { quote: 'Beli voucher buat kado, kodenya langsung masuk dan adik saya senang.', name: 'Citra L.', role: 'Pembeli voucher' },
+            { quote: 'Top up koin tengah malam tetap diproses cepat. Recommended.', name: 'Bayu P.', role: 'Pemain kasual' },
+          ] }),
+          section('feature', 'sorotan-kodek', { eyebrow: 'Bingung redeem?', title: 'Ada panduan langkah demi langkah', body: 'Ikuti tiga langkah mudah di halaman cara redeem sebelum kode habis masa berlakunya.', tone: 'lime', layout: 'center', buttonLabel: 'Lihat cara redeem', buttonLink: 'page:cara-redeem' })),
+        page('voucher', 'Voucher',
+          section('catalog', 'katalog-voucher', { title: 'Semua voucher & top-up', body: 'Cari nominal atau saring jenisnya.', layout: 'grid', card: 'cover', columns: '4', search: true, sort: true, filters: true })),
+        page('cara-redeem', 'Cara redeem',
+          section('steps', 'langkah-redeem', { style: 'timeline', eyebrow: 'Cara redeem', title: 'Tiga langkah agar kode langsung aktif', body: '', items: [
+            { title: 'Salin kode', body: 'Kode 16 karakter dikirim setelah pembayaran terkonfirmasi.' },
+            { title: 'Buka menu redeem', body: 'Masuk ke aplikasi atau situs tujuan, lalu pilih menu tukar kode.' },
+            { title: 'Tempel dan konfirmasi', body: 'Periksa nominal atau paket sebelum menekan tombol konfirmasi.' },
+          ] }),
+          section('text', 'catatan-redeem', { title: 'Kode hanya berlaku sekali', body: 'Setiap kode tidak dapat dipakai ulang atau diuangkan kembali. Simpan bukti pembelian sampai saldo atau langganan aktif, dan hubungi kami bila kode gagal ditukar.', tone: 'white' })),
+        page('bantuan', 'Bantuan',
+          section('faq', 'faq-kirim', { question: 'Berapa lama kode dikirim?', answer: 'Kode dikirim instan setelah pembayaran terkonfirmasi, biasanya kurang dari lima menit. Simpan halaman pesanan sampai kode diterima.' }),
+          section('faq', 'faq-gagal', { question: 'Bagaimana jika kode gagal ditukar?', answer: 'Pastikan kode belum kedaluwarsa dan dimasukkan tanpa spasi. Jika masih gagal, kirim nomor pesanan dan tangkapan layar kepada kami untuk pengecekan.' }),
+          section('faq', 'faq-kado', { question: 'Apakah bisa membeli untuk orang lain?', answer: 'Bisa. Cantumkan kontak penerima saat memesan, lalu teruskan kode yang kamu terima.' }),
+          section('contact', 'kontak-kodek', { title: 'Kode bermasalah? Kirim pesan', body: 'Sertakan nomor pesanan dan tangkapan layar kendala agar kami bisa cepat memeriksa.' })),
+      ],
+    };
+  },
+  demo(): ModularStorefront {
+    const site = kodekVoucher.create({
+      title: 'Voucher, saldo game, dan langganan aplikasi yang dikirim secepat kilat.',
+      description: 'Pilih nominalnya, selesaikan pembayaran, dan kode langsung meluncur ke kontakmu. Semua produk dilengkapi panduan redeem.',
+    });
+    site.header.brand = 'Kodek';
+    site.footer = { title: 'Kodek', body: 'Voucher, saldo game, dan langganan digital yang dikirim instan.', links: true, email: '', buttonLabel: 'Panduan redeem', buttonLink: 'page:cara-redeem' };
+    return {
+      slug: 'kodek-voucher', name: 'Kodek', config: { schemaVersion: 2, theme: { accent: 'violet' }, site },
+      offers: [
+        { slug: 'voucher-belanja-100k', name: 'Voucher Belanja Digital 100K', description: 'Saldo voucher untuk berbelanja di toko digital mitra, berlaku 12 bulan.', type: 'DIGITAL', priceIdr: 97000 },
+        { slug: 'top-up-500-koin', name: 'Top Up 500 Koin', description: 'Saldo koin untuk game atau aplikasi favorit, masuk otomatis.', type: 'DIGITAL', priceIdr: 65000 },
+        { slug: 'langganan-aplikasi-1-tahun', name: 'Langganan Aplikasi 1 Tahun', description: 'Aktivasi 12 bulan untuk paket premium aplikasi produktivitas.', type: 'DIGITAL', priceIdr: 149000 },
+        { slug: 'voucher-domain-hosting', name: 'Voucher Domain & Hosting 1 Tahun', description: 'Kode aktivasi domain dan hosting satu tahun untuk situs portofolio atau toko kecil.', type: 'DIGITAL', priceIdr: 185000 },
+      ],
+    };
+  },
+};
+
+const promptLab: Template = {
+  id: 'prompt-lab',
+  name: 'Prompt Lab',
+  tagline: 'Toko paket prompt AI bergaya biru listrik dengan galeri contoh dan panduan.',
+  description: 'Hero dengan mockup jendela prompt, katalog biru kobalt, galeri bingkai berisi struktur prompt, serta blok keunggulan dan langkah pakai. Pas untuk paket prompt AI, otomasi, dan template kerja berbasis asisten.',
+  category: 'AI & prompt',
+  tags: ['Prompt AI', 'Template', 'Efisiensi'],
+  palette: 'cobalt',
+  typeface: 'modern',
+  vibe: 'cool',
+  create({ title, description }): StoreSite {
+    return {
+      template: 'prompt-lab',
+      appearance: { typeface: 'modern', spacing: 'compact', palette: 'cobalt', radius: 'soft', motion: 'full' },
+      announcement: { text: 'Paket baru: 50 prompt riset kompetitor.', tone: 'soft', buttonLabel: 'Lihat katalog', buttonLink: 'page:katalog' },
+      header: { brand: '', style: 'mark', links: true, sticky: true, buttonLabel: 'Ambil prompt', buttonLink: 'page:katalog' },
+      footer: { title: '', body: 'Paket prompt dan alur AI siap pakai untuk pekerjaan yang lebih cepat.', links: true, email: '', buttonLabel: '', buttonLink: '' },
+      pages: [
+        page('home', 'Beranda',
+          section('hero', 'hero-prompt', { eyebrow: 'Paket prompt & alur AI', title, body: description, artwork: 'window', layout: 'split', buttonLabel: 'Lihat katalog', buttonLink: 'page:katalog' }),
+          section('catalog', 'katalog-beranda', { title: 'Paket favorit', body: 'Prompt teruji yang tinggal kamu tempel dan sesuaikan.', layout: 'grid', card: 'cover', columns: '3', search: false }),
+          section('gallery', 'contoh-prompt', { style: 'frames', eyebrow: 'Isi paket', title: 'Lihat cara kerjanya', body: 'Setiap paket berisi prompt siap pakai, variasi, dan contoh keluaran.', items: [
+            { title: 'Prompt utama', caption: 'Struktur peran, konteks, dan format' },
+            { title: 'Variasi nada', caption: 'Formal, santai, dan persuasif' },
+            { title: 'Lembar evaluasi', caption: 'Cek kualitas keluaran sebelum dipakai' },
+          ] }),
+          section('perks', 'alasan-prompt', { eyebrow: 'Kenapa Prompt Lab', title: 'Hemat waktu tanpa kehilangan kendali', body: '', items: [
+            { title: 'Teruji', body: 'Setiap prompt dicoba di beberapa model dan diperbaiki sampai konsisten.' },
+            { title: 'Mudah diadaptasi', body: 'Ganti variabel dalam kurung siku sesuai kebutuhanmu.' },
+            { title: 'Pembaruan berkala', body: 'Paket yang sama mendapat tambahan variasi prompt.' },
+          ] }),
+          section('steps', 'cara-pakai', { style: 'compact', eyebrow: 'Cara pakai', title: 'Tiga langkah memakai prompt', body: '', items: [
+            { title: 'Pilih paket', body: 'Sesuaikan dengan pekerjaan yang paling sering menguras waktu.' },
+            { title: 'Tempel prompt', body: 'Salin prompt ke asisten AI pilihanmu, ganti bagian dalam kurung siku.' },
+            { title: 'Evaluasi hasil', body: 'Periksa keluaran dengan lembar evaluasi sebelum dibagikan.' },
+          ] }),
+          section('faq', 'faq-model', { question: 'Apakah cocok untuk semua model AI?', answer: 'Prompt ditulis dengan struktur yang jelas sehingga bisa dipakai di sebagian besar asisten AI berbasis teks. Beberapa variasi mungkin perlu penyesuaian kecil.' }),
+          section('faq', 'faq-pemula', { question: 'Apakah cocok untuk pemula?', answer: 'Cocok. Setiap paket menyertakan contoh keluaran dan panduan mengganti variabel dalam kurung siku.' }),
+          section('feature', 'sorotan-prompt', { eyebrow: 'Untuk tim', title: 'Butuh prompt khusus untuk alur kerja tim?', body: 'Kami menerima permintaan paket khusus untuk fungsi pemasaran, riset, atau dukungan pelanggan.', tone: 'blue', layout: 'center', buttonLabel: 'Diskusi dulu', buttonLink: 'page:bantuan' })),
+        page('katalog', 'Katalog',
+          section('catalog', 'katalog-utama', { title: 'Semua paket prompt', body: 'Cari atau saring jenis pekerjaan yang ingin dibantu.', layout: 'grid', card: 'cover', columns: '3', search: true, sort: true, filters: true })),
+        page('panduan', 'Panduan',
+          section('steps', 'alur-prompt', { style: 'timeline', eyebrow: 'Panduan', title: 'Dari ide ke hasil dalam tiga langkah', body: '', items: [
+            { title: 'Pilih paket', body: 'Sesuaikan dengan pekerjaan yang paling sering menguras waktu.' },
+            { title: 'Tempel prompt', body: 'Salin prompt ke asisten AI pilihanmu, ganti bagian dalam kurung siku.' },
+            { title: 'Evaluasi dan ulangi', body: 'Gunakan lembar evaluasi untuk memeriksa hasil sebelum dipakai.' },
+          ] }),
+          section('text', 'catatan-panduan', { title: 'Tetap periksa hasilnya', body: 'Prompt membantu mempercepat proses, bukan menggantikan penilaianmu. Baca ulang keluaran AI sebelum dibagikan ke klien atau publik.', tone: 'white' })),
+        page('bantuan', 'Bantuan',
+          section('faq', 'faq-update', { question: 'Apakah paket mendapat pembaruan?', answer: 'Ya. Tambahan variasi prompt dan perbaikan struktur dikirim tanpa biaya tambahan untuk pembeli yang sama.' }),
+          section('faq', 'faq-lisensi', { question: 'Boleh dipakai untuk pekerjaan klien?', answer: 'Boleh. Kamu dapat memakai prompt untuk proyek pribadi maupun klien, tetapi tidak menjual ulang berkas paketnya.' }),
+          section('faq', 'faq-format', { question: 'Dalam format apa paket dikirim?', answer: 'Paket tersedia sebagai dokumen yang mudah disalin dan dasbor Notion berisi pustaka prompt, catatan hasil, serta lembar evaluasi.' }),
+          section('contact', 'kontak-prompt', { title: 'Tanya paket atau kerja sama', body: 'Ceritakan pekerjaan yang ingin dipercepat, kami bantu pilih paket yang paling pas.' })),
+      ],
+    };
+  },
+  demo(): ModularStorefront {
+    const site = promptLab.create({
+      title: 'Prompt siap pakai untuk mempercepat kerja yang paling sering menguras waktu.',
+      description: 'Paket prompt teruji untuk copywriting, riset pasar, dan alur kerja tim, lengkap dengan variasi dan lembar evaluasi.',
+    });
+    site.header.brand = 'Prompt Lab';
+    site.footer = { title: 'Prompt Lab', body: 'Paket prompt dan alur AI siap pakai untuk pekerjaan yang lebih cepat.', links: true, email: '', buttonLabel: 'Baca panduan', buttonLink: 'page:panduan' };
+    return {
+      slug: 'prompt-lab', name: 'Prompt Lab', config: { schemaVersion: 2, theme: { accent: 'violet' }, site },
+      offers: [
+        { slug: 'paket-prompt-copywriting', name: '500 Prompt Copywriting', description: 'Kumpulan prompt untuk headline, halaman penjualan, email, dan konten media sosial.', type: 'DIGITAL', priceIdr: 89000 },
+        { slug: 'paket-prompt-riset', name: 'Paket Prompt Riset Pasar', description: 'Prompt terstruktur untuk riset kompetitor, wawancara pengguna, dan ringkasan temuan.', type: 'DIGITAL', priceIdr: 99000 },
+        { slug: 'asisten-prompt-notion', name: 'Asisten Prompt Notion', description: 'Dasbor Notion berisi pustaka prompt, catatan hasil, dan lembar evaluasi.', type: 'DIGITAL', priceIdr: 59000 },
+      ],
+    };
+  },
+};
+
 export const templates: readonly Template[] = [
   digitalStore, kelasKreator, studioArsip, tokoPreset, vaultAudio, lembarNotion, sprintKit, lingkar,
+  arenaAkun, rakBuku, kanvasTemplat, notionRapi, hurufSupply, grainPreset, toolboxLisensi, kodekVoucher, promptLab,
 ];
 
 export function findTemplate(id: string) {

@@ -14,10 +14,13 @@ const link = optionalText(512).refine(value => {
   return Boolean(url?.hostname && !url.username && !url.password);
 }, 'Gunakan tautan HTTPS atau pilih halaman toko.');
 
-export const paletteIds = ['sky', 'paper', 'coral', 'volt', 'midnight', 'ocean', 'grove', 'berry'] as const;
+export const paletteIds = [
+  'sky', 'paper', 'coral', 'volt', 'midnight', 'ocean', 'grove', 'berry',
+  'neon', 'rose', 'lilac', 'mint', 'noir', 'ember', 'slate', 'candy', 'cobalt',
+] as const;
 export const paletteId = z.enum(paletteIds);
 export type PaletteId = z.infer<typeof paletteId>;
-export const typefaceIds = ['modern', 'editorial', 'tech', 'soft'] as const;
+export const typefaceIds = ['modern', 'editorial', 'tech', 'soft', 'heavy'] as const;
 export const radiusIds = ['soft', 'sharp', 'round'] as const;
 export const spacingIds = ['relaxed', 'compact'] as const;
 export const motionIds = ['full', 'subtle'] as const;
@@ -34,15 +37,15 @@ const offerSlug = z.union([z.literal(''), z.string().max(80).regex(/^[a-z0-9]+(?
 export const siteBlock = z.discriminatedUnion('type', [
   defineBlock('hero', {
     eyebrow: optionalText(40), title: text(120), body: optionalText(500),
-    artwork: z.enum(['stack', 'photo', 'none', 'bento', 'orbit', 'words']).default('stack'),
+    artwork: z.enum(['stack', 'photo', 'none', 'bento', 'orbit', 'words', 'cards', 'window']).default('stack'),
     layout: z.enum(['split', 'center', 'banner', 'minimal']).default('split'),
     ...action,
   }),
   defineBlock('catalog', {
     title: text(120), body: optionalText(500),
-    layout: z.enum(['grid', 'list', 'showcase']).default('grid'),
-    card: z.enum(['cover', 'minimal', 'ticket', 'glass']).default('cover'),
-    columns: z.enum(['auto', '2', '3']).default('auto'),
+    layout: z.enum(['grid', 'list', 'showcase', 'bento']).default('grid'),
+    card: z.enum(['cover', 'minimal', 'ticket', 'glass', 'poster']).default('cover'),
+    columns: z.enum(['auto', '2', '3', '4']).default('auto'),
     category: z.enum(['all', 'digital', 'services']).default('all'),
     search: z.boolean().default(true),
     sort: z.boolean().default(false),
@@ -84,6 +87,16 @@ export const siteBlock = z.discriminatedUnion('type', [
     tone: style.default('blue'),
     features: list({ text: text(120) }).default([]),
     ...action,
+  }),
+  defineBlock('gallery', {
+    eyebrow: optionalText(40), title: text(120), body: optionalText(500),
+    style: z.enum(['tiles', 'frames', 'strip']).default('tiles'),
+    items: list({ title: text(60), caption: optionalText(120) }).default([]),
+  }),
+  defineBlock('stats', {
+    title: optionalText(120),
+    tone: style.default('white'),
+    items: list({ value: text(16), label: text(40) }).default([]),
   }),
 ]);
 

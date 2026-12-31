@@ -56,7 +56,7 @@ for (const catalog of document.querySelectorAll('[data-catalog]')) setupCatalog(
   const targets = Array.from(document.querySelectorAll(
     '.catalog-heading, .offer-card, .mod-feature, .mod-text, .mod-catalog-head, .mod-search, .mod-sort, ' +
     '.mod-offer, .mod-faq, .mod-contact, .mod-offer-detail, .mod-empty, .mod-footer, ' +
-    '.mod-steps, .mod-perks, .mod-testimonials, .mod-spotlight'
+    '.mod-steps, .mod-perks, .mod-testimonials, .mod-spotlight, .mod-gallery, .mod-stats'
   ));
   if (!targets.length) return;
 

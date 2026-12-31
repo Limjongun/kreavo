@@ -13,8 +13,14 @@ const themeFields: EditorField[] = [
   { key: 'accent', label: 'Aksen warna', choices: [['violet', 'Aksen utama'], ['forest', 'Aksen alternatif']] },
 ];
 const appearanceFields: EditorField[] = [
-  { key: 'typeface', label: 'Tipografi judul', choices: [['modern', 'Modern (sans)'], ['editorial', 'Editorial (serif)'], ['tech', 'Teknis (mono)'], ['soft', 'Lembut (rounded)']] },
-  { key: 'palette', label: 'Palet warna', choices: [['sky', 'Langit · biru–lime'], ['paper', 'Kertas · krem–terakota'], ['coral', 'Koral · hangat'], ['volt', 'Volt · lime–hitam'], ['midnight', 'Midnight · gelap'], ['ocean', 'Samudra · teal'], ['grove', 'Rimba · hijau'], ['berry', 'Beri · ungu–merah muda']] },
+  { key: 'typeface', label: 'Tipografi judul', choices: [['modern', 'Modern (sans)'], ['editorial', 'Editorial (serif)'], ['tech', 'Teknis (mono)'], ['soft', 'Lembut (rounded)'], ['heavy', 'Berat (display)']] },
+  { key: 'palette', label: 'Palet warna', choices: [
+    ['sky', 'Langit · biru–lime'], ['paper', 'Kertas · krem–terakota'], ['coral', 'Koral · hangat'], ['volt', 'Volt · lime–hitam'],
+    ['midnight', 'Midnight · gelap'], ['ocean', 'Samudra · teal'], ['grove', 'Rimba · hijau'], ['berry', 'Beri · ungu–merah muda'],
+    ['neon', 'Neon · gelap sian–magenta'], ['rose', 'Mawar · krem–beri'], ['lilac', 'Lila · lavender–koral'], ['mint', 'Mint · teh–koral'],
+    ['noir', 'Noir · monokrom–merah'], ['ember', 'Bara · gelap oranye'], ['slate', 'Sabak · abu–biru'], ['candy', 'Permen · merah muda–biru'],
+    ['cobalt', 'Kobalt · biru listrik'],
+  ] },
   { key: 'radius', label: 'Sudut elemen', choices: [['soft', 'Lembut'], ['sharp', 'Tegas'], ['round', 'Membulat']] },
   { key: 'spacing', label: 'Jarak antarbagian', choices: [['relaxed', 'Lapang'], ['compact', 'Rapat']] },
   { key: 'motion', label: 'Animasi halaman', choices: [['full', 'Aktif'], ['subtle', 'Halus']] },
