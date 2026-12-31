@@ -98,6 +98,10 @@ test('Kreavo isolates public and seller routes with fresh D1 data', { timeout: 9
       assert.equal(cover.headers.get('Content-Type'), 'image/webp');
       await cover.body.cancel();
     }
+    const logoMark = await get('/media/logo-mark.svg');
+    assert.equal(logoMark.status, 200);
+    assert.match(logoMark.headers.get('Content-Type') ?? '', /image\/svg\+xml/);
+    assert.match(await logoMark.text(), /k-bg/);
 
     for (const path of [
       '/t/studio-larik/p/konsultasi-layout', '/t/studio-larik/p/paket-rahasia',

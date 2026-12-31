@@ -108,16 +108,13 @@ html[data-theme='light'] body.seller-shell :focus-visible { outline-color: #3563
 html[data-theme='light'] .seller-topbar { background: rgba(245, 245, 240, .85); }
 .seller-topbar-inner { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 72px; }
 .seller-topbar .brand {
-  display: inline-flex; align-items: center; gap: .6rem; color: var(--s-text);
-  font: 650 1.42rem/1 var(--s-sans); letter-spacing: -.045em; text-decoration: none; white-space: nowrap;
+  display: inline-flex; align-items: center; gap: .62rem; color: var(--s-text);
+  font: 500 1.5rem/1 var(--s-serif); letter-spacing: -.02em; text-decoration: none; white-space: nowrap;
 }
 .seller-topbar .brand-mark {
-  position: relative; display: inline-block; width: 1.8rem; height: 1.8rem; flex: none;
-  border-radius: .58rem; background: var(--s-lime); box-shadow: 0 0 24px rgba(206, 254, 6, .22);
-}
-.seller-topbar .brand-mark::before {
-  content: ''; position: absolute; inset: .38rem; background: #000;
-  clip-path: polygon(36% 0, 57% 31%, 100% 12%, 72% 49%, 99% 78%, 59% 66%, 41% 100%, 28% 69%, 0 82%, 21% 49%, 0 17%, 32% 32%);
+  display: inline-block; width: 1.9rem; height: 1.9rem; flex: none;
+  border-radius: .56rem; background: url('/media/logo-mark.svg') center / contain no-repeat;
+  box-shadow: 0 8px 22px rgba(154, 214, 0, .26);
 }
 .seller-topbar-actions { display: flex; align-items: center; gap: .5rem; }
 .seller-topbar-actions form { margin: 0; }
