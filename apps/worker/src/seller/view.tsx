@@ -61,6 +61,7 @@ function AuthShell({ title, children }: PropsWithChildren<{ title: string }>) {
       <meta name="theme-color" content="#000000" />
       <title>{title} | Kreavo</title>
       <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+      <script src="/theme.js"></script>
       <link rel="stylesheet" href="/theme.css" />
       <link rel="stylesheet" href="/auth.css" />
       <script type="module" src="/seller.js"></script>
@@ -70,6 +71,7 @@ function AuthShell({ title, children }: PropsWithChildren<{ title: string }>) {
       <header class="auth-topbar">
         <a class="auth-brand" href="/" aria-label="Kreavo, beranda"><span class="brand-mark" aria-hidden="true" />kreavo</a>
         <nav class="auth-nav" aria-label="Navigasi akun">
+          <button class="kr-theme-toggle" type="button" data-theme-toggle aria-label="Ganti mode warna" title="Ganti mode warna"><span class="kr-theme-icon" aria-hidden="true"></span></button>
           <a href="/">Beranda</a>
           <a href="/app">Demo</a>
           <a class="auth-nav-pill" href="/seller">Ruang seller</a>

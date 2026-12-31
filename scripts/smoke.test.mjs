@@ -49,6 +49,7 @@ test('Kreavo isolates public and seller routes with fresh D1 data', { timeout: 9
       assert.equal(shell.headers.get('X-Robots-Tag'), 'noindex, nofollow');
       const html = await shell.text();
       assert.match(html, /href="\/theme\.css"/);
+      assert.match(html, /src="\/theme\.js"/);
       const script = html.match(/src="(\/assets\/[^"]+\.js)"/)?.[1];
       assert.ok(script, 'React shell points to a built asset');
       assert.equal((await get(script)).status, 200);
@@ -168,10 +169,15 @@ async function verifySeller(get, base, command) {
   // Email + password auth (local mode has no allowlist).
   assert.match(loginMarkup, /action="\/auth\/password\/login"/);
   assert.match(loginMarkup, /href="\/seller\/forgot"/);
+  assert.match(loginMarkup, /data-theme-toggle/);
+  assert.match(loginMarkup, /src="\/theme\.js"/);
   assert.match(registerMarkup, /action="\/auth\/password\/register"/);
   assert.match(registerMarkup, /name="confirm"/);
   assert.match(registerMarkup, /name="terms"/);
   assert.equal(await (await get('/auth.css')).status, 200);
+  assert.equal((await get('/theme.js')).status, 200);
+  assert.equal((await get('/media/icon-sun.svg')).status, 200);
+  assert.equal((await get('/media/icon-moon.svg')).status, 200);
 
   const passwordEmail = 'password-seller@example.com';
   const password = 'Rahasia123';

@@ -127,6 +127,14 @@ function Brand() {
 function SiteHeader({ home = true }: { home?: boolean }) {
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [theme, setTheme] = useState<'light' | 'dark'>(() => document.documentElement.dataset.theme === 'light' ? 'light' : 'dark');
+
+  useEffect(() => {
+    function syncTheme() { setTheme(document.documentElement.dataset.theme === 'light' ? 'light' : 'dark'); }
+    syncTheme();
+    window.addEventListener('kreavo-theme-change', syncTheme);
+    return () => window.removeEventListener('kreavo-theme-change', syncTheme);
+  }, []);
 
   useEffect(() => {
     function onScroll() { setScrolled(window.scrollY > 16); }
@@ -151,6 +159,11 @@ function SiteHeader({ home = true }: { home?: boolean }) {
         {navLinks.map(link => <a key={link.href} href={resolve(link.href)}>{link.label}</a>)}
       </nav>
       <div className="kr-nav-actions">
+        <button className="kr-theme-toggle" type="button" data-theme-toggle aria-pressed={theme === 'light'}
+          aria-label={theme === 'light' ? 'Aktifkan mode gelap' : 'Aktifkan mode terang'}
+          title={theme === 'light' ? 'Mode gelap' : 'Mode terang'}>
+          <span className="kr-theme-icon" aria-hidden="true" />
+        </button>
         <a className="kr-btn kr-btn-ghost kr-btn-sm kr-nav-login" href="/seller">Masuk</a>
         <a className="kr-btn kr-btn-lime kr-btn-sm" href="/seller/register">Mulai gratis <IconArrow size={16} /></a>
         <button className="kr-menu-btn" type="button" aria-expanded={menuOpen} aria-controls="kr-mobile-menu"
