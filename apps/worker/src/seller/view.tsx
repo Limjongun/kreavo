@@ -48,49 +48,236 @@ export function SellerLayout({ title, signedIn = false, preview = false, builder
   </html>}`;
 }
 
-export function SellerLogin({ mode, intent = 'login', error }: { mode: LoginMode; intent?: AuthIntent; error?: string }) {
-  const register = intent === 'register';
-  return <SellerLayout title={register ? 'Daftar seller' : 'Masuk seller'}>
-    <div class="access-grid">
-      <section class="access-art dark-surface" aria-labelledby="access-value">
-        <div>
-          <p class="seller-eyebrow">Kreavo untuk seller</p>
-          <h2 id="access-value">{register ? 'Bangun etalasemu.' : 'Karyamu punya tempat.'}</h2>
-          <p>Siapkan etalase produk digital dan jasa dalam satu tautan.</p>
+export type AuthView = 'login' | 'register' | 'forgot';
+export type AuthValues = { name?: string; email?: string; remember?: boolean; terms?: boolean };
+export type AuthErrors = Partial<Record<'name' | 'email' | 'password' | 'confirm' | 'terms' | 'general', string>>;
+
+function AuthShell({ title, children }: PropsWithChildren<{ title: string }>) {
+  return html`<!doctype html>${<html lang="id">
+    <head>
+      <meta charset="utf-8" />
+      <meta name="viewport" content="width=device-width, initial-scale=1" />
+      <meta name="robots" content="noindex, nofollow" />
+      <meta name="theme-color" content="#000000" />
+      <title>{title} | Kreavo</title>
+      <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+      <link rel="stylesheet" href="/theme.css" />
+      <link rel="stylesheet" href="/auth.css" />
+      <script type="module" src="/seller.js"></script>
+    </head>
+    <body class="auth-shell">
+      <div class="auth-bg" aria-hidden="true"><span class="auth-orb auth-orb-a" /><span class="auth-orb auth-orb-b" /></div>
+      <header class="auth-topbar">
+        <a class="auth-brand" href="/" aria-label="Kreavo, beranda"><span class="brand-mark" aria-hidden="true" />kreavo</a>
+        <nav class="auth-nav" aria-label="Navigasi akun">
+          <a href="/">Beranda</a>
+          <a href="/app">Demo</a>
+          <a class="auth-nav-pill" href="/seller">Ruang seller</a>
+        </nav>
+      </header>
+      {children}
+      <footer class="auth-foot">
+        <span>© 2026 Kreavo. Etalase digital untuk produk dan jasa.</span>
+        <span>Dibangun di Cloudflare Workers &amp; D1.</span>
+      </footer>
+    </body>
+  </html>}`;
+}
+
+export function SellerLogin({ mode, intent = 'login', error, passwordEnabled = false, view = 'login', values = {}, errors = {}, notice }: {
+  mode: LoginMode;
+  intent?: AuthIntent;
+  error?: string;
+  passwordEnabled?: boolean;
+  view?: AuthView;
+  values?: AuthValues;
+  errors?: AuthErrors;
+  notice?: string;
+}) {
+  const register = view === 'register' || (view === 'login' && intent === 'register');
+  const forgot = view === 'forgot';
+  const pageTitle = forgot ? 'Lupa password' : register ? 'Daftar seller' : 'Masuk seller';
+  const heading = forgot ? 'Lupa password?' : register ? 'Daftar sebagai seller' : 'Masuk sebagai seller';
+  const sub = forgot
+    ? 'Masukkan email yang kamu pakai untuk akun Kreavo.'
+    : register
+      ? 'Buat akun untuk mulai menyiapkan etalase pertamamu.'
+      : 'Buka ruang kerja untuk menyiapkan dan mengelola tokomu.';
+  const showcaseTitle = register
+    ? <>Mulai dari <em>etalase</em> pertamamu.</>
+    : forgot
+      ? <>Kembali ke <em>etalasemu</em>.</>
+      : <>Karyamu punya <em>tempat.</em></>;
+  const showcaseLead = register
+    ? 'Satu akun untuk membuat toko, memilih template Digital Store, dan membagikan tautan ke pelanggan.'
+    : forgot
+      ? 'Pemulihan akun di trial memakai email yang sama dengan akun Google-mu — tanpa menunggu tautan email.'
+      : 'Masuk untuk melanjutkan menyiapkan etalase, katalog, dan penerbitan tokomu.';
+  const generalError = errors.general ?? error;
+  const googleLabel = forgot ? 'Pulihkan dengan Google' : register ? 'Daftar dengan Google' : 'Masuk dengan Google';
+
+  return <AuthShell title={pageTitle}>
+    <main class="auth-main">
+      <section class="auth-showcase" aria-labelledby="auth-showcase-title">
+        <div class="auth-showcase-copy">
+          <p class="auth-eyebrow">{forgot ? 'Pemulihan akun' : 'Ruang seller Kreavo'}</p>
+          <h1 id="auth-showcase-title" class="auth-headline">{showcaseTitle}</h1>
+          <p class="auth-lead">{showcaseLead}</p>
         </div>
-        <div class="access-cover">
-          <img src="/media/studio-larik.webp" alt="" width="1120" height="630" />
-          <div><strong>Studio Larik</strong><a href="/t/studio-larik">Lihat contoh <span aria-hidden="true">↗</span></a></div>
+        <ul class="auth-points">
+          <li><span class="auth-point-icon" aria-hidden="true">✓</span>Template Digital Store dengan lima halaman siap pakai.</li>
+          <li><span class="auth-point-icon" aria-hidden="true">✓</span>Pratinjau privat, penerbitan, dan riwayat revisi.</li>
+          <li><span class="auth-point-icon" aria-hidden="true">✓</span>Masuk dengan Google atau email dan password.</li>
+        </ul>
+        <div class="auth-preview" aria-hidden="true">
+          <div class="auth-preview-top">
+            <span class="auth-preview-dots"><i /><i /><i /></span>
+            <span class="auth-preview-url">kreavo / t / studio-larik</span>
+            <span class="auth-preview-live"><i /> Live</span>
+          </div>
+          <div class="auth-preview-body">
+            <img src="/media/studio-larik.webp" alt="" width="960" height="540" />
+            <div class="auth-preview-card">
+              <span class="auth-preview-thumb" aria-hidden="true">✦</span>
+              <div><strong>Studio Larik</strong><small>Produk digital &amp; jasa desain</small></div>
+              <span class="auth-preview-pill">Terbit</span>
+            </div>
+          </div>
         </div>
       </section>
-      <section class="seller-panel access-form">
-        <nav class="access-tabs" aria-label="Akses akun seller">
-          <a href="/seller/login" aria-current={register ? undefined : 'page'}>Masuk</a>
+
+      <section class="auth-panel" aria-labelledby="auth-heading">
+        {!forgot && <nav class="auth-tabs" aria-label="Pilihan akun">
+          <a href="/seller/login" aria-current={!register ? 'page' : undefined}>Masuk</a>
           <a href="/seller/register" aria-current={register ? 'page' : undefined}>Daftar</a>
-        </nav>
-        <div class="seller-title">
-          <h1>{register ? 'Daftar sebagai seller' : 'Masuk sebagai seller'}</h1>
-          <p>{register ? 'Hubungkan akun Google, lalu isi profil toko pertama.' : 'Buka ruang kerja untuk menyiapkan dan mengelola tokomu.'}</p>
+        </nav>}
+        {forgot && <a class="auth-back" href="/seller/login"><span aria-hidden="true">←</span> Kembali ke halaman masuk</a>}
+
+        <div class="auth-heading">
+          <h2 id="auth-heading">{heading}</h2>
+          <p>{sub}</p>
         </div>
-        {error && <p class="seller-feedback is-error" role="alert">{error}</p>}
-        {mode === 'local' && <>
-          <p>Pilih akun uji lokal.</p>
-          <form class="seller-personas" method="post" action="/auth/local">
+
+        {notice && <p class="auth-feedback is-notice" role="status">{notice}</p>}
+        {generalError && <p class="auth-feedback" role="alert">{generalError}</p>}
+
+        {mode === 'google' && <form class="auth-google-form" method="post" action="/auth/google/start">
+          <input type="hidden" name="intent" value={intent} />
+          <button class="auth-google" type="submit"><span class="auth-google-mark" aria-hidden="true" />{googleLabel}</button>
+        </form>}
+
+        {mode === 'google' && passwordEnabled && <div class="auth-divider"><span>{forgot ? 'atau' : 'atau lanjutkan dengan email'}</span></div>}
+
+        {passwordEnabled && !forgot && !register && <form class="auth-form" method="post" action="/auth/password/login">
+          <div class="auth-field">
+            <label for="auth-email">Email</label>
+            <input id="auth-email" name="email" type="email" inputmode="email" autocomplete="email" autocapitalize="none" spellcheck={false}
+              required maxLength={254} value={values.email ?? ''} placeholder="nama@email.com"
+              aria-invalid={Boolean(errors.email)} aria-describedby={errors.email ? 'auth-error-email' : undefined} />
+            {errors.email && <span class="field-error" id="auth-error-email">{errors.email}</span>}
+          </div>
+          <div class="auth-field">
+            <div class="auth-label-row"><label for="auth-password">Password</label><a class="auth-link" href="/seller/forgot">Lupa password?</a></div>
+            <div class="auth-password">
+              <input id="auth-password" name="password" type="password" autocomplete="current-password" required maxLength={128}
+                placeholder="Masukkan password" aria-invalid={Boolean(errors.password)} aria-describedby={errors.password ? 'auth-error-password' : undefined} />
+              <button class="auth-eye" type="button" data-toggle-password="auth-password" aria-label="Tampilkan password" aria-pressed="false"><span class="auth-eye-icon" aria-hidden="true" /></button>
+            </div>
+            {errors.password && <span class="field-error" id="auth-error-password">{errors.password}</span>}
+          </div>
+          <div class="auth-row">
+            <label class="auth-check"><input type="checkbox" name="remember" value="1" checked={Boolean(values.remember)} /><span>Ingat saya selama 30 hari</span></label>
+          </div>
+          <button class="auth-submit" type="submit">Masuk ke ruang seller <span aria-hidden="true">→</span></button>
+        </form>}
+
+        {passwordEnabled && register && <form class="auth-form" method="post" action="/auth/password/register">
+          <div class="auth-field">
+            <label for="auth-name">Nama lengkap</label>
+            <input id="auth-name" name="name" type="text" autocomplete="name" required minLength={2} maxLength={80}
+              value={values.name ?? ''} placeholder="Nama kamu"
+              aria-invalid={Boolean(errors.name)} aria-describedby={errors.name ? 'auth-error-name' : undefined} />
+            {errors.name && <span class="field-error" id="auth-error-name">{errors.name}</span>}
+          </div>
+          <div class="auth-field">
+            <label for="auth-email">Email</label>
+            <input id="auth-email" name="email" type="email" inputmode="email" autocomplete="email" autocapitalize="none" spellcheck={false}
+              required maxLength={254} value={values.email ?? ''} placeholder="nama@email.com"
+              aria-invalid={Boolean(errors.email)} aria-describedby={errors.email ? 'auth-error-email' : undefined} />
+            {errors.email
+              ? <span class="field-error" id="auth-error-email">{errors.email}</span>
+              : mode === 'google' && <small class="auth-hint">Gunakan email yang diundang ke trial.</small>}
+          </div>
+          <div class="auth-field">
+            <label for="auth-password">Password</label>
+            <div class="auth-password">
+              <input id="auth-password" name="password" type="password" autocomplete="new-password" required minLength={8} maxLength={128}
+                placeholder="Minimal 8 karakter" data-password-strength
+                aria-invalid={Boolean(errors.password)} aria-describedby={errors.password ? 'auth-error-password' : 'auth-password-hint'} />
+              <button class="auth-eye" type="button" data-toggle-password="auth-password" aria-label="Tampilkan password" aria-pressed="false"><span class="auth-eye-icon" aria-hidden="true" /></button>
+            </div>
+            <div class="auth-meter" data-password-meter data-score="0" aria-hidden="true"><i /><i /><i /><i /></div>
+            {errors.password
+              ? <span class="field-error" id="auth-error-password">{errors.password}</span>
+              : <small class="auth-hint" id="auth-password-hint" data-password-hint>Minimal 8 karakter, berisi huruf dan angka.</small>}
+          </div>
+          <div class="auth-field">
+            <label for="auth-confirm">Konfirmasi password</label>
+            <div class="auth-password">
+              <input id="auth-confirm" name="confirm" type="password" autocomplete="new-password" required maxLength={128}
+                placeholder="Ulangi password" data-password-confirm
+                aria-invalid={Boolean(errors.confirm)} aria-describedby={errors.confirm ? 'auth-error-confirm' : 'auth-confirm-hint'} />
+            </div>
+            {errors.confirm
+              ? <span class="field-error" id="auth-error-confirm">{errors.confirm}</span>
+              : <small class="auth-hint" id="auth-confirm-hint" data-confirm-hint />}
+          </div>
+          <div class="auth-terms">
+            <label class="auth-check auth-check-top"><input id="auth-terms" type="checkbox" name="terms" value={trialTerms} required checked={Boolean(values.terms)}
+              aria-invalid={Boolean(errors.terms)} aria-describedby={errors.terms ? 'auth-error-terms' : undefined} /><span>Saya setuju dengan ketentuan trial Kreavo dan data contoh dipakai selama masa trial.</span></label>
+            {errors.terms && <span class="field-error" id="auth-error-terms">{errors.terms}</span>}
+          </div>
+          <div class="auth-row">
+            <label class="auth-check"><input type="checkbox" name="remember" value="1" checked={Boolean(values.remember)} /><span>Ingat saya selama 30 hari</span></label>
+          </div>
+          <button class="auth-submit" type="submit">Buat akun seller <span aria-hidden="true">→</span></button>
+        </form>}
+
+        {passwordEnabled && forgot && <form class="auth-form" method="post" action="/auth/password/forgot">
+          <div class="auth-field">
+            <label for="auth-email">Email</label>
+            <input id="auth-email" name="email" type="email" inputmode="email" autocomplete="email" autocapitalize="none" spellcheck={false}
+              required maxLength={254} value={values.email ?? ''} placeholder="nama@email.com"
+              aria-invalid={Boolean(errors.email)} aria-describedby={errors.email ? 'auth-error-email' : undefined} />
+            {errors.email && <span class="field-error" id="auth-error-email">{errors.email}</span>}
+          </div>
+          <button class="auth-submit" type="submit">Lanjutkan <span aria-hidden="true">→</span></button>
+          <p class="auth-legal">{mode === 'google'
+            ? 'Kami tidak mengirim email reset di trial. Jika akun terdaftar, kamu bisa langsung memulihkan akses lewat Google dengan email yang sama.'
+            : 'Kami tidak mengirim email reset di lingkungan lokal. Gunakan akun uji di halaman masuk atau hubungi pengelola.'}</p>
+        </form>}
+
+        {mode === 'local' && !forgot && <>
+          <div class="auth-divider"><span>akun uji lokal</span></div>
+          <p class="auth-demo-note">Login cepat tanpa password untuk pengujian di localhost.</p>
+          <form class="auth-personas" method="post" action="/auth/local">
             <input type="hidden" name="intent" value={intent} />
             {Object.entries(personas).map(([id, name]) =>
-              <button key={id} class="button button-dark" type="submit" name="persona" value={id}>Masuk sebagai {name}</button>
-            )}
+              <button key={id} class="auth-persona" type="submit" name="persona" value={id}>
+                <span>Masuk sebagai {name}</span><span class="auth-persona-arrow" aria-hidden="true">→</span>
+              </button>)}
           </form>
         </>}
-        {mode === 'google' && <form class="google-form" method="post" action="/auth/google/start">
-          <input type="hidden" name="intent" value={intent} />
-          <button class="button button-dark" type="submit">{register ? 'Daftar dengan Google' : 'Masuk dengan Google'} <span aria-hidden="true">↗</span></button>
-          <p class="small-text">Akses trial tersedia untuk akun Google yang diundang.</p>
-        </form>}
-        {mode === 'closed' && <p>Login seller belum dibuka untuk trial ini. Kamu bisa menjelajahi simulator dan etalase contoh.</p>}
+
+        {!passwordEnabled && mode === 'closed' && <p class="auth-feedback is-notice">Login seller belum dibuka untuk trial ini. Kamu bisa menjelajahi simulator dan etalase contoh.</p>}
+
+        {!forgot && <p class="auth-switch">{register
+          ? <>Sudah punya akun? <a href="/seller/login">Masuk</a></>
+          : <>Belum punya akun? <a href="/seller/register">Daftar sekarang</a></>}</p>}
+        {mode === 'google' && <p class="auth-legal">Akses trial dibatasi untuk email yang diundang. Dengan melanjutkan, kamu menyetujui ketentuan trial Kreavo.</p>}
       </section>
-    </div>
-  </SellerLayout>;
+    </main>
+  </AuthShell>;
 }
 
 export function FieldError({ field, errors }: { field: keyof FormValues; errors: FormErrors }) {

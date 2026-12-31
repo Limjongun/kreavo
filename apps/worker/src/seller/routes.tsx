@@ -9,9 +9,10 @@ import { listPublicOffers } from '../stores/repository';
 import { applyTemplate, templates } from '../stores/templates';
 import { TemplateBuilder } from './builder';
 import { authIntent, googleConfig, googleFlowCookie, googleFlowOptions, readGoogleFlow, startGoogle, verifyGoogleCode } from './google';
-import { createSession, currentUser, endSession, isLocal, resolveIdentity } from './identity';
-import { canEditStore, createStore, draftForm, ownedStore, saveDraft, storeForm, writeDraft } from './stores';
-import { CreateStorePage, SellerLogin, type AuthIntent, type FormErrors, type FormValues } from './view';
+import { createSession, currentUser, endSession, isLocal, resolveGoogleIdentity, resolveIdentity } from './identity';
+import { authenticatePassword, registerPasswordAccount } from './password-auth';
+import { canEditStore, createStore, draftForm, ownedStore, saveDraft, storeForm, trialTerms, writeDraft } from './stores';
+import { CreateStorePage, SellerLogin, type AuthErrors, type AuthIntent, type AuthValues, type FormErrors, type FormValues } from './view';
 import { historyCursor, listRevisions, publishDraft, publishForm, restoreForm, restoreRevision } from './publication';
 import { EditStorePage, PublishPage, RevisionHistory, SellerAccount, SellerDashboard, StorePreview } from './workbench';
 
@@ -36,8 +37,11 @@ const sellerBoundary: MiddlewareHandler<Env> = async (c, next) => {
     return c.text('Permintaan harus berasal dari halaman Kreavo yang sama.', 403);
   }
   await next();
-  // Native same-origin form POSTs need a non-opaque Origin. OAuth redirects suppress the Referer.
-  c.header('Referrer-Policy', c.req.path.startsWith('/auth/') ? 'no-referrer' : 'same-origin');
+  // Keep OAuth redirects free of referrer data. HTML error pages rendered on /auth/*
+  // need same-origin so a retried form POST still carries an Origin header.
+  const isAuth = c.req.path.startsWith('/auth/');
+  const redirect = c.res.status >= 300 && c.res.status < 400;
+  c.header('Referrer-Policy', isAuth && redirect ? 'no-referrer' : 'same-origin');
 };
 seller.use('/seller/*', sellerBoundary);
 seller.use('/auth/*', sellerBoundary);
@@ -52,11 +56,80 @@ const modularRequest = z.strictObject({ revision: z.number().int().nonnegative()
 const loginForm = z.strictObject({ intent: authIntent.default('login') });
 const localForm = loginForm.extend({ persona: z.enum(['seller-a', 'seller-b']) });
 
+const emailInput = z.preprocess(
+  value => typeof value === 'string' ? value.trim().toLowerCase() : value,
+  z.string()
+    .min(5, 'Masukkan alamat email yang valid.')
+    .max(254, 'Email maksimal 254 karakter.')
+    .regex(/^[^\s@]+@[^\s@]+\.[^\s@]+$/, 'Masukkan alamat email yang valid.'),
+);
+const passwordInput = z.string()
+  .min(8, 'Password minimal 8 karakter.')
+  .max(128, 'Password maksimal 128 karakter.')
+  .refine(value => /[A-Za-z]/.test(value) && /\d/.test(value), { message: 'Password harus berisi huruf dan angka.' });
+const registerInput = z.strictObject({
+  name: z.preprocess(
+    value => typeof value === 'string' ? value.trim() : value,
+    z.string().min(2, 'Nama minimal 2 karakter.').max(80, 'Nama maksimal 80 karakter.'),
+  ),
+  email: emailInput,
+  password: passwordInput,
+  confirm: z.string().max(128),
+  terms: z.literal(trialTerms),
+  remember: z.literal('1').optional(),
+}).refine(input => input.password === input.confirm, {
+  message: 'Konfirmasi password belum sama.', path: ['confirm'],
+});
+const passwordLoginInput = z.strictObject({
+  email: emailInput,
+  password: z.string().min(1, 'Masukkan password.').max(128, 'Password maksimal 128 karakter.'),
+  remember: z.literal('1').optional(),
+});
+const forgotInput = z.strictObject({ email: emailInput });
+
+function sellerAllowlist(c: RequestContext) {
+  return new Set((c.env.SELLER_GOOGLE_ALLOWED_EMAILS ?? '').split(',')
+    .map(email => email.trim().toLowerCase()).filter(Boolean));
+}
+
+function authMode(c: RequestContext) {
+  const mode: 'local' | 'google' | 'closed' = isLocal(c) ? 'local' : googleConfig(c) ? 'google' : 'closed';
+  return { mode, passwordEnabled: isLocal(c) || sellerAllowlist(c).size > 0 };
+}
+
+function emailAllowed(c: RequestContext, email: string) {
+  return isLocal(c) || sellerAllowlist(c).has(email);
+}
+
+function authErrors(error: z.ZodError): AuthErrors {
+  const errors: AuthErrors = {};
+  for (const issue of error.issues) {
+    const field = issue.path[0];
+    if (field === 'name' || field === 'email' || field === 'password' || field === 'confirm') {
+      if (!errors[field]) errors[field] = issue.message || 'Periksa kembali isian ini.';
+    } else if (field === 'terms') {
+      errors.terms ??= 'Setujui ketentuan trial untuk mendaftar.';
+    } else if (field !== 'remember' && !errors.general) {
+      errors.general = 'Form berisi data yang tidak didukung. Muat ulang halaman lalu coba lagi.';
+    }
+  }
+  return errors;
+}
+
+function authValues(body: Record<string, unknown>): AuthValues {
+  return {
+    name: typeof body.name === 'string' ? body.name.slice(0, 80) : undefined,
+    email: typeof body.email === 'string' ? body.email.slice(0, 254) : undefined,
+    remember: body.remember === '1',
+    terms: body.terms === trialTerms,
+  };
+}
+
 function loginPage(c: RequestContext, intent: AuthIntent) {
   const status = c.req.query('login');
   const error = status === 'denied' || status === 'failed' ? loginMessages[status] : undefined;
-  const mode = isLocal(c) ? 'local' : googleConfig(c) ? 'google' : 'closed';
-  return c.html(<SellerLogin mode={mode} intent={intent} error={error} />);
+  const { mode, passwordEnabled } = authMode(c);
+  return c.html(<SellerLogin mode={mode} intent={intent} error={error} passwordEnabled={passwordEnabled} />);
 }
 
 function displayValues(body: Record<string, unknown>): FormValues {
@@ -104,10 +177,71 @@ seller.get('/seller/register', async c => (await currentUser(c)) ? c.redirect('/
 
 seller.post('/auth/local', formLimit, async c => {
   if (!isLocal(c)) return c.notFound();
+  const { mode, passwordEnabled } = authMode(c);
   const parsed = localForm.safeParse(await c.req.parseBody({ all: true }));
-  if (!parsed.success) return c.html(<SellerLogin mode="local" error="Pilih akun uji yang tersedia." />, 422);
+  if (!parsed.success) return c.html(<SellerLogin mode={mode} passwordEnabled={passwordEnabled} error="Pilih akun uji yang tersedia." />, 422);
   const user = await resolveIdentity(c.env.DB, 'urn:kreavo:local', parsed.data.persona);
   return user && await createSession(c, user.id) ? c.redirect('/seller', 303) : c.text('Akses ditolak.', 403);
+});
+
+seller.post('/auth/password/register', formLimit, async c => {
+  if (await currentUser(c)) return c.redirect('/seller', 303);
+  const { mode, passwordEnabled } = authMode(c);
+  const body = await c.req.parseBody({ all: true }) as Record<string, unknown>;
+  const values = authValues(body);
+  const parsed = registerInput.safeParse(body);
+  const render = (errors: AuthErrors, status: 409 | 422 | 500 = 422) =>
+    c.html(<SellerLogin mode={mode} intent="register" passwordEnabled={passwordEnabled} values={values} errors={errors} />, status);
+  if (!parsed.success) return render(authErrors(parsed.error));
+  if (!emailAllowed(c, parsed.data.email)) {
+    return render({ email: 'Email ini belum terdaftar di trial. Gunakan email yang diundang atau daftar dengan Google.' });
+  }
+  const created = await registerPasswordAccount(c.env.DB, {
+    name: parsed.data.name, email: parsed.data.email, password: parsed.data.password, terms: parsed.data.terms,
+  });
+  if (!created.ok) return render({ email: 'Email ini sudah terdaftar. Silakan masuk dengan email tersebut.' }, 409);
+  if (!await createSession(c, created.userId, parsed.data.remember === '1')) {
+    return render({ general: 'Akun belum bisa dibuat. Coba lagi beberapa saat lagi.' }, 500);
+  }
+  return c.redirect('/seller', 303);
+});
+
+seller.post('/auth/password/login', formLimit, async c => {
+  const { mode, passwordEnabled } = authMode(c);
+  const body = await c.req.parseBody({ all: true }) as Record<string, unknown>;
+  const values = authValues(body);
+  const parsed = passwordLoginInput.safeParse(body);
+  const render = (errors: AuthErrors, status: 401 | 422 | 429 | 500 = 422) =>
+    c.html(<SellerLogin mode={mode} intent="login" passwordEnabled={passwordEnabled} values={values} errors={errors} />, status);
+  if (!parsed.success) return render(authErrors(parsed.error));
+  if (!emailAllowed(c, parsed.data.email)) return render({ general: 'Email atau password salah.' }, 401);
+  const result = await authenticatePassword(c.env.DB, parsed.data.email, parsed.data.password);
+  if (result.status === 'throttled') return render({ general: 'Terlalu banyak percobaan masuk. Coba lagi dalam 15 menit.' }, 429);
+  if (result.status === 'invalid') return render({ general: 'Email atau password salah.' }, 401);
+  if (!await createSession(c, result.userId, parsed.data.remember === '1')) {
+    return render({ general: 'Sesi belum bisa dibuat. Coba lagi beberapa saat lagi.' }, 500);
+  }
+  return c.redirect('/seller', 303);
+});
+
+seller.get('/seller/forgot', async c => {
+  if (await currentUser(c)) return c.redirect('/seller', 303);
+  const { mode, passwordEnabled } = authMode(c);
+  return c.html(<SellerLogin mode={mode} view="forgot" passwordEnabled={passwordEnabled} />);
+});
+
+seller.post('/auth/password/forgot', formLimit, async c => {
+  const { mode, passwordEnabled } = authMode(c);
+  const body = await c.req.parseBody({ all: true }) as Record<string, unknown>;
+  const values = authValues(body);
+  const parsed = forgotInput.safeParse(body);
+  if (!parsed.success) {
+    return c.html(<SellerLogin mode={mode} view="forgot" passwordEnabled={passwordEnabled} values={values} errors={authErrors(parsed.error)} />, 422);
+  }
+  return c.html(<SellerLogin mode={mode} view="forgot" passwordEnabled={passwordEnabled} values={values}
+    notice={mode === 'google'
+      ? 'Jika email tersebut terdaftar, gunakan tombol Google dengan email yang sama untuk memulihkan akses. Akun tanpa akses Google dapat meminta reset password ke pengelola trial.'
+      : 'Jika akun tersebut ada, hubungi pengelola untuk reset password. Di lingkungan lokal, gunakan akun uji Seller A atau Seller B.'} />);
 });
 
 seller.post('/auth/google/start', formLimit, async c => {
@@ -138,7 +272,7 @@ seller.get('/auth/google/callback', async c => {
     return c.redirect(entry + '?login=failed', 303);
   }
   if (!identity) return c.redirect(entry + '?login=denied', 303);
-  const user = await resolveIdentity(c.env.DB, identity.issuer, identity.subject);
+  const user = await resolveGoogleIdentity(c.env.DB, identity.issuer, identity.subject, identity.email);
   if (!user || !await createSession(c, user.id)) return c.redirect(entry + '?login=denied', 303);
   return c.redirect('/seller', 303);
 });

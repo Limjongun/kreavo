@@ -154,15 +154,89 @@ async function verifySeller(get, base, command) {
 
   const loginPage = await get('/seller');
   assert.equal(loginPage.headers.get('Referrer-Policy'), 'same-origin');
-  assert.match(await loginPage.text(), /Masuk sebagai Seller A/);
+  const loginMarkup = await loginPage.text();
+  assert.match(loginMarkup, /Masuk sebagai Seller A/);
   const register = await get('/seller/register');
   assert.equal(register.status, 200);
-  assert.match(await register.text(), /Daftar sebagai seller/);
+  const registerMarkup = await register.text();
+  assert.match(registerMarkup, /Daftar sebagai seller/);
   assert.equal((await get('/seller.js')).status, 200);
   assert.equal((await post('/auth/local', { persona: 'seller-a' }, null, 'https://example.com')).status, 403);
   assert.equal((await post('/auth/local', { persona: 'seller-fake' })).status, 422);
-  assert.equal((await post('/seller/stores', profile('toko-uji', 'Toko Uji'))).status, 303);
   assert.equal((await post('/auth/google/start', {})).status, 404);
+
+  // Email + password auth (local mode has no allowlist).
+  assert.match(loginMarkup, /action="\/auth\/password\/login"/);
+  assert.match(loginMarkup, /href="\/seller\/forgot"/);
+  assert.match(registerMarkup, /action="\/auth\/password\/register"/);
+  assert.match(registerMarkup, /name="confirm"/);
+  assert.match(registerMarkup, /name="terms"/);
+  assert.equal(await (await get('/auth.css')).status, 200);
+
+  const passwordEmail = 'password-seller@example.com';
+  const password = 'Rahasia123';
+  const mismatch = await post('/auth/password/register', {
+    name: 'Password Seller', email: passwordEmail, password, confirm: 'Berbeda123', terms: 'kreavo-trial-v1',
+  });
+  assert.equal(mismatch.status, 422);
+  assert.match(await mismatch.text(), /Konfirmasi password belum sama/);
+  const weak = await post('/auth/password/register', {
+    name: 'Password Seller', email: passwordEmail, password: 'abc', confirm: 'abc', terms: 'kreavo-trial-v1',
+  });
+  assert.equal(weak.status, 422);
+  const noTerms = await post('/auth/password/register', {
+    name: 'Password Seller', email: passwordEmail, password, confirm: password,
+  });
+  assert.equal(noTerms.status, 422);
+  const created = await post('/auth/password/register', {
+    name: 'Password Seller', email: 'Password-Seller@Example.com', password, confirm: password,
+    terms: 'kreavo-trial-v1', remember: '1',
+  });
+  assert.equal(created.status, 303);
+  const createdHeader = created.headers.get('Set-Cookie');
+  assert.match(createdHeader, /^kreavo-local-seller=[a-f0-9]{64};/);
+  assert.match(createdHeader, /Max-Age=2592000/i);
+  assert.match(createdHeader, /HttpOnly/i);
+  const createdSession = createdHeader.split(';')[0];
+  assert.match(await (await page('/seller', createdSession)).text(), /Buat toko pertamamu/);
+
+  const duplicate = await post('/auth/password/register', {
+    name: 'Password Seller', email: passwordEmail, password, confirm: password, terms: 'kreavo-trial-v1',
+  });
+  assert.equal(duplicate.status, 409);
+  assert.match(await duplicate.text(), /sudah terdaftar/);
+  const storedCredentials = JSON.parse(command('d1', 'execute', 'kreavo-local', '--json', '--command',
+    `SELECT email, name, password_hash FROM seller_credentials WHERE email = '${passwordEmail}'`).toString())[0].results;
+  assert.equal(storedCredentials.length, 1);
+  assert.equal(storedCredentials[0].email, passwordEmail);
+  assert.match(storedCredentials[0].password_hash, /^pbkdf2-sha256\$100000\$[a-f0-9]{32}\$[a-f0-9]{64}$/);
+  assert.ok(!storedCredentials[0].password_hash.includes(password));
+  const termsCount = JSON.parse(command('d1', 'execute', 'kreavo-local', '--json', '--command',
+    `SELECT COUNT(*) AS total FROM seller_terms_acceptances WHERE user_id = (SELECT user_id FROM seller_credentials WHERE email = '${passwordEmail}')`).toString())[0].results[0].total;
+  assert.equal(termsCount, 1);
+
+  assert.equal((await post('/auth/logout', {}, createdSession)).status, 303);
+  const badLogin = await post('/auth/password/login', { email: passwordEmail, password: 'SalahSekali1' });
+  assert.equal(badLogin.status, 401);
+  assert.equal(badLogin.headers.get('Referrer-Policy'), 'same-origin');
+  assert.match(await badLogin.text(), /Email atau password salah/);
+  const login = await post('/auth/password/login', { email: passwordEmail, password });
+  assert.equal(login.status, 303);
+  const loginHeader = login.headers.get('Set-Cookie');
+  assert.match(loginHeader, /^kreavo-local-seller=[a-f0-9]{64};/);
+  assert.match(loginHeader, /Max-Age=28800/i);
+  const loginSession = loginHeader.split(';')[0];
+  assert.match(await (await page('/seller', loginSession)).text(), /Buat toko pertamamu/);
+  assert.equal((await post('/auth/logout', {}, loginSession)).status, 303);
+
+  const forgotPage = await get('/seller/forgot');
+  assert.equal(forgotPage.status, 200);
+  assert.match(await forgotPage.text(), /Lupa password/);
+  const forgot = await post('/auth/password/forgot', { email: passwordEmail });
+  assert.equal(forgot.status, 200);
+  assert.match(await forgot.text(), /Jika akun tersebut ada/);
+
+  assert.equal((await post('/seller/stores', profile('toko-uji', 'Toko Uji'))).status, 303);
 
   const firstCookie = await enter('seller-a');
   const a = await enter('seller-a');

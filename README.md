@@ -37,7 +37,7 @@ flowchart TB
 | --- | --- |
 | `/` | Landing page dan demo dengan animasi otomatis yang dapat dijeda. |
 | `/app` | Simulator interaktif untuk katalog, pilihan warna, dan penerbitan. |
-| `/seller`, `/seller/login`, `/seller/register` | Masuk atau daftar dengan Google di trial, atau akun uji di localhost. Seller baru melanjutkan pendaftaran toko. |
+| `/seller`, `/seller/login`, `/seller/register`, `/seller/forgot` | Masuk atau daftar dengan Google di trial, email + password (dibatasi allowlist trial), atau akun uji di localhost. Seller baru melanjutkan pendaftaran toko. |
 | `/seller/stores/:id/edit` | Editor etalase lama. Toko yang memakai template masuk ke editor modular. |
 | `/seller/stores/:id/builder` | Pilih template dan atur bagian, halaman, header, footer, serta tema. |
 | `/seller/stores/:id/preview` | Pratinjau draf privat per halaman, dengan ukuran desktop dan HP. |
@@ -79,7 +79,7 @@ CI menjalankan verifikasi lokal. Deployment dapat dijalankan dengan Wrangler ata
 
 ## Login seller di trial
 
-Di localhost, buka `/seller` dan masuk sebagai Seller A atau Seller B. Login ini memakai akun sintetis dan hanya tersedia ketika `APP_ENV=local` dengan host loopback.
+Halaman `/seller`, `/seller/login`, `/seller/register`, dan `/seller/forgot` memakai tema gelap yang sama dengan landing. Seller dapat memakai Google atau email + password. Pendaftaran dan login email + password di trial dibatasi oleh allowlist `SELLER_GOOGLE_ALLOWED_EMAILS`; di localhost tidak ada allowlist dan akun uji Seller A/B tetap tersedia. Password disimpan sebagai hash PBKDF2-SHA256 (100.000 iterasi, salt acak) di tabel `seller_credentials` (migrasi `0003_seller_password.sql`). Opsi "Ingat saya" memperpanjang sesi dari 8 jam menjadi 30 hari. Jika akun email + password memakai email Google yang sama, login Google akan menautkan identitas ke akun yang sama sehingga Google dapat dipakai untuk memulihkan akses. Belum ada pengiriman email reset password di trial.
 
 Untuk mengaktifkan Google di Cloudflare trial, buat Google OAuth Client tipe **Web application** dengan pengguna uji yang disetujui. Daftarkan callback berikut.
 

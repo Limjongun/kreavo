@@ -84,5 +84,5 @@ export async function verifyGoogleCode(config: GoogleConfig, flow: GoogleFlow, c
     (requiresAuthorizedParty && payload.azp !== config.clientId) ||
     payload.email_verified !== true || typeof payload.email !== 'string' ||
     !config.allowlist.has(payload.email.trim().toLowerCase())) return null;
-  return { issuer, subject: payload.sub };
+  return { issuer, subject: payload.sub, email: payload.email.trim().toLowerCase() };
 }

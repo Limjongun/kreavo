@@ -4,6 +4,7 @@ import type { RequestContext } from '../env';
 const localCookie = 'kreavo-local-seller';
 const trialCookie = '__Host-kreavo-seller';
 const sessionLifetime = 8 * 60 * 60;
+const rememberedLifetime = 30 * 24 * 60 * 60;
 const opaquePattern = /^[a-f0-9]{64}$/;
 
 export const personas = {
@@ -47,10 +48,11 @@ export async function currentUser(c: RequestContext) {
   `).bind(hash).first<{ id: string; expiresAt: number }>();
 }
 
-export async function createSession(c: RequestContext, userId: string) {
+export async function createSession(c: RequestContext, userId: string, remember = false) {
   const token = randomToken();
   const [previous, hash] = await Promise.all([sessionHash(c), digestHex(token)]);
   const db = c.env.DB;
+  const lifetime = remember ? rememberedLifetime : sessionLifetime;
   const result = await db.batch([
     db.prepare('DELETE FROM seller_sessions WHERE token_hash = ?').bind(previous),
     db.prepare(`
@@ -61,10 +63,10 @@ export async function createSession(c: RequestContext, userId: string) {
     db.prepare(`
       INSERT INTO seller_sessions (token_hash, user_id, expires_at)
       SELECT ?, id, unixepoch() + ? FROM users WHERE id = ? AND status = 'ACTIVE'
-    `).bind(hash, sessionLifetime, userId),
+    `).bind(hash, lifetime, userId),
   ]);
   if (result[2].meta.changes !== 1) return false;
-  setCookie(c, sessionCookie(c), token, { ...cookieOptions(c), maxAge: sessionLifetime });
+  setCookie(c, sessionCookie(c), token, { ...cookieOptions(c), maxAge: lifetime });
   return true;
 }
 
@@ -94,4 +96,50 @@ export async function resolveIdentity(db: D1Database, issuer: string, subject: s
     `).bind(issuer, subject),
   ]);
   return result[2].results[0] ?? null;
+}
+
+/**
+ * Resolves a verified Google identity. If a password account already uses the
+ * same verified email, the Google identity is attached to that account so both
+ * login methods reach the same seller workspace.
+ */
+export async function resolveGoogleIdentity(db: D1Database, issuer: string, subject: string, email: string) {
+  const existing = await db.prepare(`
+    SELECT u.id FROM seller_identities AS i
+    JOIN users AS u ON u.id = i.user_id
+    WHERE i.issuer = ? AND i.subject = ? AND u.status = 'ACTIVE'
+  `).bind(issuer, subject).first<{ id: string }>();
+
+  let userId = existing?.id ?? null;
+  if (!userId) {
+    const credential = await db.prepare(`
+      SELECT c.user_id AS id, u.status FROM seller_credentials AS c
+      JOIN users AS u ON u.id = c.user_id
+      WHERE c.email = ?
+    `).bind(email).first<{ id: string; status: string }>();
+    if (credential) {
+      if (credential.status !== 'ACTIVE') return null;
+      await db.prepare(`
+        INSERT INTO seller_identities (issuer, subject, user_id)
+        SELECT ?, ?, id FROM users WHERE id = ? AND status = 'ACTIVE'
+        ON CONFLICT (issuer, subject) DO NOTHING
+      `).bind(issuer, subject, credential.id).run();
+      userId = credential.id;
+    } else {
+      const created = await resolveIdentity(db, issuer, subject);
+      userId = created?.id ?? null;
+    }
+  }
+  if (!userId) return null;
+
+  // Remember the verified email on the identity so password registration can detect it later.
+  await db.prepare(`
+    UPDATE seller_identities SET email = ?
+    WHERE issuer = ? AND subject = ? AND email IS NULL
+      AND NOT EXISTS (
+        SELECT 1 FROM seller_identities AS other
+        WHERE other.email = ? AND (other.issuer <> ? OR other.subject <> ?)
+      )
+  `).bind(email, issuer, subject, email, issuer, subject).run();
+  return { id: userId };
 }
