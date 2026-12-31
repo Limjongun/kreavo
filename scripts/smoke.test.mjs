@@ -261,7 +261,12 @@ async function verifySeller(get, base, command) {
   const rotated = await post('/auth/local', { persona: 'seller-a' }, firstCookie);
   const aCurrent = rotated.headers.get('Set-Cookie').split(';')[0];
   assert.match(await (await page('/seller', firstCookie)).text(), /Masuk sebagai seller/);
-  assert.match(await (await page('/seller', aCurrent)).text(), /Buat toko pertamamu/);
+  const onboardingHtml = await (await page('/seller', aCurrent)).text();
+  assert.match(onboardingHtml, /Buat toko pertamamu/);
+  assert.match(onboardingHtml, /src="\/theme\.js"/);
+  assert.match(onboardingHtml, /data-theme-toggle/);
+  assert.match(onboardingHtml, /data-theme-toggle/);
+  assert.match(onboardingHtml, /href="\/seller\.css"/);
 
   assert.equal((await post('/seller/stores', profile('admin', 'Alamat Dicadangkan'), aCurrent)).status, 422);
   assert.equal((await post('/seller/stores', { ...profile('toko-a', 'Toko A'), terms: '' }, aCurrent)).status, 422);

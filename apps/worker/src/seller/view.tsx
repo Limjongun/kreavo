@@ -22,8 +22,10 @@ export function SellerLayout({ title, signedIn = false, preview = false, builder
       <meta charset="utf-8" />
       <meta name="viewport" content="width=device-width, initial-scale=1" />
       <meta name="robots" content="noindex, nofollow" />
+      <meta name="theme-color" content="#000000" />
       <title>{title} | Kreavo</title>
       <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+      <script src="/theme.js"></script>
       <link rel="stylesheet" href="/theme.css" />
       <link rel="stylesheet" href="/seller.css" />
       {preview && <>
@@ -39,9 +41,12 @@ export function SellerLayout({ title, signedIn = false, preview = false, builder
       <header class="seller-topbar">
         <div class="container seller-topbar-inner">
           <a class="brand" href="/" aria-label="Kreavo, beranda"><span class="brand-mark" aria-hidden="true" />kreavo</a>
-          {signedIn
-            ? <form method="post" action="/auth/logout"><button class="button button-outline" type="submit">Keluar <span aria-hidden="true">↗</span></button></form>
-            : <a class="button button-outline" href="/app">Coba demo <span aria-hidden="true">↗</span></a>}
+          <div class="seller-topbar-actions">
+            <button class="kr-theme-toggle" type="button" data-theme-toggle aria-label="Ganti mode warna" title="Ganti mode warna"><span class="kr-theme-icon" aria-hidden="true"></span></button>
+            {signedIn
+              ? <form method="post" action="/auth/logout"><button class="button button-outline" type="submit">Keluar <span aria-hidden="true">↗</span></button></form>
+              : <a class="button button-outline" href="/app">Coba demo <span aria-hidden="true">↗</span></a>}
+          </div>
         </div>
       </header>
       <main class="container seller-main" id="seller-main">{children}</main>
