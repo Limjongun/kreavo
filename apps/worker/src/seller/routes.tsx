@@ -10,6 +10,7 @@ import { applyTemplate, templates } from '../stores/templates';
 import { TemplateBuilder } from './builder';
 import { authIntent, googleConfig, googleFlowCookie, googleFlowOptions, readGoogleFlow, startGoogle, verifyGoogleCode } from './google';
 import { createSession, currentUser, endSession, isLocal, resolveGoogleIdentity, resolveIdentity } from './identity';
+import { hasSellerInvite, inviteEmails } from './invites';
 import { authenticatePassword, registerPasswordAccount } from './password-auth';
 import { canEditStore, createStore, draftForm, ownedStore, saveDraft, storeForm, trialTerms, writeDraft } from './stores';
 import { CreateStorePage, SellerLogin, type AuthErrors, type AuthIntent, type AuthValues, type FormErrors, type FormValues } from './view';
@@ -97,8 +98,9 @@ function authMode(c: RequestContext) {
   return { mode, passwordEnabled: isLocal(c) || sellerAllowlist(c).size > 0 };
 }
 
-function emailAllowed(c: RequestContext, email: string) {
-  return isLocal(c) || sellerAllowlist(c).has(email);
+async function emailAllowed(c: RequestContext, email: string) {
+  if (isLocal(c) || sellerAllowlist(c).has(email)) return true;
+  return hasSellerInvite(c.env.DB, email);
 }
 
 function authErrors(error: z.ZodError): AuthErrors {
@@ -200,7 +202,7 @@ seller.post('/auth/password/register', formLimit, async c => {
   const render = (errors: AuthErrors, status: 409 | 422 | 500 = 422) =>
     c.html(<SellerLogin mode={mode} intent="register" passwordEnabled={passwordEnabled} values={values} errors={errors} />, status);
   if (!parsed.success) return render(authErrors(parsed.error));
-  if (!emailAllowed(c, parsed.data.email)) {
+  if (!await emailAllowed(c, parsed.data.email)) {
     return render({ email: 'Email ini belum terdaftar di trial. Gunakan email yang diundang atau daftar dengan Google.' });
   }
   const created = await registerPasswordAccount(c.env.DB, {
@@ -221,7 +223,7 @@ seller.post('/auth/password/login', formLimit, async c => {
   const render = (errors: AuthErrors, status: 401 | 422 | 429 | 500 = 422) =>
     c.html(<SellerLogin mode={mode} intent="login" passwordEnabled={passwordEnabled} values={values} errors={errors} />, status);
   if (!parsed.success) return render(authErrors(parsed.error));
-  if (!emailAllowed(c, parsed.data.email)) return render({ general: 'Email atau password salah.' }, 401);
+  if (!await emailAllowed(c, parsed.data.email)) return render({ general: 'Email atau password salah.' }, 401);
   const result = await authenticatePassword(c.env.DB, parsed.data.email, parsed.data.password);
   if (result.status === 'throttled') return render({ general: 'Terlalu banyak percobaan masuk. Coba lagi dalam 15 menit.' }, 429);
   if (result.status === 'invalid') return render({ general: 'Email atau password salah.' }, 401);
@@ -274,7 +276,8 @@ seller.get('/auth/google/callback', async c => {
   }
   let identity;
   try {
-    identity = await verifyGoogleCode(config, flow, code);
+    const invites = await inviteEmails(c.env.DB);
+    identity = await verifyGoogleCode({ ...config, allowlist: new Set([...config.allowlist, ...invites]) }, flow, code);
   } catch {
     return c.redirect(entry + '?login=failed', 303);
   }
