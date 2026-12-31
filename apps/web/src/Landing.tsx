@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Simulator } from './Simulator';
 
 const navLinks = [
@@ -128,6 +128,7 @@ function SiteHeader({ home = true }: { home?: boolean }) {
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [theme, setTheme] = useState<'light' | 'dark'>(() => document.documentElement.dataset.theme === 'light' ? 'light' : 'dark');
+  const progress = useRef<HTMLSpanElement>(null);
 
   useEffect(() => {
     function syncTheme() { setTheme(document.documentElement.dataset.theme === 'light' ? 'light' : 'dark'); }
@@ -137,10 +138,19 @@ function SiteHeader({ home = true }: { home?: boolean }) {
   }, []);
 
   useEffect(() => {
-    function onScroll() { setScrolled(window.scrollY > 16); }
+    function onScroll() {
+      setScrolled(window.scrollY > 16);
+      const max = document.documentElement.scrollHeight - window.innerHeight;
+      const ratio = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
+      if (progress.current) progress.current.style.transform = 'scaleX(' + ratio.toFixed(4) + ')';
+    }
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
+    window.addEventListener('resize', onScroll);
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onScroll);
+    };
   }, []);
 
   useEffect(() => {
@@ -180,7 +190,22 @@ function SiteHeader({ home = true }: { home?: boolean }) {
         <a className="kr-btn kr-btn-lime" href="/seller/register" onClick={() => setMenuOpen(false)}>Mulai gratis <IconArrow /></a>
       </nav>
     </div>}
+    <span className="kr-progress" ref={progress} aria-hidden="true" />
   </header>;
+}
+
+function BackToTop() {
+  const [show, setShow] = useState(false);
+  useEffect(() => {
+    function onScroll() { setShow(window.scrollY > 720); }
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+  return <a className={'kr-top' + (show ? ' is-visible' : '')} href="#konten"
+    aria-label="Kembali ke atas" tabIndex={show ? 0 : -1}>
+    <IconArrow size={18} />
+  </a>;
 }
 
 function SiteFooter() {
@@ -294,6 +319,10 @@ function Hero() {
         <a className="kr-btn kr-btn-outline kr-btn-lg" href="/seller">Buka ruang seller</a>
       </div>
       <p className="kr-hero-note kr-rise kr-d5">Template Digital Store · Login dengan Google</p>
+      <a className="kr-scroll-cue kr-rise kr-d6" href="#fitur" aria-label="Gulir ke bagian fitur">
+        <span className="kr-scroll-mouse" aria-hidden="true"><i /></span>
+        <span className="kr-scroll-text" aria-hidden="true">Gulir</span>
+      </a>
     </div>
     <div className="kr-container">
       <HeroMock />
@@ -577,6 +606,7 @@ export function Landing() {
       <Faq />
       <FinalCta />
     </main>
+    <BackToTop />
     <SiteFooter />
   </div>;
 }

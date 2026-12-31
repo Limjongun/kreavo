@@ -847,3 +847,100 @@ html[data-theme='light'] .kr-app-intro p:not(.kr-eyebrow) { color: #565966; }
 @media (max-width: 420px) {
   .kr-nav-actions { gap: .3rem; }
 }
+
+/* ==========================================================================
+   Motion layer — landing & simulator
+   ========================================================================== */
+
+/* Scroll progress line under the header */
+.kr-progress {
+  position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; pointer-events: none;
+  background: linear-gradient(90deg, #cefe06 0%, #534afd 100%);
+  transform: scaleX(0); transform-origin: left center; transition: transform .08s linear;
+  opacity: .95;
+}
+html[data-theme='light'] .kr-progress { background: linear-gradient(90deg, #4f7f00 0%, #534afd 100%); }
+
+/* Hero scroll cue */
+.kr-d6 { animation-delay: .54s; }
+.kr-scroll-cue {
+  display: inline-flex; flex-direction: column; align-items: center; gap: .5rem; margin-top: 2rem;
+  color: #8d8d99; font-size: .63rem; font-weight: 600; letter-spacing: .18em; text-transform: uppercase;
+  transition: color .2s ease;
+}
+.kr-scroll-cue:hover { color: var(--k-lime); }
+.kr-scroll-mouse { position: relative; display: block; width: 22px; height: 34px; border-radius: 12px; border: 1.5px solid currentColor; }
+.kr-scroll-mouse i {
+  position: absolute; left: 50%; top: 7px; width: 3px; height: 6px; margin-left: -1.5px; border-radius: 2px;
+  background: currentColor; animation: kr-scroll-dot 1.9s cubic-bezier(.4, 0, .2, 1) infinite;
+}
+html[data-theme='light'] .kr-scroll-cue { color: #5b5e6a; }
+html[data-theme='light'] .kr-scroll-cue:hover { color: #356300; }
+
+/* Back to top */
+.kr-top {
+  position: fixed; right: clamp(1rem, 2.5vw, 2rem); bottom: clamp(1rem, 2.5vw, 2rem); z-index: 90;
+  display: grid; place-items: center; width: 46px; height: 46px; border-radius: 50%;
+  background: var(--k-lime); color: #000; border: 1px solid rgba(0, 0, 0, .08);
+  box-shadow: 0 14px 34px rgba(0, 0, 0, .35);
+  opacity: 0; transform: translateY(14px) scale(.9); pointer-events: none;
+  transition: opacity .3s ease, transform .3s cubic-bezier(.22, .61, .36, 1), background .2s ease;
+}
+.kr-top.is-visible { opacity: 1; transform: none; pointer-events: auto; }
+.kr-top:hover { background: var(--k-lime-hover); transform: translateY(-3px); }
+.kr-top .kr-arrow { transform: rotate(-90deg); }
+.kr-top:focus-visible { opacity: 1; transform: none; pointer-events: auto; }
+html[data-theme='light'] .kr-top { box-shadow: 0 14px 30px rgba(20, 24, 40, .2); }
+
+/* Button shimmer + press */
+.kr-btn { position: relative; overflow: hidden; }
+.kr-btn:active { transform: translateY(0) scale(.985); }
+.kr-btn-lime::after {
+  content: ''; position: absolute; top: -45%; bottom: -45%; left: -70%; width: 36%; pointer-events: none; opacity: 0;
+  background: linear-gradient(100deg, transparent, rgba(255, 255, 255, .6), transparent);
+  transform: skewX(-22deg);
+}
+.kr-btn-lime:hover::after { animation: kr-shine .75s cubic-bezier(.4, 0, .2, 1); }
+
+/* Ticker edge fade */
+.kr-ticker {
+  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 5%, #000 95%, transparent 100%);
+  mask-image: linear-gradient(90deg, transparent 0, #000 5%, #000 95%, transparent 100%);
+}
+
+/* Mobile menu stagger */
+.kr-mobile-menu nav > * { animation: kr-menu-item .32s cubic-bezier(.22, .61, .36, 1) backwards; }
+.kr-mobile-menu nav > :nth-child(1) { animation-delay: .03s; }
+.kr-mobile-menu nav > :nth-child(2) { animation-delay: .07s; }
+.kr-mobile-menu nav > :nth-child(3) { animation-delay: .11s; }
+.kr-mobile-menu nav > :nth-child(4) { animation-delay: .15s; }
+.kr-mobile-menu nav > :nth-child(5) { animation-delay: .19s; }
+.kr-mobile-menu nav > :nth-child(n+6) { animation-delay: .23s; }
+
+/* Micro-interactions */
+.kr-persona-icon { transition: transform .3s cubic-bezier(.22, .61, .36, 1), background .3s ease, border-color .3s ease; }
+.kr-persona:hover .kr-persona-icon { transform: rotate(-6deg) scale(1.07); }
+.kr-trust-icon { transition: transform .3s cubic-bezier(.22, .61, .36, 1); }
+.kr-trust-item:hover .kr-trust-icon { transform: translateY(-2px) rotate(-5deg); }
+.kr-store-badge { transition: transform .3s cubic-bezier(.22, .61, .36, 1); }
+.kr-store-card:hover .kr-store-badge { transform: translateY(-2px); }
+.kr-sparkle { transition: transform .4s ease; }
+.kr-bento-builder:hover .kr-sparkle { animation-duration: 2.4s; }
+.sim-live-dot { animation: kr-dot-pulse 2.4s ease-in-out infinite; }
+.sim-action:active { transform: translateY(0) scale(.985); }
+.kr-arrow { flex: none; }
+
+@keyframes kr-scroll-dot { 0% { opacity: 0; transform: translateY(0); } 30% { opacity: 1; } 70% { opacity: 1; transform: translateY(10px); } 100% { opacity: 0; transform: translateY(13px); } }
+@keyframes kr-shine { 0% { left: -70%; opacity: 0; } 15% { opacity: 1; } 100% { left: 135%; opacity: 0; } }
+@keyframes kr-menu-item { from { opacity: 0; transform: translateY(-7px); } to { opacity: 1; transform: none; } }
+@keyframes kr-dot-pulse { 0%, 100% { box-shadow: 0 0 0 4px rgba(206, 254, 6, .14); } 50% { box-shadow: 0 0 0 7px rgba(206, 254, 6, .06); } }
+
+@media (max-width: 640px) {
+  .kr-scroll-cue { display: none; }
+  .kr-top { width: 42px; height: 42px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .kr-top { transition: none !important; }
+  .kr-btn-lime:hover::after { animation: none !important; }
+  .kr-progress { transition: none !important; }
+}

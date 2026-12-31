@@ -190,6 +190,7 @@ export function ModularView({ store, links, page, offer }: {
       <meta name="robots" content="noindex, nofollow" />
       {description && <meta name="description" content={description} />}
       <title>{title ? title + ' · ' + store.name : store.name}</title>
+      <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
       <link rel="stylesheet" href="/theme.css" />
       <link rel="stylesheet" href="/template.css" />
       <script type="module" src="/storefront.js"></script>

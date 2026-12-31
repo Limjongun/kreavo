@@ -80,6 +80,8 @@ test('Kreavo isolates public and seller routes with fresh D1 data', { timeout: 9
     const html = await storefront.text();
     assert.match(html, /^<!doctype html>/i);
     assert.match(html, /href="\/theme\.css"/);
+    assert.match(html, /href="\/favicon\.svg"/);
+    assert.match(html, /src="\/storefront\.js"/);
     assert.match(html, /Desain untuk kerja kreatif/);
     assert.doesNotMatch(html, /Judul draf internal|Konsultasi Layout|Penawaran Draf/);
     assert.equal((await get('/t/studio-larik/p/paket-vektor')).status, 200);
@@ -111,6 +113,8 @@ test('Kreavo isolates public and seller routes with fresh D1 data', { timeout: 9
     const template = await (await get('/templates/digital-store')).text();
     assert.match(template, /Studio Setara.*mod-hero/s);
     assert.match(template, /Bangun identitas visualmu/);
+    assert.match(template, /href="\/favicon\.svg"/);
+    assert.match(template, /src="\/storefront\.js"/);
     assert.equal((await get('/templates/digital-store/pages/unknown')).status, 404);
     assert.equal((await get('/templates/unknown')).status, 404);
     assert.equal((await get('/t/studio-larik/pages/produk')).status, 404);

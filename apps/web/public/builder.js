@@ -14,6 +14,12 @@ if (editor) {
   let dirty = false;
   let pending = false;
 
+  function replayClass(element, className) {
+    element.classList.remove(className);
+    void element.offsetWidth;
+    element.classList.add(className);
+  }
+
   function exitWarning(event) {
     event.preventDefault();
     event.returnValue = '';
@@ -126,6 +132,7 @@ if (editor) {
       if (!sibling) return;
       if (up) sibling.before(block);
       else sibling.after(block);
+      replayClass(block, 'is-flash');
       block.querySelector('summary').focus();
     } else {
       return;
@@ -189,6 +196,7 @@ if (editor) {
       }
       revision = result.revision;
       version.textContent = 'Draf v' + revision;
+      replayClass(version, 'is-bump');
       setDirty(false);
       showMessage('Draf berhasil disimpan.');
     } catch {

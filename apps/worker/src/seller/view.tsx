@@ -23,6 +23,7 @@ export function SellerLayout({ title, signedIn = false, preview = false, builder
       <meta name="viewport" content="width=device-width, initial-scale=1" />
       <meta name="robots" content="noindex, nofollow" />
       <title>{title} | Kreavo</title>
+      <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
       <link rel="stylesheet" href="/theme.css" />
       <link rel="stylesheet" href="/seller.css" />
       {preview && <>

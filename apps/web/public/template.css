@@ -131,3 +131,50 @@
 @media (prefers-reduced-motion: reduce) {
   .mod-store *, .mod-store *::before, .mod-store *::after { animation: none !important; transition: none !important; }
 }
+
+/* ==========================================================================
+   Motion layer — modular storefront / template demo
+   ========================================================================== */
+
+.sf-reveal { opacity: 0; }
+.sf-reveal.is-in { opacity: 1; animation: mod-rise .62s cubic-bezier(.22, .61, .36, 1) var(--sf-delay, 0ms) backwards; }
+@keyframes mod-rise { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+
+.mod-hero { animation: mod-rise .7s cubic-bezier(.22, .61, .36, 1) backwards; }
+.mod-hero-copy > * { animation: mod-rise .6s cubic-bezier(.22, .61, .36, 1) backwards; }
+.mod-hero-copy > :nth-child(1) { animation-delay: .1s; }
+.mod-hero-copy > :nth-child(2) { animation-delay: .16s; }
+.mod-hero-copy > :nth-child(3) { animation-delay: .22s; }
+.mod-hero-copy > :nth-child(4) { animation-delay: .28s; }
+.mod-page-title { animation: mod-rise .55s cubic-bezier(.22, .61, .36, 1) backwards; }
+
+.mod-art-card { transition: transform .5s cubic-bezier(.22, .61, .36, 1); }
+.mod-art-front { animation-fill-mode: backwards; }
+.mod-hero-art:hover .mod-art-back { transform: translate(11%, -10%) rotate(21deg); }
+.mod-hero-art:hover .mod-art-mid { transform: translate(1%, 7%) rotate(-17deg); }
+.mod-hero-art:hover .mod-art-front { transform: translate(-3%, -4%) rotate(-1deg); }
+.mod-hero-photo { transition: transform .6s cubic-bezier(.22, .61, .36, 1); }
+.mod-hero:hover .mod-hero-photo { transform: scale(1.02) rotate(-.6deg); }
+
+.mod-header nav a, .mod-footer nav a { transition: background .2s ease, color .2s ease; }
+.mod-action span { transition: transform .22s ease; }
+.mod-action:hover span { transform: translate(2px, -2px); }
+
+.mod-feature, .mod-contact, .mod-faq, .mod-offer-detail { transition: box-shadow .3s ease, border-color .3s ease; }
+.mod-feature:hover, .mod-contact:hover { box-shadow: 0 14px 34px #14203d12; }
+
+.mod-offer { transition: transform .3s cubic-bezier(.22, .61, .36, 1), border-color .3s ease, box-shadow .3s ease; }
+.mod-offer:hover { box-shadow: 0 18px 38px #182d551c; }
+.mod-offer-art span { display: inline-block; transition: transform .35s cubic-bezier(.22, .61, .36, 1); }
+.mod-offer:hover .mod-offer-art span { transform: rotate(-6deg) scale(1.1); }
+
+.mod-search input { transition: border-color .2s ease, box-shadow .2s ease; }
+.mod-search input:focus { outline: none; border-color: var(--mod-blue); box-shadow: 0 0 0 3px #11358b1f; }
+.mod-faq summary { transition: color .2s ease; }
+.mod-faq summary:hover { color: var(--mod-blue); }
+.mod-faq[open] > p { animation: mod-fade .3s ease both; }
+@keyframes mod-fade { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .sf-reveal { opacity: 1 !important; animation: none !important; }
+}
