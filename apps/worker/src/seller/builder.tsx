@@ -55,6 +55,7 @@ function ItemField({ field, value }: { field: EditorField; value: string }) {
     {field.multiline
       ? <textarea data-item-field={field.key} required={field.required} maxLength={field.max} rows={2}>{value}</textarea>
       : <input data-item-field={field.key} required={field.required} maxLength={field.max} type="text" value={value} />}
+    {field.hint && <small>{field.hint}</small>}
   </label>;
 }
 

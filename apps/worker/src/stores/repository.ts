@@ -25,7 +25,7 @@ export async function findPublicStorefront(
 
 export async function listPublicOffers(db: D1Database, storeId: string) {
   const { results } = await db.prepare(`
-    SELECT slug, name, description, type, price_idr AS priceIdr
+    SELECT slug, name, description, type, price_idr AS priceIdr, image_url AS image
     FROM offers
     WHERE store_id = ? AND status = 'PUBLISHED'
     ORDER BY slug

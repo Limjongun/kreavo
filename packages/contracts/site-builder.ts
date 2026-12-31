@@ -6,6 +6,12 @@ const blockId = z.string().max(64).regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/);
 const text = (max: number) => z.string().trim().min(1).max(max);
 const optionalText = (max: number) => z.string().trim().max(max);
 const email = z.union([z.literal(''), z.email().max(120)]);
+const imageUrl = optionalText(600).refine(value => {
+  if (!value) return true;
+  if (/[\s\\\p{Cc}]/u.test(value) || !value.startsWith('https://')) return false;
+  const url = URL.parse(value);
+  return Boolean(url?.hostname && !url.username && !url.password);
+}, 'Gunakan URL gambar HTTPS yang valid.').default('');
 const link = optionalText(512).refine(value => {
   if (!value) return true;
   if (value.startsWith('page:')) return pageSlug.safeParse(value.slice(5)).success;
@@ -39,6 +45,7 @@ export const siteBlock = z.discriminatedUnion('type', [
     eyebrow: optionalText(40), title: text(120), body: optionalText(500),
     artwork: z.enum(['stack', 'photo', 'none', 'bento', 'orbit', 'words', 'cards', 'window']).default('stack'),
     layout: z.enum(['split', 'center', 'banner', 'minimal']).default('split'),
+    image: imageUrl,
     ...action,
   }),
   defineBlock('catalog', {
@@ -91,7 +98,7 @@ export const siteBlock = z.discriminatedUnion('type', [
   defineBlock('gallery', {
     eyebrow: optionalText(40), title: text(120), body: optionalText(500),
     style: z.enum(['tiles', 'frames', 'strip']).default('tiles'),
-    items: list({ title: text(60), caption: optionalText(120) }).default([]),
+    items: list({ title: text(60), caption: optionalText(120), image: imageUrl }).default([]),
   }),
   defineBlock('stats', {
     title: optionalText(120),

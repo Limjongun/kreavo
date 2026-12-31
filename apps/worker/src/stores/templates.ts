@@ -3,6 +3,8 @@ import {
 } from '../../../../packages/contracts/site-builder';
 import { storefrontConfig, type ModularStorefront, type OfferSummary, type StorefrontConfig } from '../../../../packages/contracts/storefront';
 
+const photo = (id: string, width = 1200) => `https://images.unsplash.com/photo-${id}?auto=format&fit=crop&w=${width}&q=72`;
+
 type Choice = readonly [string, string];
 export type EditorField = {
   key: string;
@@ -45,8 +47,9 @@ export const blockLibrary = {
     fields: [eyebrow, title, body,
       { key: 'artwork', label: 'Ilustrasi', choices: [['stack', 'Kartu bertumpuk'], ['bento', 'Bento tile'], ['orbit', 'Orbit'], ['cards', 'Kartu penggemar'], ['window', 'Mockup jendela aplikasi'], ['words', 'Tipografi besar'], ['photo', 'Foto studio'], ['none', 'Tanpa gambar']] },
       { key: 'layout', label: 'Susunan hero', choices: [['split', 'Terbelah'], ['center', 'Tengah'], ['banner', 'Banner'], ['minimal', 'Minimal editorial']] },
+      { key: 'image', label: 'URL gambar hero (HTTPS)', max: 600, hint: 'Opsional. Pada ilustrasi Foto, gambar tampil di samping; pada ilustrasi lain, gambar menjadi latar hero. Contoh: tautan gambar Unsplash.' },
       ...actionFields],
-    defaults: { eyebrow: '', title: 'Selamat datang', body: '', artwork: 'stack', layout: 'split', buttonLabel: '', buttonLink: '' },
+    defaults: { eyebrow: '', title: 'Selamat datang', body: '', artwork: 'stack', layout: 'split', image: '', buttonLabel: '', buttonLink: '' },
   },
   catalog: {
     label: 'Katalog',
@@ -162,13 +165,14 @@ export const blockLibrary = {
       listField('items', 'Item galeri', [
         { key: 'title', label: 'Judul item', max: 60, required: true },
         { key: 'caption', label: 'Keterangan', max: 120, multiline: true },
-      ], { title: 'Item baru', caption: 'Tambahkan keterangan singkat.' })],
+        { key: 'image', label: 'URL gambar (HTTPS)', max: 600, hint: 'Opsional. Kosongkan untuk ilustrasi abstrak bawaan.' },
+      ], { title: 'Item baru', caption: 'Tambahkan keterangan singkat.', image: '' })],
     defaults: {
       eyebrow: 'Cuplikan', title: 'Lihat isinya', body: '', style: 'tiles',
       items: [
-        { title: 'Item pertama', caption: 'Keterangan singkat item pertama.' },
-        { title: 'Item kedua', caption: 'Keterangan singkat item kedua.' },
-        { title: 'Item ketiga', caption: 'Keterangan singkat item ketiga.' },
+        { title: 'Item pertama', caption: 'Keterangan singkat item pertama.', image: '' },
+        { title: 'Item kedua', caption: 'Keterangan singkat item kedua.', image: '' },
+        { title: 'Item ketiga', caption: 'Keterangan singkat item ketiga.', image: '' },
       ],
     },
   },
@@ -250,7 +254,7 @@ const digitalStore: Template = {
       footer: { title: '', body: '', links: true, email: '', buttonLabel: '', buttonLink: '' },
       pages: [
         page('home', 'Beranda',
-          section('hero', 'hero-utama', { title, body: description, buttonLabel: 'Jelajahi katalog', buttonLink: 'page:produk' }),
+          section('hero', 'hero-utama', { title, body: description, image: photo('1493421419110-74f4e85ba126', 1400), buttonLabel: 'Jelajahi katalog', buttonLink: 'page:produk' }),
           section('catalog', 'katalog-beranda', { title: 'Jelajahi katalog', search: false })),
         page('produk', 'Produk', section('catalog', 'katalog-produk', { title: 'Semua penawaran' })),
         page('tentang', 'Tentang', section('text', 'profil-toko', { title, body: description })),
@@ -306,7 +310,7 @@ const studioArsip: Template = {
       footer: { title: '', body: 'Template, preset, dan kit visual untuk kreator mandiri.', links: true, email: '', buttonLabel: '', buttonLink: '' },
       pages: [
         page('home', 'Beranda',
-          section('hero', 'hero-arsip', { eyebrow: 'Arsip edisi terbaru', title, body: description, artwork: 'words', layout: 'split', buttonLabel: 'Belanja arsip', buttonLink: 'page:katalog' }),
+          section('hero', 'hero-arsip', { eyebrow: 'Arsip edisi terbaru', title, body: description, image: photo('1497215728101-856f4ea42174', 1400), artwork: 'words', layout: 'split', buttonLabel: 'Belanja arsip', buttonLink: 'page:katalog' }),
           section('catalog', 'katalog-beranda', { title: 'Edisi terbaru', body: 'Pilihan template dan preset yang paling sering dipakai ulang.', layout: 'showcase', card: 'minimal', search: false }),
           section('perks', 'keunggulan-arsip', { style: 'list', columns: '2', eyebrow: 'Kenapa Arsip Studio', title: 'Dibuat rapi agar kamu bisa fokus berkarya', body: '' }),
           section('feature', 'sorotan-arsip', { eyebrow: 'Lisensi', title: 'Sekali beli, bebas dipakai untuk proyek klien', body: 'Semua edisi dilengkapi lisensi komersial dan panduan penggunaan singkat.', tone: 'blue', layout: 'center', buttonLabel: 'Baca tanya jawab', buttonLink: 'page:tanya-jawab' })),
@@ -365,7 +369,7 @@ const kelasKreator: Template = {
       footer: { title: '', body: 'Kelas online untuk kreator yang ingin membangun proses kerja yang lebih tenang.', links: true, email: '', buttonLabel: '', buttonLink: '' },
       pages: [
         page('home', 'Beranda',
-          section('hero', 'hero-kelas', { eyebrow: 'Kelas online untuk kreator', title, body: description, artwork: 'orbit', layout: 'center', buttonLabel: 'Pilih kelas', buttonLink: 'page:kelas' }),
+          section('hero', 'hero-kelas', { eyebrow: 'Kelas online untuk kreator', title, body: description, image: photo('1522202176988-66273c2fd55f', 1400), artwork: 'orbit', layout: 'center', buttonLabel: 'Pilih kelas', buttonLink: 'page:kelas' }),
           section('perks', 'isi-kelas', { eyebrow: 'Isi kelas', title: 'Belajar dengan contoh nyata, bukan teori panjang', body: 'Setiap kelas menggabungkan video pendek, lembar kerja, dan studi kasus.', columns: '3' }),
           section('spotlight', 'kelas-unggulan', { eyebrow: 'Kelas unggulan', tone: 'white', offer: '', buttonLabel: 'Lihat detail kelas', features: [
             { text: 'Video pendek yang bisa diulang' }, { text: 'Lembar kerja tiap pekan' }, { text: 'Studi kasus karya peserta' },
@@ -430,7 +434,7 @@ const tokoPreset: Template = {
       footer: { title: '', body: 'Preset dan tool yang langsung bisa dipakai untuk proyek berikutnya.', links: true, email: '', buttonLabel: '', buttonLink: '' },
       pages: [
         page('home', 'Beranda',
-          section('hero', 'hero-volt', { eyebrow: 'Preset & tools', title, body: description, artwork: 'bento', layout: 'split', buttonLabel: 'Lihat koleksi', buttonLink: 'page:produk' }),
+          section('hero', 'hero-volt', { eyebrow: 'Preset & tools', title, body: description, image: photo('1550745165-9bc0b252726f', 1400), artwork: 'bento', layout: 'split', buttonLabel: 'Lihat koleksi', buttonLink: 'page:produk' }),
           section('catalog', 'katalog-beranda', { title: 'Koleksi terlaris', body: 'Langsung bisa dipakai untuk proyek berikutnya.', layout: 'grid', card: 'ticket', columns: '3', search: false }),
           section('perks', 'keunggulan-volt', { style: 'list', columns: '2', eyebrow: 'Kenapa Volt', title: 'Dibuat tegas, diuji cepat', body: '' }),
           section('steps', 'cara-pakai', { style: 'compact', eyebrow: 'Cara pakai', title: 'Tiga langkah, langsung jalan', body: 'Tidak perlu instalasi rumit atau pengaturan panjang.' }),
@@ -487,7 +491,7 @@ const vaultAudio: Template = {
       footer: { title: '', body: 'Aset audio, loop, dan kit 3D untuk proyek yang ingin terasa berbeda.', links: true, email: '', buttonLabel: '', buttonLink: '' },
       pages: [
         page('home', 'Beranda',
-          section('hero', 'hero-vault', { eyebrow: 'Aset audio & 3D', title, body: description, artwork: 'orbit', layout: 'center', buttonLabel: 'Jelajahi katalog', buttonLink: 'page:katalog' }),
+          section('hero', 'hero-vault', { eyebrow: 'Aset audio & 3D', title, body: description, image: photo('1598488035139-bdbb2231ce04', 1400), artwork: 'orbit', layout: 'center', buttonLabel: 'Jelajahi katalog', buttonLink: 'page:katalog' }),
           section('catalog', 'katalog-beranda', { title: 'Rilisan pilihan', body: 'Cuplikan aset yang sedang banyak dipakai.', layout: 'showcase', card: 'glass', search: false }),
           section('perks', 'isi-paket', { eyebrow: 'Isi setiap paket', title: 'Siap diimpor ke alur kerjamu', body: 'Semua berkas diberi nama rapi dan dikelompokkan per kegunaan.' }),
           section('testimonials', 'kata-pengguna', { eyebrow: 'Kata pengguna', title: 'Dipakai musisi dan studio kecil', items: [
@@ -546,14 +550,14 @@ const lembarNotion: Template = {
       footer: { title: '', body: 'Ebook dan lembar kerja untuk merapikan cara kerja kreatif.', links: true, email: '', buttonLabel: '', buttonLink: '' },
       pages: [
         page('home', 'Beranda',
-          section('hero', 'hero-lembar', { eyebrow: 'Lembar kerja & ebook', title, body: description, artwork: 'none', layout: 'minimal', buttonLabel: 'Lihat semua lembar', buttonLink: 'page:katalog' }),
-          section('catalog', 'katalog-beranda', { title: 'Produk pilihan', body: '', layout: 'list', card: 'minimal', search: false }),
+          section('hero', 'hero-lembar', { eyebrow: 'Lembar kerja & ebook', title, body: description, image: photo('1517842645767-c639042777db', 1400), artwork: 'photo', layout: 'minimal', buttonLabel: 'Lihat semua lembar', buttonLink: 'page:katalog' }),
+          section('catalog', 'katalog-beranda', { title: 'Produk pilihan', body: '', layout: 'list', card: 'cover', search: false }),
           section('perks', 'keunggulan-lembar', { style: 'list', columns: '2', eyebrow: 'Prinsip kami', title: 'Dibuat untuk dipakai, bukan cuma dikoleksi', body: '' }),
           section('text', 'cerita-lembar', { title: 'Kenapa Lembar', body: 'Kami percaya alat yang baik terasa tenang: sedikit pilihan, penjelasan jelas, dan langsung bisa dipakai.\n\nSetiap ebook dan lembar kerja ditulis ulang setelah dipakai sendiri di proyek nyata.', tone: 'white' }),
           section('steps', 'cara-mulai', { style: 'compact', eyebrow: 'Cara mulai', title: 'Tiga langkah memakai lembar baru', body: '' }),
           section('feature', 'sorotan-lembar', { eyebrow: 'Versi khusus', title: 'Butuh lembar yang disesuaikan dengan alur kerjamu?', body: 'Kami menerima permintaan penyesuaian untuk tim dan komunitas kecil.', tone: 'blue', layout: 'center', buttonLabel: 'Kirim pesan', buttonLink: 'page:kontak' })),
         page('katalog', 'Katalog',
-          section('catalog', 'katalog-utama', { title: 'Katalog lembar', body: 'Cari berdasarkan nama atau saring jenisnya.', layout: 'list', card: 'minimal', search: true, sort: true, filters: true })),
+          section('catalog', 'katalog-utama', { title: 'Katalog lembar', body: 'Cari berdasarkan nama atau saring jenisnya.', layout: 'list', card: 'cover', search: true, sort: true, filters: true })),
         page('faq', 'FAQ',
           section('faq', 'faq-format', { question: 'Apakah lembar kerja bisa dicetak?', answer: 'Bisa. Berkas dirancang untuk dibaca di layar maupun dicetak di kertas A4.' }),
           section('faq', 'faq-aplikasi', { question: 'Apakah harus memakai aplikasi tertentu?', answer: 'Tidak wajib. Kamu bisa memakai pencatat digital favoritmu atau mencetak versi kertasnya.' }),
@@ -601,7 +605,7 @@ const sprintKit: Template = {
       footer: { title: '', body: 'Kit antarmuka dan komponen untuk tim produk kecil.', links: true, email: '', buttonLabel: '', buttonLink: '' },
       pages: [
         page('home', 'Beranda',
-          section('hero', 'hero-sprint', { eyebrow: 'Kit UI untuk produk digital', title, body: description, artwork: 'bento', layout: 'split', buttonLabel: 'Jelajahi kit', buttonLink: 'page:produk' }),
+          section('hero', 'hero-sprint', { eyebrow: 'Kit UI untuk produk digital', title, body: description, image: photo('1551650975-87deedd944c3', 1400), artwork: 'bento', layout: 'split', buttonLabel: 'Jelajahi kit', buttonLink: 'page:produk' }),
           section('catalog', 'katalog-beranda', { title: 'Kit terbaru', body: '', layout: 'grid', card: 'cover', columns: '3', search: false }),
           section('feature', 'lisensi-beranda', { eyebrow: 'Lisensi tim', title: 'Satu lisensi, dipakai satu tim', body: 'Tidak perlu membeli ulang untuk setiap anggota tim yang mengerjakan produk yang sama.', tone: 'blue', layout: 'row', buttonLabel: 'Baca lisensi', buttonLink: 'page:lisensi' }),
           section('perks', 'isi-paket', { eyebrow: 'Yang ada di dalam paket', title: 'Komponen rapi, dokumentasi jelas', body: '' }),
@@ -656,7 +660,7 @@ const lingkar: Template = {
       header: { brand: '', style: 'mark', links: true, sticky: false, buttonLabel: 'Gabung lingkar', buttonLink: 'page:gabung' },
       footer: { title: '', body: 'Komunitas kreator yang tumbuh bersama lewat umpan balik jujur.', links: true, email: '', buttonLabel: '', buttonLink: '' },      pages: [
         page('home', 'Beranda',
-          section('hero', 'hero-lingkar', { eyebrow: 'Komunitas & membership', title, body: description, artwork: 'stack', layout: 'center', buttonLabel: 'Lihat program', buttonLink: 'page:gabung' }),
+          section('hero', 'hero-lingkar', { eyebrow: 'Komunitas & membership', title, body: description, image: photo('1522071820081-009f0129c71c', 1400), artwork: 'stack', layout: 'center', buttonLabel: 'Lihat program', buttonLink: 'page:gabung' }),
           section('perks', 'isi-lingkar', { eyebrow: 'Di dalam lingkar', title: 'Ruang untuk bertanya, berkarya, dan dievaluasi', body: '' }),
           section('testimonials', 'cerita-lingkar', { eyebrow: 'Cerita anggota', title: 'Teman tumbuh yang bikin konsisten', items: [
             { quote: 'Sesi umpan balik bulanan bikin saya berani merilis karya lebih sering.', name: 'Intan M.', role: 'Ilustrator' },
@@ -723,7 +727,7 @@ const arenaAkun: Template = {
       footer: { title: '', body: 'Akun game, top-up, dan item digital dengan proses cepat dan garansi jelas.', links: true, email: '', buttonLabel: '', buttonLink: '' },
       pages: [
         page('home', 'Beranda',
-          section('hero', 'hero-arena', { eyebrow: 'Akun game & top-up', title, body: description, artwork: 'cards', layout: 'split', buttonLabel: 'Lihat stok akun', buttonLink: 'page:akun' }),
+          section('hero', 'hero-arena', { eyebrow: 'Akun game & top-up', title, body: description, image: photo('1542751371-adc38448a05e', 1400), artwork: 'cards', layout: 'split', buttonLabel: 'Lihat stok akun', buttonLink: 'page:akun' }),
           section('stats', 'angka-arena', { tone: 'white', items: [
             { value: '4.9/5', label: 'Rating pembeli' }, { value: '12 rb+', label: 'Transaksi selesai' },
             { value: '±5 mnt', label: 'Rata-rata proses' }, { value: '100%', label: 'Garansi akun' },
@@ -799,7 +803,7 @@ const rakBuku: Template = {
       footer: { title: '', body: 'Ebook dan bacaan digital pilihan untuk pembaca yang menghargai cerita.', links: true, email: '', buttonLabel: '', buttonLink: '' },
       pages: [
         page('home', 'Beranda',
-          section('hero', 'hero-rak', { eyebrow: 'Toko ebook independen', title, body: description, artwork: 'stack', layout: 'split', buttonLabel: 'Jelajahi rak', buttonLink: 'page:katalog' }),
+          section('hero', 'hero-rak', { eyebrow: 'Toko ebook independen', title, body: description, image: photo('1516979187457-637abb4f9353', 1400), artwork: 'photo', layout: 'split', buttonLabel: 'Jelajahi rak', buttonLink: 'page:katalog' }),
           section('catalog', 'katalog-beranda', { title: 'Rak pilihan editor', body: 'Buku digital yang paling sering dibaca ulang pembaca kami.', layout: 'grid', card: 'poster', columns: '3', search: false }),
           section('perks', 'kenapa-baca', { eyebrow: 'Membaca dengan tenang', title: 'Dibuat untuk pembaca digital', body: '', items: [
             { title: 'Langsung bisa dibaca', body: 'Unduh EPUB atau PDF setelah pemesanan dikonfirmasi.' },
@@ -865,13 +869,13 @@ const kanvasTemplat: Template = {
       footer: { title: '', body: 'Template desain siap edit untuk kreator, tim, dan pemilik usaha kecil.', links: true, email: '', buttonLabel: '', buttonLink: '' },
       pages: [
         page('home', 'Beranda',
-          section('hero', 'hero-kanvas', { eyebrow: 'Template desain siap edit', title, body: description, artwork: 'bento', layout: 'split', buttonLabel: 'Jelajahi template', buttonLink: 'page:template' }),
+          section('hero', 'hero-kanvas', { eyebrow: 'Template desain siap edit', title, body: description, image: photo('1561070791-2526d30994b5', 1400), artwork: 'bento', layout: 'split', buttonLabel: 'Jelajahi template', buttonLink: 'page:template' }),
           section('catalog', 'katalog-beranda', { title: 'Paket terlaris', body: 'Tinggal ganti teks dan warna, langsung siap dibagikan.', layout: 'bento', card: 'poster', columns: '3', search: false }),
           section('gallery', 'cuplikan-template', { style: 'frames', eyebrow: 'Cuplikan', title: 'Lihat isi paketnya', body: 'Contoh halaman dan slide yang ada di dalam template.', items: [
-            { title: 'Slide pembuka', caption: 'Judul besar dengan ruang foto' },
-            { title: 'Halaman data', caption: 'Grafik dan tabel yang rapi' },
-            { title: 'Penutup', caption: 'Ajakan bertindak yang jelas' },
-            { title: 'Feed carousel', caption: 'Rasio 4:5 untuk media sosial' },
+            { title: 'Slide pembuka', caption: 'Judul besar dengan ruang foto', image: photo('1542744173-8e7e53415bb0', 900) },
+            { title: 'Halaman data', caption: 'Grafik dan tabel yang rapi', image: photo('1551650975-87deedd944c3', 900) },
+            { title: 'Penutup', caption: 'Ajakan bertindak yang jelas', image: photo('1541462608143-67571c6738dd', 900) },
+            { title: 'Feed carousel', caption: 'Rasio 4:5 untuk media sosial', image: photo('1518609878373-06d740f60d8b', 900) },
           ] }),
           section('perks', 'alasan-kanvas', { eyebrow: 'Kenapa Kanvas', title: 'Dirancang untuk kreator sibuk', body: '', items: [
             { title: 'Siap edit', body: 'Kompatibel dengan alat desain populer dan aplikasi presentasi.' },
@@ -931,12 +935,12 @@ const notionRapi: Template = {
       footer: { title: '', body: 'Template Notion dan planner digital untuk kerja yang lebih ringan.', links: true, email: '', buttonLabel: '', buttonLink: '' },
       pages: [
         page('home', 'Beranda',
-          section('hero', 'hero-rapi', { eyebrow: 'Template Notion & planner digital', title, body: description, artwork: 'window', layout: 'split', buttonLabel: 'Buka katalog', buttonLink: 'page:katalog' }),
+          section('hero', 'hero-rapi', { eyebrow: 'Template Notion & planner digital', title, body: description, image: photo('1506784365847-bbad939e9335', 1400), artwork: 'window', layout: 'split', buttonLabel: 'Buka katalog', buttonLink: 'page:katalog' }),
           section('catalog', 'katalog-beranda', { title: 'Planner favorit', body: 'Dasbor siap pakai untuk merapikan kerja dan hidup sehari-hari.', layout: 'grid', card: 'cover', columns: '3', search: false }),
           section('gallery', 'isi-planner', { style: 'strip', eyebrow: 'Isi planner', title: 'Semua yang kamu butuhkan ada di satu dasbor', body: '', items: [
-            { title: 'Dasbor utama', caption: 'Ringkasan hari ini dan target pekan' },
-            { title: 'Pelacak kebiasaan', caption: 'Checklist harian dan tren mingguan' },
-            { title: 'Catatan rapat', caption: 'Template notulen dengan aksi lanjutan' },
+            { title: 'Dasbor utama', caption: 'Ringkasan hari ini dan target pekan', image: photo('1499750310107-5fef28a66643', 900) },
+            { title: 'Pelacak kebiasaan', caption: 'Checklist harian dan tren mingguan', image: photo('1506784365847-bbad939e9335', 900) },
+            { title: 'Catatan rapat', caption: 'Template notulen dengan aksi lanjutan', image: photo('1517842645767-c639042777db', 900) },
           ] }),
           section('perks', 'kenapa-rapi', { style: 'list', columns: '2', eyebrow: 'Kenapa Rapi', title: 'Sekali pasang, langsung terpakai', body: '' }),
           section('steps', 'cara-pasang', { style: 'compact', eyebrow: 'Cara pasang', title: 'Tiga langkah mulai rapi', body: '', items: [
@@ -994,16 +998,16 @@ const hurufSupply: Template = {
       footer: { title: '', body: 'Font dan pustaka ikon independen dengan lisensi yang jelas.', links: true, email: '', buttonLabel: '', buttonLink: '' },
       pages: [
         page('home', 'Beranda',
-          section('hero', 'hero-huruf', { eyebrow: 'Font & ikon independen', title, body: description, artwork: 'words', layout: 'banner', buttonLabel: 'Lihat spesimen', buttonLink: 'page:katalog' }),
+          section('hero', 'hero-huruf', { eyebrow: 'Font & ikon independen', title, body: description, image: photo('1541462608143-67571c6738dd', 1400), artwork: 'words', layout: 'banner', buttonLabel: 'Lihat spesimen', buttonLink: 'page:katalog' }),
           section('stats', 'angka-huruf', { tone: 'white', items: [
             { value: '28', label: 'Keluarga font' }, { value: '1.400+', label: 'Ikon vektor' },
             { value: '6', label: 'Lisensi komersial' }, { value: '200+', label: 'Studio memakai' },
           ] }),
           section('catalog', 'katalog-beranda', { title: 'Rilisan unggulan', body: 'Huruf dan pustaka ikon dengan lisensi jelas.', layout: 'list', card: 'minimal', search: false }),
           section('gallery', 'spesimen', { style: 'frames', eyebrow: 'Spesimen', title: 'Lihat bentuknya sebelum membeli', body: '', items: [
-            { title: 'Grotesk 01', caption: 'Netral, tegas, sembilan bobot' },
-            { title: 'Mono 02', caption: 'Untuk kode dan label teknis' },
-            { title: 'Ikon Garis', caption: '1.400+ ikon konsisten' },
+            { title: 'Grotesk 01', caption: 'Netral, tegas, sembilan bobot', image: photo('1558655146-9f40138edfeb', 900) },
+            { title: 'Mono 02', caption: 'Untuk kode dan label teknis', image: photo('1555066931-4365d14bab8c', 900) },
+            { title: 'Ikon Garis', caption: '1.400+ ikon konsisten', image: photo('1586717791821-3f44a563fa4c', 900) },
           ] }),
           section('perks', 'lisensi-huruf', { style: 'list', columns: '2', eyebrow: 'Lisensi', title: 'Pakai untuk klien tanpa ribet', body: '' }),
           section('feature', 'sorotan-huruf', { eyebrow: 'Paket studio', title: 'Butuh lisensi untuk tim dan aplikasi?', body: 'Tersedia lisensi extended untuk produk digital dan aplikasi.', tone: 'blue', layout: 'row', buttonLabel: 'Tanya lisensi', buttonLink: 'page:lisensi' }),
@@ -1055,12 +1059,12 @@ const grainPreset: Template = {
       footer: { title: '', body: 'Preset foto dan LUT sinematik untuk warna yang konsisten di setiap karya.', links: true, email: '', buttonLabel: '', buttonLink: '' },
       pages: [
         page('home', 'Beranda',
-          section('hero', 'hero-grain', { eyebrow: 'Preset & LUT sinematik', title, body: description, artwork: 'stack', layout: 'minimal', buttonLabel: 'Lihat katalog', buttonLink: 'page:katalog' }),
+          section('hero', 'hero-grain', { eyebrow: 'Preset & LUT sinematik', title, body: description, image: photo('1452587925148-ce544e77e70d', 1400), artwork: 'photo', layout: 'minimal', buttonLabel: 'Lihat katalog', buttonLink: 'page:katalog' }),
           section('catalog', 'katalog-beranda', { title: 'Preset pilihan', body: 'Satu klik untuk warna yang hangat dan konsisten.', layout: 'grid', card: 'poster', columns: '2', search: false }),
           section('gallery', 'cuplikan-grain', { style: 'tiles', eyebrow: 'Cuplikan', title: 'Sebelum dan sesudah dalam satu paket', body: 'Cocok untuk foto jalanan, potret, dan video pendek.', items: [
-            { title: 'Kota Senja', caption: 'Oranye hangat dengan bayangan lembut' },
-            { title: 'Potret Analog', caption: 'Kulit natural dengan grain halus' },
-            { title: 'LUT Sinematik', caption: 'Kontras teal-oranye untuk video' },
+            { title: 'Kota Senja', caption: 'Oranye hangat dengan bayangan lembut', image: photo('1477959858617-67f85cf4f1df', 900) },
+            { title: 'Potret Analog', caption: 'Kulit natural dengan grain halus', image: photo('1494790108377-be9c29b29330', 900) },
+            { title: 'LUT Sinematik', caption: 'Kontras teal-oranye untuk video', image: photo('1485846234645-a62644f84728', 900) },
           ] }),
           section('stats', 'angka-grain', { tone: 'white', items: [
             { value: '12', label: 'LUT sinematik' }, { value: '4.9', label: 'Rating pembeli' },
@@ -1120,7 +1124,7 @@ const toolboxLisensi: Template = {
       footer: { title: '', body: 'Software dan plugin indie dengan lisensi sekali beli dan pembaruan rutin.', links: true, email: '', buttonLabel: '', buttonLink: '' },
       pages: [
         page('home', 'Beranda',
-          section('hero', 'hero-toolbox', { eyebrow: 'Software & plugin indie', title, body: description, artwork: 'window', layout: 'split', buttonLabel: 'Jelajahi produk', buttonLink: 'page:produk' }),
+          section('hero', 'hero-toolbox', { eyebrow: 'Software & plugin indie', title, body: description, image: photo('1461749280684-dccba630e2f6', 1400), artwork: 'window', layout: 'split', buttonLabel: 'Jelajahi produk', buttonLink: 'page:produk' }),
           section('catalog', 'katalog-beranda', { title: 'Tools terlaris', body: 'Lisensi sekali beli, pembaruan rutin.', layout: 'list', card: 'ticket', search: false }),
           section('stats', 'angka-toolbox', { tone: 'blue', items: [
             { value: 'v3.4', label: 'Rilis terbaru' }, { value: '8.200+', label: 'Lisensi aktif' },
@@ -1183,7 +1187,7 @@ const kodekVoucher: Template = {
       footer: { title: '', body: 'Voucher, saldo game, dan langganan digital yang dikirim instan.', links: true, email: '', buttonLabel: '', buttonLink: '' },
       pages: [
         page('home', 'Beranda',
-          section('hero', 'hero-kodek', { eyebrow: 'Voucher & top-up digital', title, body: description, artwork: 'orbit', layout: 'split', buttonLabel: 'Pilih voucher', buttonLink: 'page:voucher' }),
+          section('hero', 'hero-kodek', { eyebrow: 'Voucher & top-up digital', title, body: description, image: photo('1549465220-1a8b9238cd48', 1400), artwork: 'orbit', layout: 'split', buttonLabel: 'Pilih voucher', buttonLink: 'page:voucher' }),
           section('catalog', 'katalog-beranda', { title: 'Paling sering dicari', body: 'Voucher, saldo game, dan langganan aplikasi.', layout: 'grid', card: 'cover', columns: '4', search: false }),
           section('perks', 'kenapa-kodek', { eyebrow: 'Kenapa Kodek', title: 'Semudah kirim pesan, secepat itu pula', body: '', items: [
             { title: 'Kirim instan', body: 'Kode dikirim ke kontak yang kamu cantumkan setelah pembayaran terkonfirmasi.' },
@@ -1191,9 +1195,9 @@ const kodekVoucher: Template = {
             { title: 'Bantuan redeem', body: 'Panduan langkah demi langkah tersedia untuk setiap jenis kode.' },
           ] }),
           section('gallery', 'contoh-kode', { style: 'tiles', eyebrow: 'Contoh produk', title: 'Tiga jenis kode yang bisa kamu beli', body: '', items: [
-            { title: 'Voucher Belanja', caption: 'Kode unik 16 karakter untuk toko mitra' },
-            { title: 'Top Up Game', caption: 'Saldo masuk otomatis ke akunmu' },
-            { title: 'Langganan Aplikasi', caption: 'Aktif di akun aplikasi pilihanmu' },
+            { title: 'Voucher Belanja', caption: 'Kode unik 16 karakter untuk toko mitra', image: photo('1549465220-1a8b9238cd48', 900) },
+            { title: 'Top Up Game', caption: 'Saldo masuk otomatis ke akunmu', image: photo('1580327344181-c1163234e5a0', 900) },
+            { title: 'Langganan Aplikasi', caption: 'Aktif di akun aplikasi pilihanmu', image: photo('1542751110-97427bbecf20', 900) },
           ] }),
           section('testimonials', 'kata-pembeli', { eyebrow: 'Kata pembeli', title: 'Kode sampai, langsung dipakai', items: [
             { quote: 'Beli voucher buat kado, kodenya langsung masuk dan adik saya senang.', name: 'Citra L.', role: 'Pembeli voucher' },
@@ -1255,12 +1259,12 @@ const promptLab: Template = {
       footer: { title: '', body: 'Paket prompt dan alur AI siap pakai untuk pekerjaan yang lebih cepat.', links: true, email: '', buttonLabel: '', buttonLink: '' },
       pages: [
         page('home', 'Beranda',
-          section('hero', 'hero-prompt', { eyebrow: 'Paket prompt & alur AI', title, body: description, artwork: 'window', layout: 'split', buttonLabel: 'Lihat katalog', buttonLink: 'page:katalog' }),
+          section('hero', 'hero-prompt', { eyebrow: 'Paket prompt & alur AI', title, body: description, image: photo('1677442136019-21780ecad995', 1400), artwork: 'window', layout: 'split', buttonLabel: 'Lihat katalog', buttonLink: 'page:katalog' }),
           section('catalog', 'katalog-beranda', { title: 'Paket favorit', body: 'Prompt teruji yang tinggal kamu tempel dan sesuaikan.', layout: 'grid', card: 'cover', columns: '3', search: false }),
           section('gallery', 'contoh-prompt', { style: 'frames', eyebrow: 'Isi paket', title: 'Lihat cara kerjanya', body: 'Setiap paket berisi prompt siap pakai, variasi, dan contoh keluaran.', items: [
-            { title: 'Prompt utama', caption: 'Struktur peran, konteks, dan format' },
-            { title: 'Variasi nada', caption: 'Formal, santai, dan persuasif' },
-            { title: 'Lembar evaluasi', caption: 'Cek kualitas keluaran sebelum dipakai' },
+            { title: 'Prompt utama', caption: 'Struktur peran, konteks, dan format', image: photo('1677442136019-21780ecad995', 900) },
+            { title: 'Variasi nada', caption: 'Formal, santai, dan persuasif', image: photo('1455390582262-044cdead277a', 900) },
+            { title: 'Lembar evaluasi', caption: 'Cek kualitas keluaran sebelum dipakai', image: photo('1551650975-87deedd944c3', 900) },
           ] }),
           section('perks', 'alasan-prompt', { eyebrow: 'Kenapa Prompt Lab', title: 'Hemat waktu tanpa kehilangan kendali', body: '', items: [
             { title: 'Teruji', body: 'Setiap prompt dicoba di beberapa model dan diperbaiki sampai konsisten.' },
@@ -1310,10 +1314,75 @@ const promptLab: Template = {
   },
 };
 
+const offerPhotos: Record<string, string> = {
+  'paket-ilustrasi': '1513364776144-60967b0f800f',
+  'kit-identitas': '1561070791-2526d30994b5',
+  'konsultasi-desain': '1552664730-d307ca884978',
+  'kelas-arah-visual': '1541701494587-cb58502866ab',
+  'kelas-foto-produk': '1502920917128-1aa500764cbd',
+  'kelas-riset-pasar': '1587440871875-191322ee64b0',
+  'template-lookbook': '1545235617-9465d2a55698',
+  'preset-warna-editorial': '1541961017774-22349e4a1262',
+  'lembar-kerja-brief': '1455390582262-044cdead277a',
+  'preset-lightroom-jalanan': '1449824913935-59a10b8d2000',
+  'pak-ikon-kasar': '1586717791821-3f44a563fa4c',
+  'template-carousel-tegas': '1613909207039-6b173b755cc1',
+  'pack-loop-senja': '1470225620780-dba8ba36b745',
+  'kit-3d-minimalis': '1618005182384-a83a8bd57fbe',
+  'sample-pack-ambient': '1493225457124-a3eb161ffa5f',
+  'ebook-ritme-kreatif': '1544716278-ca5e3f4abd8c',
+  'lembar-rencana-konten': '1506784365847-bbad939e9335',
+  'paket-brief-klien': '1434030216411-0b793f4b4173',
+  'kit-ui-porcelain': '1541462608143-67571c6738dd',
+  'pustaka-ikon-garis': '1558655146-9f40138edfeb',
+  'template-dashboard-arsip': '1609921212029-bb5a28e60960',
+  'lingkar-bulanan': '1517245386807-bb43f82c33c4',
+  'lingkar-tahunan': '1521737604893-d14cc237f11d',
+  'retrospective-kit': '1484480974693-6ca0a78fb36b',
+  'akun-arena-legenda': '1511512578047-dfb367046420',
+  'akun-petualangan-lv55': '1552820728-8b83bb6b773f',
+  'top-up-500-kristal': '1612287230202-1ff1d85d1bdf',
+  'ebook-kebiasaan-menulis': '1455390582262-044cdead277a',
+  'novel-kota-hujan': '1519681393784-d120267933ba',
+  'paket-produktivitas': '1495446815901-a7297e633e8d',
+  'template-presentasi-pitch': '1542744173-8e7e53415bb0',
+  'template-feed-instagram': '1518609878373-06d740f60d8b',
+  'kit-notion-kreator': '1499750310107-5fef28a66643',
+  'planner-harian-notion': '1484480974693-6ca0a78fb36b',
+  'dasbor-freelancer': '1483058712412-4245e9b90334',
+  'paket-mahasiswa': '1501504905252-473c47e087f8',
+  'font-grotesk-01': '1558655146-9f40138edfeb',
+  'paket-font-mono': '1555066931-4365d14bab8c',
+  'preset-kota-senja': '1477959858617-67f85cf4f1df',
+  'paket-lut-sinematik': '1485846234645-a62644f84728',
+  'preset-potret-analog': '1494790108377-be9c29b29330',
+  'preset-makanan-hangat': '1504674900247-0877df9cc836',
+  'lisensi-cli-pro': '1542831371-29b0f74f9713',
+  'plugin-ekspor-cepat': '1498050108023-c5249f4df085',
+  'paket-skrip-otomasi': '1484417894907-623942c8ee29',
+  'voucher-belanja-100k': '1513885535751-8b9238bd345a',
+  'top-up-500-koin': '1580327344181-c1163234e5a0',
+  'langganan-aplikasi-1-tahun': '1542751110-97427bbecf20',
+  'voucher-domain-hosting': '1451187580459-43490279c0fa',
+  'paket-prompt-copywriting': '1517842645767-c639042777db',
+  'paket-prompt-riset': '1587440871875-191322ee64b0',
+  'asisten-prompt-notion': '1499750310107-5fef28a66643',
+};
+
+function withOfferPhotos(store: ModularStorefront): ModularStorefront {
+  return {
+    ...store,
+    offers: store.offers.map(offer => ({
+      ...offer,
+      image: offer.image ?? (offerPhotos[offer.slug] ? photo(offerPhotos[offer.slug], 900) : null),
+    })),
+  };
+}
+
 export const templates: readonly Template[] = [
   digitalStore, kelasKreator, studioArsip, tokoPreset, vaultAudio, lembarNotion, sprintKit, lingkar,
   arenaAkun, rakBuku, kanvasTemplat, notionRapi, hurufSupply, grainPreset, toolboxLisensi, kodekVoucher, promptLab,
-];
+].map(template => ({ ...template, demo: () => withOfferPhotos(template.demo()) }));
 
 export function findTemplate(id: string) {
   return templates.find(item => item.id === id);

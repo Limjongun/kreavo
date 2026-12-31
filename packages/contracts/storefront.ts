@@ -42,6 +42,7 @@ export type OfferSummary = {
   description: string;
   type: 'DIGITAL' | 'FIXED_SERVICE' | 'CUSTOM_SERVICE';
   priceIdr: number | null;
+  image?: string | null;
 };
 
 export type PublicStorefront = {

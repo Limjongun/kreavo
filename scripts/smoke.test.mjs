@@ -77,6 +77,7 @@ test('Kreavo isolates public and seller routes with fresh D1 data', { timeout: 9
     assert.equal(storefront.status, 200);
     assert.equal(storefront.headers.get('X-Robots-Tag'), 'noindex, nofollow');
     assert.match(storefront.headers.get('Content-Security-Policy'), /frame-ancestors/);
+    assert.match(storefront.headers.get('Content-Security-Policy'), /img-src 'self' https:/);
     const html = await storefront.text();
     assert.match(html, /^<!doctype html>/i);
     assert.match(html, /href="\/theme\.css"/);
@@ -596,6 +597,8 @@ async function verifyDigitalTemplates({ get, page, post, command, base, pathA, p
     const html = await home.text();
     assert.match(html, new RegExp(palette), id);
     assert.match(html, new RegExp(marker), id);
+    assert.match(html, /images\.unsplash\.com/, id + ' unsplash imagery');
+    assert.match(html, /class="mod-hero-(bg|photo)"/, id + ' hero photo');
     assert.match(html, /href="\/theme\.css"/);
     assert.match(html, /href="\/template\.css"/);
     assert.match(html, /src="\/storefront\.js"/);
@@ -621,10 +624,11 @@ async function verifyDigitalTemplates({ get, page, post, command, base, pathA, p
   assert.match(preset, /mod-hero-art-bento/);
   assert.match(preset, /mod-steps-compact/);
   const kanvas = await (await get('/templates/kanvas-templat')).text();
-  assert.match(kanvas, /mod-gallery-frames.*mod-gallery-art/s);
+  assert.match(kanvas, /mod-gallery-frames.*mod-gallery-art has-photo.*<img src="https:\/\/images\.unsplash\.com/s);
   const arena = await (await get('/templates/arena-akun')).text();
   assert.match(arena, /mod-stat-list.*mod-stat/s);
   assert.match(arena, /mod-hero-art-cards.*mod-fan-front/s);
+  assert.match(arena, /mod-card-poster.*has-photo/s);
 
   const editorB = pathB + '/builder';
   const readB = () => JSON.parse(command('d1', 'execute', 'kreavo-local', '--json', '--command', `
@@ -716,6 +720,9 @@ async function verifyDigitalTemplates({ get, page, post, command, base, pathA, p
   const badReference = structuredClone(config);
   badReference.site.pages[0].blocks.find(block => block.type === 'feature').props.buttonLink = 'page:hilang';
   assert.equal((await update(version, badReference)).status, 422);
+  const badImage = structuredClone(config);
+  badImage.site.pages[0].blocks[0].props.image = 'http://example.com/foto.jpg';
+  assert.equal((await update(version, badImage)).status, 422);
   const badTemplate = structuredClone(config);
   badTemplate.site.template = 'kelas-kreator';
   assert.equal((await update(version, badTemplate)).status, 422);
@@ -733,10 +740,12 @@ async function verifyDigitalTemplates({ get, page, post, command, base, pathA, p
   assert.equal(savedConfig.site.announcement.tone, 'accent');
   assert.equal(savedConfig.site.header.sticky, true);
   command('d1', 'execute', 'kreavo-local', '--command', `
-    INSERT INTO offers (id, store_id, slug, name, description, type, status, price_idr)
-    SELECT 'offer-b-preset', id, 'preset-a', 'Preset A', 'Preset pertama untuk toko B.', 'DIGITAL', 'PUBLISHED', 45000 FROM stores WHERE slug = 'toko-b';
-    INSERT INTO offers (id, store_id, slug, name, description, type, status, price_idr)
-    SELECT 'offer-b-jasa', id, 'jasa-b', 'Jasa B', 'Layanan desain untuk toko B.', 'FIXED_SERVICE', 'PUBLISHED', 150000 FROM stores WHERE slug = 'toko-b';
+    INSERT INTO offers (id, store_id, slug, name, description, type, status, price_idr, image_url)
+    SELECT 'offer-b-preset', id, 'preset-a', 'Preset A', 'Preset pertama untuk toko B.', 'DIGITAL', 'PUBLISHED', 45000,
+      'https://images.unsplash.com/photo-1513364776144-60967b0f800f?auto=format&fit=crop&w=900&q=72' FROM stores WHERE slug = 'toko-b';
+    INSERT INTO offers (id, store_id, slug, name, description, type, status, price_idr, image_url)
+    SELECT 'offer-b-jasa', id, 'jasa-b', 'Jasa B', 'Layanan desain untuk toko B.', 'FIXED_SERVICE', 'PUBLISHED', 150000,
+      'https://images.unsplash.com/photo-1552664730-d307ca884978?auto=format&fit=crop&w=900&q=72' FROM stores WHERE slug = 'toko-b';
   `);
 
   const preview = await page(pathB + '/preview?page=koleksi&device=mobile', b);
@@ -751,6 +760,8 @@ async function verifyDigitalTemplates({ get, page, post, command, base, pathA, p
   assert.match(previewHtml, /mod-offers-showcase/);
   assert.match(previewHtml, /mod-card-glass/);
   assert.match(previewHtml, /Preset A/);
+  assert.match(previewHtml, /mod-offer-art has-photo has-art-digital"><img src="https:\/\/images\.unsplash\.com/);
+  assert.match(previewHtml, /mod-spotlight-photo/);
   assert.match(previewHtml, /mod-spotlight/);
   assert.match(previewHtml, /Jasa B/);
   assert.match(previewHtml, /mod-gallery-frames/);
@@ -759,6 +770,7 @@ async function verifyDigitalTemplates({ get, page, post, command, base, pathA, p
   assert.match(previewHtml, /4\.9\/5/);
   assert.match(previewHtml, /Rilis baru minggu ini/);
   const homePreview = await (await page(pathB + '/preview', b)).text();
+  assert.match(homePreview, /mod-hero-bg/);
   assert.match(homePreview, /mod-hero-banner/);
   assert.match(homePreview, /mod-hero-art-bento/);
   assert.match(homePreview, /Teks &lt;b&gt;aman&lt;\/b&gt;/);

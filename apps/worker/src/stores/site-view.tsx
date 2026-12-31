@@ -71,7 +71,13 @@ function Price({ offer }: { offer: OfferSummary }) {
 }
 
 function OfferArt({ offer }: { offer: OfferSummary }) {
-  return <div class={'mod-offer-art ' + (offer.type === 'DIGITAL' ? 'has-art-digital' : 'has-art-service')} aria-hidden="true">
+  const kind = offer.type === 'DIGITAL' ? 'has-art-digital' : 'has-art-service';
+  if (offer.image) {
+    return <div class={'mod-offer-art has-photo ' + kind}>
+      <img src={offer.image} alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" />
+    </div>;
+  }
+  return <div class={'mod-offer-art ' + kind} aria-hidden="true">
     <span>{offer.type === 'DIGITAL' ? '✳' : '◒'}</span>
   </div>;
 }
@@ -216,7 +222,12 @@ function Gallery({ props }: { props: BlockProps<'gallery'> }) {
     <SectionHead eyebrow={props.eyebrow} title={props.title} body={props.body} />
     {props.items.length > 0 && <ul class="mod-gallery-list">
       {props.items.map((item, index) => <li class="mod-gallery-item" key={index}>
-        <div class="mod-gallery-art" aria-hidden="true"><span>{String(index + 1).padStart(2, '0')}</span><i /></div>
+        <div class={'mod-gallery-art' + (item.image ? ' has-photo' : '')} aria-hidden={item.image ? undefined : 'true'}>
+          <span>{String(index + 1).padStart(2, '0')}</span>
+          {item.image
+            ? <img src={item.image} alt={item.title} loading="lazy" decoding="async" referrerpolicy="no-referrer" />
+            : <i />}
+        </div>
         <div class="mod-gallery-copy"><h3>{item.title}</h3>{item.caption && <p>{item.caption}</p>}</div>
       </li>)}
     </ul>}
@@ -253,6 +264,7 @@ function Spotlight({ props, offers, links, id }: {
     </div>
     <div class="mod-spotlight-card">
       {offer ? <>
+        {offer.image && <img class="mod-spotlight-photo" src={offer.image} alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" />}
         <span class="mod-tag">{categories[offer.type]}</span>
         <h3>{offer.name}</h3>
         <Price offer={offer} />
@@ -270,7 +282,10 @@ function BlockView({ block, store, links, primary }: {
     case 'hero': {
       const { props } = block;
       const Heading = primary ? 'h1' : 'h2';
+      const photoSrc = props.image || '/media/studio-larik.webp';
       return <section class={`mod-hero mod-hero-${props.layout} mod-art-${props.artwork}`} aria-labelledby={id + '-heading'}>
+        {props.image && props.artwork !== 'photo' && props.layout !== 'minimal' &&
+          <img class="mod-hero-bg" src={props.image} alt="" loading="eager" decoding="async" referrerpolicy="no-referrer" />}
         <div class="mod-hero-copy">
           {props.eyebrow && <span class="mod-tag">{props.eyebrow}</span>}
           <Heading id={id + '-heading'}>{props.title}</Heading>
@@ -278,7 +293,7 @@ function BlockView({ block, store, links, primary }: {
           <Action label={props.buttonLabel} link={props.buttonLink} links={links} />
         </div>
         {props.artwork === 'photo'
-          ? <img class="mod-hero-photo" src="/media/studio-larik.webp" alt="" width="1120" height="630" />
+          ? <img class="mod-hero-photo" src={photoSrc} alt="" loading="eager" decoding="async" referrerpolicy="no-referrer" />
           : <HeroArt artwork={props.artwork} title={props.title} />}
       </section>;
     }

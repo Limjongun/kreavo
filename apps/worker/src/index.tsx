@@ -17,6 +17,7 @@ app.use('*', secureHeaders({
   overwrite: false,
   contentSecurityPolicy: {
     defaultSrc: ["'self'"],
+    imgSrc: ["'self'", 'https:'],
     objectSrc: ["'none'"],
     frameAncestors: ["'none'"],
     baseUri: ["'none'"],
