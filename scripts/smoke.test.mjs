@@ -165,6 +165,11 @@ async function verifySeller(get, base, command) {
   assert.equal(register.status, 200);
   const registerMarkup = await register.text();
   assert.match(registerMarkup, /Daftar sebagai seller/);
+  const deniedGoogle = await get('/seller/register?login=denied&email=tamu%40example.com');
+  assert.match(await deniedGoogle.text(), /Akun Google tamu@example\.com belum terdaftar di daftar undangan trial/);
+  const deniedInvalid = await (await get('/seller/register?login=denied&email=%3Cscript%3E')).text();
+  assert.match(deniedInvalid, /Akun ini belum mendapat akses ke trial seller/);
+  assert.doesNotMatch(deniedInvalid, /<script>/);
   assert.equal((await get('/seller.js')).status, 200);
   assert.equal((await post('/auth/local', { persona: 'seller-a' }, null, 'https://example.com')).status, 403);
   assert.equal((await post('/auth/local', { persona: 'seller-fake' })).status, 422);

@@ -127,7 +127,14 @@ function authValues(body: Record<string, unknown>): AuthValues {
 
 function loginPage(c: RequestContext, intent: AuthIntent) {
   const status = c.req.query('login');
-  const error = status === 'denied' || status === 'failed' ? loginMessages[status] : undefined;
+  const email = c.req.query('email');
+  const deniedEmail = status === 'denied' && typeof email === 'string' && email.length <= 254 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)
+    ? email : undefined;
+  const error = status === 'denied'
+    ? deniedEmail
+      ? `Akun Google ${deniedEmail} belum terdaftar di daftar undangan trial. Pilih akun Google yang diundang, lalu coba lagi.`
+      : loginMessages.denied
+    : status === 'failed' ? loginMessages.failed : undefined;
   const { mode, passwordEnabled } = authMode(c);
   return c.html(<SellerLogin mode={mode} intent={intent} error={error} passwordEnabled={passwordEnabled} />);
 }
@@ -271,9 +278,15 @@ seller.get('/auth/google/callback', async c => {
   } catch {
     return c.redirect(entry + '?login=failed', 303);
   }
-  if (!identity) return c.redirect(entry + '?login=denied', 303);
+  if (!identity.ok) {
+    if (identity.reason === 'not_allowed') {
+      return c.redirect(entry + '?login=denied&email=' + encodeURIComponent(identity.email), 303);
+    }
+    return c.redirect(entry + '?login=failed', 303);
+  }
   const user = await resolveGoogleIdentity(c.env.DB, identity.issuer, identity.subject, identity.email);
-  if (!user || !await createSession(c, user.id)) return c.redirect(entry + '?login=denied', 303);
+  if (!user) return c.redirect(entry + '?login=denied', 303);
+  if (!await createSession(c, user.id)) return c.redirect(entry + '?login=failed', 303);
   return c.redirect('/seller', 303);
 });
 
