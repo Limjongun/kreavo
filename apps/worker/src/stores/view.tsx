@@ -57,6 +57,7 @@ function OfferCover({ type }: { type: OfferSummary['type'] }) {
 }
 
 export function StoreView({ store, offer }: { store: PublicStorefront; offer?: OfferSummary }) {
+  if (store.config.schemaVersion !== 1) throw new Error('Expected a legacy storefront');
   const url = '/t/' + store.slug;
   const { hero, theme } = store.config;
   if (offer) return <Layout
@@ -87,6 +88,7 @@ export function StoreView({ store, offer }: { store: PublicStorefront; offer?: O
 }
 
 export function StorefrontContent({ store, preview = false }: { store: PublicStorefront; preview?: boolean }) {
+  if (store.config.schemaVersion !== 1) throw new Error('Expected a legacy storefront');
   const { hero, theme } = store.config;
   const url = '/t/' + store.slug;
   const cover = demoCovers.get(store.slug);

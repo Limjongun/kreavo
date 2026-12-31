@@ -1,7 +1,10 @@
 import { Hono } from 'hono';
 import { requestId } from 'hono/request-id';
 import { secureHeaders } from 'hono/secure-headers';
+import type { PublicStorefront } from '../../../packages/contracts/storefront';
 import { findPublicStorefront } from './stores/repository';
+import { ModularView, siteLinks } from './stores/site-view';
+import { templates } from './stores/templates';
 import { Notice, StoreView } from './stores/view';
 
 import type { Env, RequestContext } from './env';
@@ -57,16 +60,35 @@ app.get('/api/v1/public/stores/:slug', async c => {
   return data ? c.json({ data, requestId: c.get('requestId') }) : c.notFound();
 });
 
-app.get('/t/:slug', async c => {
-  const store = await findPublicStorefront(c.env.DB, c.req.param('slug'));
-  return store ? c.html(<StoreView store={store} />) : c.notFound();
-});
+function renderStore(c: RequestContext, store: PublicStorefront, root: string) {
+  const offerSlug = c.req.param('offer');
+  const pageSlug = c.req.param('page');
+  const offer = offerSlug ? store.offers.find(item => item.slug === offerSlug) : undefined;
+  if (offerSlug && !offer) return c.notFound();
+  if (store.config.schemaVersion === 1) return pageSlug ? c.notFound() : c.html(<StoreView store={store} offer={offer} />);
+  const page = offer ? undefined : store.config.site.pages.find(item => item.slug === (pageSlug ?? 'home'));
+  if (!offer && (!page || pageSlug === 'home')) return c.notFound();
+  return c.html(<ModularView store={{ ...store, config: store.config }} links={siteLinks(root)} page={page} offer={offer} />);
+}
 
-app.get('/t/:slug/p/:offer', async c => {
-  const store = await findPublicStorefront(c.env.DB, c.req.param('slug'));
-  const offer = store?.offers.find(item => item.slug === c.req.param('offer'));
-  return store && offer ? c.html(<StoreView store={store} offer={offer} />) : c.notFound();
-});
+async function publicStore(c: RequestContext) {
+  const slug = c.req.param('slug');
+  if (!slug) return c.notFound();
+  const store = await findPublicStorefront(c.env.DB, slug);
+  return store ? renderStore(c, store, '/t/' + slug) : c.notFound();
+}
+
+function templateStore(c: RequestContext) {
+  const template = templates.find(item => item.id === c.req.param('template'));
+  return template ? renderStore(c, template.demo(), '/templates/' + template.id) : c.notFound();
+}
+
+app.get('/t/:slug', publicStore);
+app.get('/t/:slug/pages/:page', publicStore);
+app.get('/t/:slug/p/:offer', publicStore);
+app.get('/templates/:template', templateStore);
+app.get('/templates/:template/pages/:page', templateStore);
+app.get('/templates/:template/p/:offer', templateStore);
 
 async function renderShell(c: RequestContext) {
   const request = new Request(new URL('/', c.req.url), c.req.raw);

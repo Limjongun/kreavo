@@ -2,11 +2,15 @@ import { Hono, type MiddlewareHandler } from 'hono';
 import { bodyLimit } from 'hono/body-limit';
 import { deleteCookie, getSignedCookie, setSignedCookie } from 'hono/cookie';
 import { z } from 'zod';
+import { siteLimits, templateId } from '../../../../packages/contracts/site-builder';
+import { storefrontConfig } from '../../../../packages/contracts/storefront';
 import type { Env, RequestContext } from '../env';
 import { listPublicOffers } from '../stores/repository';
+import { applyTemplate, templates } from '../stores/templates';
+import { TemplateBuilder } from './builder';
 import { authIntent, googleConfig, googleFlowCookie, googleFlowOptions, readGoogleFlow, startGoogle, verifyGoogleCode } from './google';
 import { createSession, currentUser, endSession, isLocal, resolveIdentity } from './identity';
-import { canEditStore, createStore, draftForm, ownedStore, saveDraft, storeForm } from './stores';
+import { canEditStore, createStore, draftForm, ownedStore, saveDraft, storeForm, writeDraft } from './stores';
 import { CreateStorePage, SellerLogin, type AuthIntent, type FormErrors, type FormValues } from './view';
 import { historyCursor, listRevisions, publishDraft, publishForm, restoreForm, restoreRevision } from './publication';
 import { EditStorePage, PublishPage, RevisionHistory, SellerAccount, SellerDashboard, StorePreview } from './workbench';
@@ -39,6 +43,12 @@ seller.use('/seller/*', sellerBoundary);
 seller.use('/auth/*', sellerBoundary);
 
 const formLimit = bodyLimit({ maxSize: 8192, onError: c => c.text('Form terlalu panjang.', 413) });
+const configLimit = bodyLimit({
+  maxSize: siteLimits.configBytes + 512,
+  onError: c => c.json({ message: 'Draf melebihi ukuran maksimum 64 KiB.' }, 413),
+});
+const templateForm = z.strictObject({ template: templateId, revision: draftForm.shape.revision, confirm: z.literal('yes') });
+const modularRequest = z.strictObject({ revision: z.number().int().nonnegative(), config: z.unknown() });
 const loginForm = z.strictObject({ intent: authIntent.default('login') });
 const localForm = loginForm.extend({ persona: z.enum(['seller-a', 'seller-b']) });
 
@@ -162,12 +172,15 @@ seller.get('/seller/stores/:id', requireStore, c => c.html(<SellerDashboard
   store={c.get('sellerStore')} publicUrl={publicStoreUrl(c)}
 />));
 
-seller.get('/seller/stores/:id/edit', requireStore, c => c.html(<EditStorePage
-  store={c.get('sellerStore')} saved={c.req.query('saved') === '1'}
-/>));
+seller.get('/seller/stores/:id/edit', requireStore, c => {
+  const store = c.get('sellerStore');
+  if (store.config.schemaVersion === 2) return c.redirect('/seller/stores/' + store.id + '/builder', 303);
+  return c.html(<EditStorePage store={store} saved={c.req.query('saved') === '1'} />);
+});
 
 seller.post('/seller/stores/:id/edit', requireStore, formLimit, async c => {
   const store = c.get('sellerStore');
+  if (store.config.schemaVersion === 2) return c.html(<TemplateBuilder store={store} error="Draf sudah memakai template modular." />, 409);
   if (!canEditStore(store.status)) return c.html(<EditStorePage store={store} />, 403);
   const body = await c.req.parseBody({ all: true });
   const parsed = draftForm.safeParse(body);
@@ -178,10 +191,59 @@ seller.post('/seller/stores/:id/edit', requireStore, formLimit, async c => {
   return c.redirect('/seller/stores/' + store.id + '/edit?saved=1', 303);
 });
 
+seller.get('/seller/stores/:id/builder', requireStore, c => c.html(<TemplateBuilder store={c.get('sellerStore')} />));
+
+seller.post('/seller/stores/:id/builder/template', requireStore, formLimit, async c => {
+  const store = c.get('sellerStore');
+  if (!canEditStore(store.status)) return c.html(<TemplateBuilder store={store} />, 403);
+  const form = templateForm.safeParse(await c.req.parseBody({ all: true }));
+  const template = form.success && templates.find(item => item.id === form.data.template);
+  if (!form.success || !template) return c.html(<TemplateBuilder store={store} error="Pilih dan konfirmasi template yang tersedia." />, 422);
+  if (store.config.schemaVersion === 2 || form.data.revision !== store.revision) {
+    return c.html(<TemplateBuilder store={store} error="Draf sudah berubah. Muat ulang editor sebelum melanjutkan." />, 409);
+  }
+  const saved = await writeDraft(c.env.DB, store.id, c.get('sellerUser').id, form.data.revision, applyTemplate(template, store.config));
+  if (!saved) return c.html(<TemplateBuilder store={store} error="Draf berubah sebelum template bisa diterapkan." />, 409);
+  return c.redirect('/seller/stores/' + store.id + '/builder', 303);
+});
+
+seller.post('/seller/stores/:id/builder', requireStore, configLimit, async c => {
+  const store = c.get('sellerStore');
+  if (!canEditStore(store.status)) return c.json({ message: 'Status toko tidak mengizinkan pengeditan.' }, 403);
+  const request = modularRequest.safeParse(await c.req.json().catch(() => null));
+  if (!request.success) return c.json({ message: 'Format permintaan editor tidak valid.' }, 422);
+  if (store.config.schemaVersion !== 2 || request.data.revision !== store.revision) {
+    return c.json({ message: 'Draf berubah di sesi lain. Muat ulang editor sebelum menyimpan.' }, 409);
+  }
+  const parsed = storefrontConfig.safeParse(request.data.config);
+  if (!parsed.success) {
+    const issue = parsed.error.issues[0];
+    const message = issue.code === 'custom' ? issue.message : 'Periksa bagian yang ditandai. Isi wajib, tautan, atau pilihan tidak valid.';
+    return c.json({ message, path: issue.path }, 422);
+  }
+  const config = parsed.data;
+  if (config.schemaVersion !== 2 || config.site.template !== store.config.site.template) {
+    return c.json({ message: 'Template draf tidak cocok.' }, 422);
+  }
+  if (!store.config.profile && config.profile?.name === store.name && !config.profile.focus) delete config.profile;
+  if (JSON.stringify(config) === JSON.stringify(store.config)) return c.json({ revision: store.revision });
+  const saved = await writeDraft(c.env.DB, store.id, c.get('sellerUser').id, request.data.revision, config);
+  if (!saved) return c.json({ message: 'Draf berubah di sesi lain. Muat ulang editor sebelum menyimpan.' }, 409);
+  return c.json({ revision: store.revision + 1 });
+});
+
 seller.get('/seller/stores/:id/preview', requireStore, async c => {
   const store = c.get('sellerStore');
   const offers = await listPublicOffers(c.env.DB, store.id);
-  return c.html(<StorePreview store={store} offers={offers} mobile={c.req.query('device') === 'mobile'} />);
+  const mobile = c.req.query('device') === 'mobile';
+  if (store.config.schemaVersion === 2) {
+    const offerSlug = c.req.query('offer');
+    const offer = offerSlug ? offers.find(item => item.slug === offerSlug) : undefined;
+    const page = !offerSlug ? store.config.site.pages.find(item => item.slug === (c.req.query('page') ?? 'home')) : undefined;
+    if (!page && !offer) return c.notFound();
+    return c.html(<StorePreview store={store} offers={offers} mobile={mobile} page={page} offer={offer} />);
+  }
+  return c.html(<StorePreview store={store} offers={offers} mobile={mobile} />);
 });
 
 seller.get('/seller/stores/:id/account', requireStore, c => c.html(<SellerAccount
