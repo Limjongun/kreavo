@@ -374,6 +374,7 @@ async function verifySeller(get, base, command) {
 
   await verifyPublication({ get, page, post, command, base, pathA, pathB, a: aCurrent, b, draft });
   await verifyTemplate({ get, page, post, command, base, pathA, pathB, a: aCurrent, b });
+  await verifyDigitalTemplates({ get, page, post, command, base, pathA, pathB, a: aCurrent, b });
 
   assert.equal((await post('/auth/logout', {}, aCurrent, 'https://example.com')).status, 403);
   assert.equal((await post('/auth/logout', {}, aCurrent)).status, 303);
@@ -562,4 +563,226 @@ async function verifyTemplate({ get, page, post, command, base, pathA, pathB, a,
   assert.match(await (await page(pathA + '/preview', a)).text(), /Kartu spesial A/);
   assert.equal((await post(pathA + '/restore', { source: modular.current, current: current().current, confirm: 'yes' }, a)).status, 303);
   assert.equal((await get(catalog)).status, 200);
+}
+
+async function verifyDigitalTemplates({ get, page, post, command, base, pathA, pathB, a, b }) {
+  const catalogTemplates = [
+    ['digital-store', 'mod-palette-sky', 'mod-hero-split'],
+    ['kelas-kreator', 'mod-palette-coral', 'mod-hero-center'],
+    ['studio-arsip', 'mod-palette-paper', 'mod-hero-art-words'],
+    ['toko-preset', 'mod-palette-volt', 'mod-card-ticket'],
+    ['vault-audio', 'mod-palette-midnight', 'mod-card-glass'],
+    ['lembar-notion', 'mod-palette-ocean', 'mod-hero-minimal'],
+    ['sprint-kit', 'mod-palette-grove', 'mod-hero-art-bento'],
+    ['lingkar', 'mod-palette-berry', 'mod-testimonials'],
+  ];
+  const gallery = await get('/templates');
+  assert.equal(gallery.status, 200);
+  const galleryHtml = await gallery.text();
+  assert.equal((galleryHtml.match(/class="gal-card"/g) ?? []).length, catalogTemplates.length);
+  for (const [id, palette, marker] of catalogTemplates) {
+    assert.match(galleryHtml, new RegExp('href="/templates/' + id + '"'));
+    const home = await get('/templates/' + id);
+    assert.equal(home.status, 200, id);
+    const html = await home.text();
+    assert.match(html, new RegExp(palette), id);
+    assert.match(html, new RegExp(marker), id);
+    assert.match(html, /href="\/theme\.css"/);
+    assert.match(html, /href="\/template\.css"/);
+    assert.match(html, /src="\/storefront\.js"/);
+    const pages = [...new Set([...html.matchAll(new RegExp('href="/templates/' + id + '/pages/([a-z0-9-]+)"', 'g'))].map(match => match[1]))];
+    assert.ok(pages.length >= 2, id + ' demo page links');
+    const pageHtmls = [html];
+    for (const slug of pages) {
+      const response = await get('/templates/' + id + '/pages/' + slug);
+      assert.equal(response.status, 200, id + '/' + slug);
+      pageHtmls.push(await response.text());
+    }
+    const offers = new Set();
+    for (const pageHtml of pageHtmls) {
+      for (const match of pageHtml.matchAll(new RegExp('href="/templates/' + id + '/p/([a-z0-9-]+)"', 'g'))) offers.add(match[1]);
+    }
+    assert.ok(offers.size >= 2, id + ' demo offer links');
+    for (const slug of offers) assert.equal((await get('/templates/' + id + '/p/' + slug)).status, 200, id + '/' + slug);
+  }
+  const vault = await (await get('/templates/vault-audio')).text();
+  assert.match(vault, /mod-announce-accent.*mod-hero-center/s);
+  assert.match(vault, /mod-testimonials.*mod-spotlight|mod-spotlight.*mod-testimonials/s);
+  const preset = await (await get('/templates/toko-preset')).text();
+  assert.match(preset, /mod-hero-art-bento/);
+  assert.match(preset, /mod-steps-compact/);
+
+  const editorB = pathB + '/builder';
+  const readB = () => JSON.parse(command('d1', 'execute', 'kreavo-local', '--json', '--command', `
+    SELECT s.published_revision_id AS current, d.revision_no AS revision, d.config_json AS config
+    FROM stores s JOIN store_drafts d ON d.store_id = s.id WHERE s.slug = 'toko-b'
+  `).toString())[0].results[0];
+  const update = (revision, config, cookie = b, origin = base) => get(editorB, {
+    method: 'POST', headers: { Cookie: cookie, Origin: origin, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ revision, config }),
+  });
+  const builderHtml = await (await page(editorB, b)).text();
+  assert.match(builderHtml, /Ganti template/);
+  assert.match(builderHtml, /data-page-add/);
+  assert.match(builderHtml, /data-page-template="catalog"/);
+  assert.match(builderHtml, /data-screen-button="new-page"/);
+  assert.match(builderHtml, /data-field="palette"/);
+  assert.match(builderHtml, /data-group="announcement"/);
+  assert.match(builderHtml, /data-block-template="steps"/);
+  assert.match(builderHtml, /data-block-template="spotlight"/);
+  assert.match(builderHtml, /data-list="items"/);
+  const chooser = await page(editorB + '/templates', b);
+  assert.equal(chooser.status, 200);
+  const chooserHtml = await chooser.text();
+  assert.equal((chooserHtml.match(/class="seller-panel builder-template/g) ?? []).length, catalogTemplates.length);
+  assert.match(chooserHtml, /Ganti template/);
+  assert.match(chooserHtml, /Ruang Kelas/);
+  assert.equal((await page(editorB + '/templates', a)).status, 404);
+
+  const before = readB();
+  const version = before.revision;
+  const config = JSON.parse(before.config);
+  assert.equal(config.schemaVersion, 2);
+  assert.equal(config.site.template, 'digital-store');
+  config.profile = { name: 'Toko B Digital', focus: 'digital' };
+  config.theme.accent = 'forest';
+  config.site.appearance = { typeface: 'tech', spacing: 'compact', palette: 'ocean', radius: 'round', motion: 'subtle' };
+  config.site.announcement = { text: 'Rilis baru minggu ini', tone: 'accent', buttonLabel: 'Lihat produk', buttonLink: 'page:produk' };
+  config.site.header.brand = 'Toko B Studio';
+  config.site.header.sticky = true;
+  const home = config.site.pages[0];
+  home.blocks[0].props.layout = 'banner';
+  home.blocks[0].props.artwork = 'bento';
+  home.blocks.splice(1, 0, {
+    id: 'sorotan-b', type: 'feature', version: 1, visible: true,
+    props: { eyebrow: 'Lisensi', title: 'Sekali beli', body: 'Teks <b>aman</b>', tone: 'blue',
+      buttonLabel: 'Lihat koleksi', buttonLink: 'page:koleksi' },
+  });
+  home.blocks.push({
+    id: 'langkah-b', type: 'steps', version: 1, visible: true,
+    props: { eyebrow: 'Cara akses', title: 'Tiga langkah', body: '', style: 'timeline',
+      items: [{ title: 'Pilih', body: 'Pilih paket.' }, { title: 'Bayar', body: '' }, { title: 'Akses', body: 'Unduh berkas.' }] },
+  });
+  config.site.pages[2].blocks.push({
+    id: 'kata-b', type: 'testimonials', version: 1, visible: true,
+    props: { eyebrow: 'Kata pembeli', title: 'Dipercaya', body: '', tone: 'lime',
+      items: [{ quote: 'Mantap dan cepat.', name: 'Nadia', role: 'Desainer' }, { quote: 'File rapi semua.', name: 'Bagas', role: 'Pemilik merek' }] },
+  });
+  Object.assign(config.site.pages[1].blocks[0].props, {
+    layout: 'showcase', card: 'glass', columns: '2', search: true, sort: true, filters: true,
+  });
+  config.site.pages = config.site.pages.filter(item => item.slug !== 'kontak');
+  config.site.pages.push({
+    slug: 'koleksi', title: 'Koleksi', showInNav: true,
+    blocks: [
+      { id: 'katalog-koleksi', type: 'catalog', version: 1, visible: true,
+        props: { title: 'Koleksi digital', body: 'Pilih paketnya.', layout: 'showcase', card: 'glass', columns: '2',
+          category: 'digital', search: true, sort: true, filters: false } },
+      { id: 'unggulan-koleksi', type: 'spotlight', version: 1, visible: true,
+        props: { eyebrow: 'Unggulan', title: '', body: '', offer: '', tone: 'lime',
+          features: [{ text: 'File siap pakai' }, { text: 'Panduan singkat' }], buttonLabel: '', buttonLink: '' } },
+    ],
+  });
+
+  const invalidPalette = structuredClone(config);
+  invalidPalette.site.appearance.palette = 'neon';
+  assert.equal((await update(version, invalidPalette)).status, 422);
+  const tooManyPages = structuredClone(config);
+  tooManyPages.site.pages.push({ slug: 'enam', title: 'Enam', showInNav: false, blocks: [] });
+  assert.equal((await update(version, tooManyPages)).status, 422);
+  const badList = structuredClone(config);
+  badList.site.pages[0].blocks.find(block => block.type === 'steps').props.items =
+    Array.from({ length: 7 }, (_, index) => ({ title: 'Langkah ' + index, body: '' }));
+  assert.equal((await update(version, badList)).status, 422);
+  const badReference = structuredClone(config);
+  badReference.site.pages[0].blocks.find(block => block.type === 'feature').props.buttonLink = 'page:hilang';
+  assert.equal((await update(version, badReference)).status, 422);
+  const badTemplate = structuredClone(config);
+  badTemplate.site.template = 'kelas-kreator';
+  assert.equal((await update(version, badTemplate)).status, 422);
+  assert.equal((await update(version, config, b, 'https://example.com')).status, 403);
+  assert.equal((await update(version, config, a)).status, 404);
+
+  const savedResponse = await update(version, config);
+  assert.equal(savedResponse.status, 200);
+  assert.equal((await savedResponse.json()).revision, version + 1);
+  assert.equal((await update(version, config)).status, 409);
+  const saved = readB();
+  const savedConfig = JSON.parse(saved.config);
+  assert.deepEqual(savedConfig.site.pages.map(item => item.slug), ['home', 'produk', 'tentang', 'faq', 'koleksi']);
+  assert.equal(savedConfig.site.pages[0].blocks[1].props.layout, 'row', 'New optional block fields receive defaults');
+  assert.equal(savedConfig.site.announcement.tone, 'accent');
+  assert.equal(savedConfig.site.header.sticky, true);
+  command('d1', 'execute', 'kreavo-local', '--command', `
+    INSERT INTO offers (id, store_id, slug, name, description, type, status, price_idr)
+    SELECT 'offer-b-preset', id, 'preset-a', 'Preset A', 'Preset pertama untuk toko B.', 'DIGITAL', 'PUBLISHED', 45000 FROM stores WHERE slug = 'toko-b';
+    INSERT INTO offers (id, store_id, slug, name, description, type, status, price_idr)
+    SELECT 'offer-b-jasa', id, 'jasa-b', 'Jasa B', 'Layanan desain untuk toko B.', 'FIXED_SERVICE', 'PUBLISHED', 150000 FROM stores WHERE slug = 'toko-b';
+  `);
+
+  const preview = await page(pathB + '/preview?page=koleksi&device=mobile', b);
+  assert.equal(preview.status, 200);
+  const previewHtml = await preview.text();
+  assert.match(previewHtml, /Toko B Studio/);
+  assert.match(previewHtml, /mod-palette-ocean/);
+  assert.match(previewHtml, /mod-radius-round/);
+  assert.match(previewHtml, /mod-font-tech/);
+  assert.match(previewHtml, /mod-announce-accent/);
+  assert.match(previewHtml, /Koleksi digital/);
+  assert.match(previewHtml, /mod-offers-showcase/);
+  assert.match(previewHtml, /mod-card-glass/);
+  assert.match(previewHtml, /Preset A/);
+  assert.match(previewHtml, /mod-spotlight/);
+  assert.match(previewHtml, /Jasa B/);
+  assert.match(previewHtml, /Rilis baru minggu ini/);
+  const homePreview = await (await page(pathB + '/preview', b)).text();
+  assert.match(homePreview, /mod-hero-banner/);
+  assert.match(homePreview, /mod-hero-art-bento/);
+  assert.match(homePreview, /Teks &lt;b&gt;aman&lt;\/b&gt;/);
+  assert.match(homePreview, /mod-steps-timeline/);
+  assert.match(homePreview, /mod-step-list/);
+  const produkPreview = await (await page(pathB + '/preview?page=produk', b)).text();
+  assert.match(produkPreview, /data-catalog-sort/);
+  assert.match(produkPreview, /data-filter="digital"/);
+  assert.match(produkPreview, /data-catalog-input/);
+  assert.match(produkPreview, /mod-cols-2/);
+  assert.equal((await page(pathB + '/preview?page=kontak', b)).status, 404);
+
+  assert.equal((await post(pathB + '/publish', { draft: String(saved.revision), current: before.current, confirm: 'yes' }, b)).status, 303);
+  const liveHome = await (await get('/t/toko-b')).text();
+  assert.match(liveHome, /Toko B Studio/);
+  assert.match(liveHome, /Rilis baru minggu ini/);
+  assert.match(liveHome, /mod-palette-ocean/);
+  assert.match(liveHome, /mod-hero-banner/);
+  const liveKoleksi = await get('/t/toko-b/pages/koleksi');
+  assert.equal(liveKoleksi.status, 200);
+  const liveKoleksiHtml = await liveKoleksi.text();
+  assert.match(liveKoleksiHtml, /Koleksi digital/);
+  assert.match(liveKoleksiHtml, /mod-card-glass/);
+  assert.match(liveKoleksiHtml, /Preset A/);
+  assert.match(liveKoleksiHtml, /Jasa B/);
+  assert.match(liveKoleksiHtml, /File siap pakai/);
+  assert.equal((await get('/t/toko-b/pages/kontak')).status, 404);
+
+  const afterPublish = readB();
+  const switchForm = { template: 'kelas-kreator', revision: String(afterPublish.revision), confirm: 'yes' };
+  assert.equal((await post(editorB + '/template', { ...switchForm, template: 'unknown' }, b)).status, 422);
+  assert.equal((await post(editorB + '/template', switchForm, a)).status, 404);
+  assert.equal((await post(editorB + '/template', switchForm, b)).status, 303);
+  assert.equal((await post(editorB + '/template', switchForm, b)).status, 409);
+  const switched = JSON.parse(readB().config);
+  assert.equal(switched.site.template, 'kelas-kreator');
+  assert.deepEqual(switched.site.pages.map(item => item.slug), ['home', 'kelas', 'faq', 'kontak']);
+  assert.equal(switched.site.appearance.palette, 'coral');
+  assert.equal(switched.site.appearance.radius, 'round');
+  assert.equal(switched.site.header.brand, 'Toko B Studio');
+  assert.equal(switched.profile.name, 'Toko B Digital');
+  assert.equal(switched.site.pages[0].blocks[0].props.title, 'Draf baru');
+  const switchedPreview = await (await page(pathB + '/preview', b)).text();
+  assert.match(switchedPreview, /mod-template-kelas-kreator/);
+  assert.match(switchedPreview, /mod-hero-center/);
+  assert.match(switchedPreview, /mod-hero-art-orbit/);
+  assert.match(switchedPreview, /Draf baru/);
+  assert.doesNotMatch(await (await get('/t/toko-b')).text(), /mod-template-kelas-kreator/, 'Template switch stays in draft until publish');
+  assert.equal((await get('/t/toko-b/pages/koleksi')).status, 200);
 }

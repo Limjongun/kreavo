@@ -4,6 +4,7 @@ import { secureHeaders } from 'hono/secure-headers';
 import type { PublicStorefront } from '../../../packages/contracts/storefront';
 import { findPublicStorefront } from './stores/repository';
 import { ModularView, siteLinks } from './stores/site-view';
+import { TemplateGallery } from './stores/template-gallery';
 import { templates } from './stores/templates';
 import { Notice, StoreView } from './stores/view';
 
@@ -86,6 +87,7 @@ function templateStore(c: RequestContext) {
 app.get('/t/:slug', publicStore);
 app.get('/t/:slug/pages/:page', publicStore);
 app.get('/t/:slug/p/:offer', publicStore);
+app.get('/templates', c => c.html(<TemplateGallery />));
 app.get('/templates/:template', templateStore);
 app.get('/templates/:template/pages/:page', templateStore);
 app.get('/templates/:template/p/:offer', templateStore);

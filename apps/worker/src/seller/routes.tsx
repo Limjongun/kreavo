@@ -6,8 +6,8 @@ import { siteLimits, templateId } from '../../../../packages/contracts/site-buil
 import { storefrontConfig } from '../../../../packages/contracts/storefront';
 import type { Env, RequestContext } from '../env';
 import { listPublicOffers } from '../stores/repository';
-import { applyTemplate, templates } from '../stores/templates';
-import { TemplateBuilder } from './builder';
+import { applyTemplate, findTemplate } from '../stores/templates';
+import { TemplateBuilder, TemplateGalleryPage } from './builder';
 import { authIntent, googleConfig, googleFlowCookie, googleFlowOptions, readGoogleFlow, startGoogle, verifyGoogleCode } from './google';
 import { createSession, currentUser, endSession, isLocal, resolveGoogleIdentity, resolveIdentity } from './identity';
 import { hasSellerInvite, inviteEmails } from './invites';
@@ -343,13 +343,15 @@ seller.post('/seller/stores/:id/edit', requireStore, formLimit, async c => {
 
 seller.get('/seller/stores/:id/builder', requireStore, c => c.html(<TemplateBuilder store={c.get('sellerStore')} />));
 
+seller.get('/seller/stores/:id/builder/templates', requireStore, c => c.html(<TemplateGalleryPage store={c.get('sellerStore')} />));
+
 seller.post('/seller/stores/:id/builder/template', requireStore, formLimit, async c => {
   const store = c.get('sellerStore');
   if (!canEditStore(store.status)) return c.html(<TemplateBuilder store={store} />, 403);
   const form = templateForm.safeParse(await c.req.parseBody({ all: true }));
-  const template = form.success && templates.find(item => item.id === form.data.template);
+  const template = form.success && findTemplate(form.data.template);
   if (!form.success || !template) return c.html(<TemplateBuilder store={store} error="Pilih dan konfirmasi template yang tersedia." />, 422);
-  if (store.config.schemaVersion === 2 || form.data.revision !== store.revision) {
+  if (form.data.revision !== store.revision) {
     return c.html(<TemplateBuilder store={store} error="Draf sudah berubah. Muat ulang editor sebelum melanjutkan." />, 409);
   }
   const saved = await writeDraft(c.env.DB, store.id, c.get('sellerUser').id, form.data.revision, applyTemplate(template, store.config));
@@ -372,7 +374,7 @@ seller.post('/seller/stores/:id/builder', requireStore, configLimit, async c => 
     return c.json({ message, path: issue.path }, 422);
   }
   const config = parsed.data;
-  if (config.schemaVersion !== 2 || config.site.template !== store.config.site.template) {
+  if (config.schemaVersion !== 2 || config.site.template !== store.config.site.template || !findTemplate(config.site.template)) {
     return c.json({ message: 'Template draf tidak cocok.' }, 422);
   }
   if (!store.config.profile && config.profile?.name === store.name && !config.profile.focus) delete config.profile;

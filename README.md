@@ -39,7 +39,8 @@ flowchart TB
 | `/app` | Simulator interaktif untuk katalog, pilihan warna, dan penerbitan. |
 | `/seller`, `/seller/login`, `/seller/register`, `/seller/forgot` | Masuk atau daftar dengan Google di trial, email + password (dibatasi allowlist trial), atau akun uji di localhost. Seller baru melanjutkan pendaftaran toko. |
 | `/seller/stores/:id/edit` | Editor etalase lama. Toko yang memakai template masuk ke editor modular. |
-| `/seller/stores/:id/builder` | Pilih template dan atur bagian, halaman, header, footer, serta tema. |
+| `/seller/stores/:id/builder` | Pilih template dan atur halaman, bagian, header, footer, pengumuman, serta tampilan toko. |
+| `/seller/stores/:id/builder/templates` | Galeri template untuk mengganti template draf modular. |
 | `/seller/stores/:id/preview` | Pratinjau draf privat per halaman, dengan ukuran desktop dan HP. |
 | `/seller/stores/:id/publish` | Checklist publikasi, tombol Terbitkan, dan tautan etalase. |
 | `/seller/stores/:id/revisions` | Riwayat revisi publik dan pemulihan versi melalui revisi baru. |
@@ -50,18 +51,38 @@ flowchart TB
 | `/t/:slug` | Etalase SSR dari revisi yang telah terbit. |
 | `/t/:slug/pages/:page` | Halaman template dari revisi yang telah terbit. |
 | `/t/:slug/p/:offer` | Detail penawaran terbit dalam toko tersebut. |
-| `/templates/digital-store` | Demo lengkap template Digital Store dengan data sintetis. |
+| `/templates` | Galeri publik seluruh template toko digital. |
+| `/templates/:template` | Demo lengkap template dengan data sintetis. |
 | `/api/v1/public/stores/:slug` | DTO etalase dengan kolom publik saja. |
 
 D1 menyimpan toko, keanggotaan, draf, revisi dan katalog. Routing publik mencari toko berstatus `LIVE`, mengikuti pointer revisi milik toko tersebut, lalu membaca penawaran `PUBLISHED` yang dibatasi ID toko. Dashboard seller memeriksa session dan keanggotaan pemilik di D1. Pembuatan toko, keanggotaan pemilik, draf awal, dan persetujuan ketentuan trial disimpan dalam satu transaksi. Pendaftaran toko terdiri dari pemilihan fokus, profil, dan tinjauan. Editor memperbarui draf yang terpisah dari revisi publik. Penerbitan menyimpan snapshot dan mengaktifkannya dalam satu transaksi D1. Pemulihan menyalin snapshot terdahulu menjadi revisi publik baru sehingga versi sebelumnya tetap bisa ditinjau. Trial mendukung etalase profil tanpa penawaran. Pemesanan, pembayaran, dan fulfillment berada di fase berikutnya.
 
 ## Template modular
 
-Digital Store menyediakan Beranda, Produk, Tentang, FAQ, dan Kontak. Seller dapat mengubah judul halaman, visibilitas menu, susunan bagian, tipe tampilan katalog, tombol, dan pengaturan global. Tautan internal memakai format `page:produk` dan editor memberi saran alamat halaman yang tersedia. Katalog dan detail penawaran membaca D1 berdasarkan toko yang sedang dibuka.
+Template toko digital berjalan di atas satu skema modular (`schemaVersion: 2`, `site`) yang sama untuk demo, pratinjau privat, dan etalase terbit. Ada delapan preset orisinal di `apps/worker/src/stores/templates.ts`, semuanya dapat dilihat di `/templates`:
 
-Untuk memakai template, buka **Template website** dari ruang kerja seller, pilih **Gunakan template**, lalu simpan perubahan dan periksa setiap halaman di **Pratinjau**. Aktivasi mengisi draf dari profil dan aksen yang ada. Halaman publik beralih ke template ketika seller menerbitkan draf. Riwayat menerima snapshot etalase lama dan modular sehingga versi keduanya dapat dipulihkan.
+| Template | Palet & tipografi | Cocok untuk |
+| --- | --- | --- |
+| Digital Store | Langit, modern, lembut | Etalase serbaguna produk digital dan jasa. |
+| Ruang Kelas | Koral, modern, membulat | Kelas online, kurikulum, testimoni, penawaran unggulan. |
+| Arsip Studio | Kertas, editorial, tegas | Katalog template, preset, dan kit visual bergaya majalah. |
+| Volt Market | Volt, teknis, tegas | Preset dan tool dengan kartu tiket neo-brutal serta filter katalog. |
+| Vault Nada | Midnight, editorial, membulat | Aset audio, loop, dan 3D bertema gelap dengan kartu kaca. |
+| Lembar | Samudra, editorial, tegas | Ebook dan lembar kerja dengan hero minimal. |
+| Sprint Kit | Rimba, modern, lembut | Kit UI, ikon, dan template berlisensi tim. |
+| Lingkar | Beri, lembut, membulat | Membership dan komunitas kreator. |
 
-Untuk template berikutnya, buat preset dalam daftar `templates` di `apps/worker/src/stores/templates.ts`. Definisikan identitas unik, komposisi halaman dan blok awal, serta demo sintetis. Preset memakai blok yang sudah terdaftar di `blockLibrary`. Tambahkan jenis blok hanya bila dibutuhkan, dengan schema di `packages/contracts/site-builder.ts`, metadata editor di `blockLibrary`, dan renderer di `apps/worker/src/stores/site-view.tsx`. Renderer yang sama dipakai untuk demo, pratinjau privat, dan halaman terbit. Konfigurasi trial dibatasi lima halaman, 20 blok per halaman, dan 64 KiB per snapshot. Tidak ada migrasi D1 untuk konfigurasi modular.
+Semua preset memakai blok dan pengaturan yang sama, sehingga seller bebas merombaknya:
+
+- **Tampilan**: palet warna (`sky`, `paper`, `coral`, `volt`, `midnight`, `ocean`, `grove`, `berry`), aksen utama/alternatif, tipografi (`modern`, `editorial`, `tech`, `soft`), kerapatan (`relaxed`, `compact`), sudut elemen (`soft`, `sharp`, `round`), dan intensitas animasi (`full`, `subtle`). Semua animasi menghormati `prefers-reduced-motion`.
+- **Header, footer, pengumuman**: bilah pengumuman di atas header (teks, warna, tombol), header lengket, monogram atau nama saja, navigasi, serta tombol aksi.
+- **Blok**: `hero` (susunan terbelah, tengah, banner, minimal editorial; ilustrasi kartu bertumpuk, bento, orbit, tipografi, foto, atau tanpa gambar), `catalog` (grid, daftar, showcase; kartu sampul, minimal, tiket, atau kaca; 2–3 kolom; filter jenis, pencarian, dan urutan harga/nama yang berjalan di `storefront.js`), `feature`, `text`, `faq`, `contact`, `steps` (kartu, linimasa, ringkas), `perks` (kartu atau daftar centang), `testimonials`, dan `spotlight` yang membaca penawaran nyata dari D1. Blok daftar (`steps`, `perks`, `testimonials`, `spotlight.features`) memakai editor baris berulang dengan batas enam item.
+- **Halaman kustom**: seller dapat menambah halaman (mulai dari halaman kosong, katalog, tentang, tanya jawab, kontak, langkah, atau penawaran unggulan), mengganti judul dan menu, menggeser urutan halaman, serta menghapus halaman yang tidak dipakai tautan tombol. Alamat halaman dibuat otomatis dari judul dan divalidasi unik. Batas tetap lima halaman termasuk Beranda, 20 blok per halaman, dan 64 KiB per snapshot.
+- **Ganti template**: draf modular dapat berpindah template lewat **Ganti template** → `/seller/stores/:id/builder/templates`. Komposisi halaman diganti dengan preset baru sementara profil, merek header, dan aksen toko dipertahankan. Perubahan hanya tampil publik setelah diterbitkan; riwayat revisi tetap dapat dipulihkan.
+
+Field baru pada `schemaVersion: 2` bersifat opsional dengan nilai bawaan di Zod, sehingga draf modular lama tetap dapat dibaca tanpa migrasi D1. Untuk menambah template, daftarkan preset baru di `templates`; definisikan metadata galeri, komposisi halaman, dan demo sintetisnya. Template baru selain Digital Store memakai empat halaman agar seller langsung memiliki ruang untuk halaman kustom. Untuk menambah jenis blok, perbarui schema di `packages/contracts/site-builder.ts`, metadata editor di `blockLibrary`, renderer di `apps/worker/src/stores/site-view.tsx`, dan gaya di `apps/web/public/template.css`.
+
+Untuk memakai template, buka **Template website** dari ruang kerja seller, pilih **Gunakan template**, lalu simpan perubahan dan periksa setiap halaman di **Pratinjau**. Aktivasi mengisi draf dari profil dan aksen yang ada. Halaman publik beralih ke template ketika seller menerbitkan draf. Riwayat menerima snapshot etalase lama dan modular sehingga versi keduanya dapat dipulihkan. Semua template adalah preset orisinal Kreavo; tidak memakai aset, logo, atau merek pihak ketiga.
 
 ## Cloudflare trial
 
