@@ -170,6 +170,48 @@ function HeroArt({ artwork, title }: { artwork: BlockProps<'hero'>['artwork']; t
       <span class="mod-win-tiles"><i /><i /><i /></span>
     </span>
   </div>;
+  if (artwork === 'route') return <div class="mod-hero-art mod-hero-art-route" aria-hidden="true">
+    <span class="mod-route-loop" />
+    <span class="mod-route-pin mod-route-pin-a"><i>1</i></span>
+    <span class="mod-route-pin mod-route-pin-b"><i>2</i></span>
+    <span class="mod-route-pin mod-route-pin-c"><i>3</i></span>
+    <span class="mod-route-compass"><i>✦</i></span>
+  </div>;
+  if (artwork === 'meter') return <div class="mod-hero-art mod-hero-art-meter" aria-hidden="true">
+    <span class="mod-meter-dial"><i>82</i></span>
+    <span class="mod-meter-bars"><i /><i /><i /><i /></span>
+  </div>;
+  if (artwork === 'wave') return <div class="mod-hero-art mod-hero-art-wave" aria-hidden="true">
+    <span class="mod-wave-bars">{[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13].map(index => <i key={index} />)}</span>
+    <span class="mod-vinyl"><b /></span>
+  </div>;
+  if (artwork === 'journal') return <div class="mod-hero-art mod-hero-art-journal" aria-hidden="true">
+    <span class="mod-journal-page mod-journal-left"><i /><i /><i /><i /><i /><i /></span>
+    <span class="mod-journal-page mod-journal-right"><i /><i /><i /><i /><b /></span>
+    <span class="mod-journal-ribbon" />
+  </div>;
+  if (artwork === 'bloom') return <div class="mod-hero-art mod-hero-art-bloom" aria-hidden="true">
+    <span /><span /><span /><span /><span /><i>✳</i>
+  </div>;
+  if (artwork === 'timeline') return <div class="mod-hero-art mod-hero-art-timeline" aria-hidden="true">
+    <span class="mod-tl-bar"><i /><i /><i /></span>
+    <span class="mod-tl-track mod-tl-a"><i /><i /><i /><i /></span>
+    <span class="mod-tl-track mod-tl-b"><i /><i /></span>
+    <span class="mod-tl-track mod-tl-c"><i /></span>
+    <span class="mod-tl-playhead" />
+  </div>;
+  if (artwork === 'pattern') return <div class="mod-hero-art mod-hero-art-pattern" aria-hidden="true">
+    <span /><span /><span /><span />
+  </div>;
+  if (artwork === 'chat') return <div class="mod-hero-art mod-hero-art-chat" aria-hidden="true">
+    <span class="mod-bubble mod-bubble-a"><i>Halo!</i><b /></span>
+    <span class="mod-bubble mod-bubble-b"><i>Hello!</i><b /></span>
+    <span class="mod-bubble mod-bubble-c"><i>¡Hola!</i><b /></span>
+  </div>;
+  if (artwork === 'sheet') return <div class="mod-hero-art mod-hero-art-sheet" aria-hidden="true">
+    <span class="mod-sticker s1">★</span><span class="mod-sticker s2">●</span><span class="mod-sticker s3">✦</span>
+    <span class="mod-sticker s4">♥</span><span class="mod-sticker s5">◆</span><span class="mod-sticker s6">☺</span>
+  </div>;
   return null;
 }
 
@@ -245,6 +287,28 @@ function Stats({ props }: { props: BlockProps<'stats'> }) {
   </section>;
 }
 
+function Chapters({ props }: { props: BlockProps<'chapters'> }) {
+  return <section class={'mod-chapters mod-chapters-' + props.style}>
+    <SectionHead eyebrow={props.eyebrow} title={props.title} body={props.body} />
+    {props.items.length > 0 && <ol class="mod-chapter-list">
+      {props.items.map((item, index) => <li class="mod-chapter" key={index}>
+        <span class="mod-chapter-no" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
+        <div><h3>{item.title}</h3>{item.body && <p>{item.body}</p>}</div>
+      </li>)}
+    </ol>}
+  </section>;
+}
+
+function Quote({ props }: { props: BlockProps<'quote'> }) {
+  return <figure class={'mod-pullquote mod-tone-' + props.tone}>
+    <span class="mod-pullquote-mark" aria-hidden="true">“</span>
+    <blockquote>{props.quote}</blockquote>
+    {(props.name || props.role) && <figcaption>
+      {props.name && <strong>{props.name}</strong>}{props.role && <span>{props.role}</span>}
+    </figcaption>}
+  </figure>;
+}
+
 function Spotlight({ props, offers, links, id }: {
   props: BlockProps<'spotlight'>; offers: OfferSummary[]; links: Links; id: string;
 }) {
@@ -283,18 +347,19 @@ function BlockView({ block, store, links, primary }: {
       const { props } = block;
       const Heading = primary ? 'h1' : 'h2';
       const photoSrc = props.image || '/media/studio-larik.webp';
+      const immersive = props.layout === 'immersive';
+      const showBg = Boolean(props.image) && (immersive || (props.artwork !== 'photo' && props.layout !== 'minimal'));
       return <section class={`mod-hero mod-hero-${props.layout} mod-art-${props.artwork}`} aria-labelledby={id + '-heading'}>
-        {props.image && props.artwork !== 'photo' && props.layout !== 'minimal' &&
-          <img class="mod-hero-bg" src={props.image} alt="" loading="eager" decoding="async" referrerpolicy="no-referrer" />}
+        {showBg && <img class="mod-hero-bg" src={props.image} alt="" loading="eager" decoding="async" referrerpolicy="no-referrer" />}
         <div class="mod-hero-copy">
           {props.eyebrow && <span class="mod-tag">{props.eyebrow}</span>}
           <Heading id={id + '-heading'}>{props.title}</Heading>
           {props.body && <p>{props.body}</p>}
           <Action label={props.buttonLabel} link={props.buttonLink} links={links} />
         </div>
-        {props.artwork === 'photo'
+        {!immersive && (props.artwork === 'photo'
           ? <img class="mod-hero-photo" src={photoSrc} alt="" loading="eager" decoding="async" referrerpolicy="no-referrer" />
-          : <HeroArt artwork={props.artwork} title={props.title} />}
+          : <HeroArt artwork={props.artwork} title={props.title} />)}
       </section>;
     }
     case 'catalog':
@@ -334,6 +399,10 @@ function BlockView({ block, store, links, primary }: {
       return <Gallery props={block.props} />;
     case 'stats':
       return <Stats props={block.props} />;
+    case 'chapters':
+      return <Chapters props={block.props} />;
+    case 'quote':
+      return <Quote props={block.props} />;
   }
 }
 

@@ -59,7 +59,7 @@ D1 menyimpan toko, keanggotaan, draf, revisi dan katalog. Routing publik mencari
 
 ## Template modular
 
-Template toko digital berjalan di atas satu skema modular (`schemaVersion: 2`, `site`) yang sama untuk demo, pratinjau privat, dan etalase terbit. Ada 17 preset orisinal di `apps/worker/src/stores/templates.ts` untuk berbagai jenis produk digital, semuanya dapat dilihat di `/templates`:
+Template toko digital berjalan di atas satu skema modular (`schemaVersion: 2`, `site`) yang sama untuk demo, pratinjau privat, dan etalase terbit. Ada 41 preset orisinal di `apps/worker/src/stores/templates.ts` untuk berbagai jenis produk digital, semuanya dapat dilihat di `/templates`:
 
 | Template | Jenis produk | Palet & tipografi | Karakter |
 | --- | --- | --- | --- |
@@ -80,14 +80,38 @@ Template toko digital berjalan di atas satu skema modular (`schemaVersion: 2`, `
 | Toolbox | Software & lisensi | Sabak, teknis, tegas | Mockup jendela, tiket lisensi, angka versi. |
 | Kodek | Voucher & top-up | Permen, lembut, membulat | Katalog 4 kolom, orbit koin, linimasa redeem. |
 | Prompt Lab | Paket prompt AI | Kobalt, modern, lembut | Jendela prompt, galeri contoh, panduan bertahap. |
+| Dapur Resep | Ebook resep & kuliner | Paprika, editorial, lembut | Indeks resep bernomor, galeri masakan, bab bergaya buku masakan keluarga. |
+| Atlas Nusantara | Panduan perjalanan digital | Nusantara, modern, tegas | Artwork rute, katalog showcase, strip tempat, angka perjalanan. |
+| Latihan Fisik | Program latihan & nutrisi | Sinyal, berat, tegas | Cincin progres, band kuning sinyal, katalog tabel program. |
+| Kelas Bahasa | Kelas bahasa & audio | Flashcard, lembut, membulat | Kartu flashcard miring, gelembung sapaan, linimasa kelas. |
+| Undangan Digital | Template undangan digital | Botani, klasik, lembut | Foto lengkung, kartu poster arch, tipografi serif klasik. |
+| Aset 3D | Aset 3D & AR | Cetak biru, teknis, tegas | Tile bento wireframe, kisi teknis, struktur folder. |
+| Jurnal Kalma | Jurnal & refleksi digital | Tenang, modern, lembut | Buku terbuka, kutipan tipis, ritual menulis 10 menit. |
+| Panel Zine | Komik & zine digital | Riso, berat, tegas | Rak geser horizontal, bingkai komik tebal, cetak riso. |
+| Bingkai Stok | Foto stok & ilustrasi | Galeri, modern, tegas | Hero imersif, katalog masonry tanpa bingkai, label kurator. |
+| Lisensi Beat | Beat & lisensi musik | Vinil, berat, tegas | Piringan vinyl, waveform, kartu album horizontal. |
+| CV & Portofolio | Template CV & portofolio | Klasifikasi, klasik, tegas | Iklan dua kolom, garis ganda koran, kartu minimal. |
+| Tenang | Audio meditasi & mindfulness | Fajar, lembut, membulat | Hero tengah, kelopak bloom bernapas, kartu bulat. |
+| Dinding | Wallpaper & poster digital | Pop, editorial, tegas | Hero imersif, masonry miring berbingkai tebal. |
+| Kelas Finansial | Ebook & kelas finansial | Buku kas, modern, tegas | Angka serif, katalog tabel, aksen hijau-emas. |
+| Grid Kerja | Template spreadsheet & dasbor | Lembar, modern, tegas | Jendela spreadsheet, kisi sel, angka monospace. |
+| Potong Video | Aset editing video | Linimasa, teknis, tegas | Artwork linimasa, strip galeri bertombol putar, kartu klapper. |
+| Rutin Kulit | Ebook & planner skincare | Blush, lembut, membulat | Foto blob organik, kartu lembut, planner 30 hari. |
+| Denah Interior | Template denah & renovasi | Draft, modern, tegas | Kisi drafting, crop mark, kartu denah. |
+| Cerita Anak | Ebook & aktivitas anak | Krayon, lembut, membulat | Bingkai tebal ceria, tile warna, lembar printable. |
+| Strategi Konten | Playbook marketing digital | Headline, modern, tegas | Hero banner, katalog bento, headline kapital. |
+| Stiker Cetak | Printable stiker & planner | Stiker, lembut, membulat | Lembar stiker, garis potong putus-putus, warna pastel. |
+| Mockup Studio | Mockup & presentasi desain | Bone, modern, tegas | Papan presentasi netral, kartu matte, label tipis. |
+| Motif Pola | Motif & tekstur digital | Motif, modern, tegas | Tile pattern, katalog poster 4 kolom, aksen tinta. |
+| Naskah Acara | Template naskah & acara | Panggung, editorial, tegas | Kartu cue klasik, bingkai emas, daftar naskah. |
 
 Semua preset memakai blok dan pengaturan yang sama, sehingga seller bebas merombaknya:
 
-- **Tampilan**: 17 palet warna (`sky`, `paper`, `coral`, `volt`, `midnight`, `ocean`, `grove`, `berry`, `neon`, `rose`, `lilac`, `mint`, `noir`, `ember`, `slate`, `candy`, `cobalt`) dengan aksen utama/alternatif, tipografi (`modern`, `editorial`, `tech`, `soft`, `heavy`), kerapatan (`relaxed`, `compact`), sudut elemen (`soft`, `sharp`, `round`), dan intensitas animasi (`full`, `subtle`). Setiap template juga punya gaya khas lewat kelas `mod-template-<id>` (mis. garis neon Arena, sampul buku Rak Buku, katalog bento Kanvas, tiket lisensi Toolbox). Semua animasi menghormati `prefers-reduced-motion`.
+- **Tampilan**: 41 palet warna (17 palet awal ditambah `paprika`, `archipelago`, `signal`, `flashcard`, `botanical`, `blueprint`, `still`, `riso`, `gallery`, `vinyl`, `classified`, `dawn`, `pop`, `ledger`, `sheet`, `timeline`, `blush`, `draft`, `crayon`, `headline`, `sticker`, `bone`, `motif`, `panggung`) dengan aksen utama/alternatif, tipografi (`modern`, `editorial`, `classic`, `tech`, `soft`, `heavy`), kerapatan (`relaxed`, `compact`), sudut elemen (`soft`, `sharp`, `round`), dan intensitas animasi (`full`, `subtle`). Setiap template juga punya gaya khas lewat kelas `mod-template-<id>` (mis. garis neon Arena, sampul buku Rak Buku, katalog bento Kanvas, tiket lisensi Toolbox). Semua animasi menghormati `prefers-reduced-motion`.
 - **Header, footer, pengumuman**: bilah pengumuman di atas header (teks, warna, tombol), header lengket, monogram atau nama saja, navigasi, serta tombol aksi.
-- **Blok**: `hero` (susunan terbelah, tengah, banner, minimal editorial; ilustrasi kartu bertumpuk, bento, orbit, kartu penggemar, mockup jendela aplikasi, tipografi, foto, atau tanpa gambar), `catalog` (grid, daftar, showcase, bento; kartu sampul, minimal, tiket, kaca, atau poster; 2–4 kolom; filter jenis, pencarian, dan urutan harga/nama yang berjalan di `storefront.js`), `feature`, `text`, `faq`, `contact`, `steps` (kartu, linimasa, ringkas), `perks` (kartu atau daftar centang), `testimonials`, `spotlight` yang membaca penawaran nyata dari D1, `gallery` (tile, bingkai, atau strip geser untuk cuplikan isi produk tanpa aset eksternal), dan `stats` (deretan angka kepercayaan). Blok daftar (`steps`, `perks`, `testimonials`, `spotlight.features`, `gallery`, `stats`) memakai editor baris berulang dengan batas enam item.
+- **Blok**: `hero` (susunan terbelah, tengah, banner, imersif, minimal editorial; ilustrasi kartu bertumpuk, bento, orbit, kartu penggemar, mockup jendela aplikasi, rute, cincin progres, waveform vinyl, buku jurnal, kelopak bloom, linimasa video, pola, gelembung obrolan, lembar stiker, kartu cue, tipografi, foto, atau tanpa gambar), `catalog` (grid, daftar, showcase, bento, rak geser, masonry, indeks, tabel; kartu sampul, minimal, tiket, kaca, atau poster; 2–4 kolom; filter jenis, pencarian, dan urutan harga/nama yang berjalan di `storefront.js`), `feature`, `text`, `faq`, `contact`, `steps` (kartu, linimasa, ringkas), `perks` (kartu atau daftar centang), `chapters` (daftar, split, atau kartu untuk daftar isi/modul), `quote` (kutipan dengan nama dan peran), `testimonials`, `spotlight` yang membaca penawaran nyata dari D1, `gallery` (tile, bingkai, atau strip geser berfoto untuk cuplikan isi produk), dan `stats` (deretan angka kepercayaan). Blok daftar (`steps`, `perks`, `testimonials`, `chapters`, `spotlight.features`, `gallery`, `stats`) memakai editor baris berulang dengan batas enam item.
 - **Halaman kustom**: seller dapat menambah halaman (mulai dari halaman kosong, katalog, tentang, tanya jawab, kontak, langkah, atau penawaran unggulan), mengganti judul dan menu, menggeser urutan halaman, serta menghapus halaman yang tidak dipakai tautan tombol. Alamat halaman dibuat otomatis dari judul dan divalidasi unik. Batas tetap lima halaman termasuk Beranda, 20 blok per halaman, dan 64 KiB per snapshot.
-- **Foto Unsplash**: setiap preset membawa foto nyata dari Unsplash untuk latar hero (atau foto samping pada hero bergaya Foto), foto produk di katalog dan spotlight, serta item galeri. Seller dapat mengganti URL gambar HTTPS di editor untuk hero dan item galeri; gambar penawaran disimpan di kolom `offers.image_url` (migrasi `0005_offer_images.sql`). CSP Worker mengizinkan `img-src 'self' https:` sehingga gambar Unsplash tampil di demo, pratinjau, dan etalase terbit. dan semua gambar memakai `loading="lazy"` kecuali hero.
+- **Foto Unsplash**: setiap preset membawa foto nyata dari Unsplash untuk latar hero (atau foto samping pada hero bergaya Foto), foto produk di katalog dan spotlight, serta item galeri. Seller dapat mengganti URL gambar HTTPS di editor untuk hero dan item galeri; gambar penawaran disimpan di kolom `offers.image_url` (migrasi `0005_offer_images.sql`). CSP Worker mengizinkan `img-src 'self' https:` sehingga gambar Unsplash tampil di demo, pratinjau, dan etalase terbit. Semua gambar memakai `loading="lazy"` kecuali hero.
 - **Ganti template**: draf modular dapat berpindah template lewat **Ganti template** → `/seller/stores/:id/builder/templates`. Komposisi halaman diganti dengan preset baru sementara profil, merek header, dan aksen toko dipertahankan. Perubahan hanya tampil publik setelah diterbitkan; riwayat revisi tetap dapat dipulihkan.
 
 Field baru pada `schemaVersion: 2` bersifat opsional dengan nilai bawaan di Zod, sehingga draf modular lama tetap dapat dibaca tanpa migrasi D1. Untuk menambah template, daftarkan preset baru di `templates`; definisikan metadata galeri, komposisi halaman, dan demo sintetisnya. Template baru selain Digital Store memakai empat halaman agar seller langsung memiliki ruang untuk halaman kustom. Untuk menambah jenis blok, perbarui schema di `packages/contracts/site-builder.ts`, metadata editor di `blockLibrary`, renderer di `apps/worker/src/stores/site-view.tsx`, dan gaya di `apps/web/public/template.css`.

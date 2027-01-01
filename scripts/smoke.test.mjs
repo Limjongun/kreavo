@@ -6,7 +6,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
 
-test('Kreavo isolates public and seller routes with fresh D1 data', { timeout: 90_000 }, async t => {
+test('Kreavo isolates public and seller routes with fresh D1 data', { timeout: 180_000 }, async t => {
   const persistence = await mkdtemp(join(tmpdir(), 'kreavo-test-'));
   const wrangler = 'node_modules/wrangler/bin/wrangler.js';
   const config = ['-c', 'wrangler.local.jsonc', '--local', '--persist-to', persistence];
@@ -585,6 +585,30 @@ async function verifyDigitalTemplates({ get, page, post, command, base, pathA, p
     ['toolbox-lisensi', 'mod-palette-slate', 'mod-win-side'],
     ['kodek-voucher', 'mod-palette-candy', 'mod-cols-4'],
     ['prompt-lab', 'mod-palette-cobalt', 'mod-hero-art-window'],
+    ['resep-dapur', 'mod-palette-paprika', 'mod-offers-index'],
+    ['atlas-nusantara', 'mod-palette-archipelago', 'mod-hero-art-route'],
+    ['latihan-fisik', 'mod-palette-signal', 'mod-hero-art-meter'],
+    ['kelas-bahasa', 'mod-palette-flashcard', 'mod-hero-art-chat'],
+    ['undangan-digital', 'mod-palette-botanical', 'mod-hero-photo'],
+    ['aset-3d', 'mod-palette-blueprint', 'mod-hero-art-bento'],
+    ['jurnal-kalma', 'mod-palette-still', 'mod-hero-art-journal'],
+    ['zine-panel', 'mod-palette-riso', 'mod-offers-rack'],
+    ['bingkai-stok', 'mod-palette-gallery', 'mod-hero-immersive'],
+    ['lisensi-beat', 'mod-palette-vinyl', 'mod-hero-art-wave'],
+    ['cv-portofolio', 'mod-palette-classified', 'mod-card-minimal'],
+    ['tenang-mindful', 'mod-palette-dawn', 'mod-hero-art-bloom'],
+    ['dinding-wallpaper', 'mod-palette-pop', 'mod-hero-immersive'],
+    ['kelas-finansial', 'mod-palette-ledger', 'mod-offers-grid'],
+    ['grid-kerja', 'mod-palette-sheet', 'mod-hero-art-window'],
+    ['potong-video', 'mod-palette-timeline', 'mod-hero-art-timeline'],
+    ['rutin-kulit', 'mod-palette-blush', 'mod-hero-photo'],
+    ['denah-interior', 'mod-palette-draft', 'mod-art-stack'],
+    ['cerita-anak', 'mod-palette-crayon', 'mod-hero-art-bento'],
+    ['strategi-konten', 'mod-palette-headline', 'mod-offers-bento'],
+    ['stiker-cetak', 'mod-palette-sticker', 'mod-hero-art-sheet'],
+    ['mockup-studio', 'mod-palette-bone', 'mod-art-stack'],
+    ['motif-pola', 'mod-palette-motif', 'mod-hero-art-pattern'],
+    ['naskah-acara', 'mod-palette-panggung', 'mod-hero-art-cards'],
   ];
   const gallery = await get('/templates');
   assert.equal(gallery.status, 200);
@@ -629,6 +653,19 @@ async function verifyDigitalTemplates({ get, page, post, command, base, pathA, p
   assert.match(arena, /mod-stat-list.*mod-stat/s);
   assert.match(arena, /mod-hero-art-cards.*mod-fan-front/s);
   assert.match(arena, /mod-card-poster.*has-photo/s);
+  const dapur = await (await get('/templates/resep-dapur')).text();
+  assert.match(dapur, /mod-offers-index/);
+  assert.match(dapur, /mod-chapters-split/);
+  assert.match(await (await get('/templates/resep-dapur/pages/tentang')).text(), /mod-pullquote/);
+  const zine = await (await get('/templates/zine-panel')).text();
+  assert.match(zine, /mod-offers-rack/);
+  const finansial = await (await get('/templates/kelas-finansial/pages/kelas')).text();
+  assert.match(finansial, /mod-offers-table/);
+  const bingkai = await (await get('/templates/bingkai-stok')).text();
+  assert.match(bingkai, /mod-offers-masonry/);
+  assert.match(bingkai, /mod-hero-immersive.*mod-hero-bg/s);
+  const tenang = await (await get('/templates/tenang-mindful')).text();
+  assert.match(tenang, /mod-hero-art-bloom/);
 
   const editorB = pathB + '/builder';
   const readB = () => JSON.parse(command('d1', 'execute', 'kreavo-local', '--json', '--command', `
@@ -704,6 +741,11 @@ async function verifyDigitalTemplates({ get, page, post, command, base, pathA, p
           items: [{ title: 'Halaman 1', caption: 'Sampul' }, { title: 'Halaman 2', caption: 'Isi' }] } },
       { id: 'angka-koleksi', type: 'stats', version: 1, visible: true,
         props: { title: '', tone: 'lime', items: [{ value: '4.9/5', label: 'Rating' }, { value: '1.200+', label: 'Pembeli' }] } },
+      { id: 'bab-koleksi', type: 'chapters', version: 1, visible: true,
+        props: { eyebrow: 'Isi', title: 'Bab', body: '', style: 'cards',
+          items: [{ title: 'Bab 1', body: 'Mulai' }, { title: 'Bab 2', body: 'Lanjut' }] } },
+      { id: 'kutipan-koleksi', type: 'quote', version: 1, visible: true,
+        props: { quote: 'Kutipan uji coba.', name: 'Penulis', role: 'Peran', tone: 'white' } },
     ],
   });
 
@@ -768,6 +810,9 @@ async function verifyDigitalTemplates({ get, page, post, command, base, pathA, p
   assert.match(previewHtml, /mod-gallery-art/);
   assert.match(previewHtml, /mod-stat-list/);
   assert.match(previewHtml, /4\.9\/5/);
+  assert.match(previewHtml, /mod-chapters-cards/);
+  assert.match(previewHtml, /mod-pullquote/);
+  assert.match(previewHtml, /Kutipan uji coba/);
   assert.match(previewHtml, /Rilis baru minggu ini/);
   const homePreview = await (await page(pathB + '/preview', b)).text();
   assert.match(homePreview, /mod-hero-bg/);

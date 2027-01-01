@@ -13,13 +13,19 @@ const themeFields: EditorField[] = [
   { key: 'accent', label: 'Aksen warna', choices: [['violet', 'Aksen utama'], ['forest', 'Aksen alternatif']] },
 ];
 const appearanceFields: EditorField[] = [
-  { key: 'typeface', label: 'Tipografi judul', choices: [['modern', 'Modern (sans)'], ['editorial', 'Editorial (serif)'], ['tech', 'Teknis (mono)'], ['soft', 'Lembut (rounded)'], ['heavy', 'Berat (display)']] },
+  { key: 'typeface', label: 'Tipografi judul', choices: [['modern', 'Modern (sans)'], ['editorial', 'Editorial (serif)'], ['tech', 'Teknis (mono)'], ['soft', 'Lembut (rounded)'], ['heavy', 'Berat (display)'], ['classic', 'Klasik (Georgia)']] },
   { key: 'palette', label: 'Palet warna', choices: [
     ['sky', 'Langit · biru–lime'], ['paper', 'Kertas · krem–terakota'], ['coral', 'Koral · hangat'], ['volt', 'Volt · lime–hitam'],
     ['midnight', 'Midnight · gelap'], ['ocean', 'Samudra · teal'], ['grove', 'Rimba · hijau'], ['berry', 'Beri · ungu–merah muda'],
     ['neon', 'Neon · gelap sian–magenta'], ['rose', 'Mawar · krem–beri'], ['lilac', 'Lila · lavender–koral'], ['mint', 'Mint · teh–koral'],
     ['noir', 'Noir · monokrom–merah'], ['ember', 'Bara · gelap oranye'], ['slate', 'Sabak · abu–biru'], ['candy', 'Permen · merah muda–biru'],
-    ['cobalt', 'Kobalt · biru listrik'],
+    ['cobalt', 'Kobalt · biru listrik'], ['paprika', 'Paprika · krem–tomat'], ['archipelago', 'Nusantara · teal–pasir'], ['signal', 'Sinyal · oranye–hitam'],
+    ['flashcard', 'Kartu kata · biru–kuning'], ['botanical', 'Botani · ivory–sage'], ['blueprint', 'Cetak biru · biru–lime'], ['still', 'Tenang · sage–fog'],
+    ['riso', 'Riso · pink–biru'], ['gallery', 'Galeri · ultramarine'], ['vinyl', 'Vinyl · krem–oranye'], ['classified', 'Klasifikasi · koran–merah'],
+    ['dawn', 'Fajar · lavender–persik'], ['pop', 'Pop · tangerine–biru'], ['ledger', 'Buku kas · hijau–emas'], ['sheet', 'Spreadsheet · hijau'],
+    ['timeline', 'Linimasa · kuning–hitam'], ['blush', 'Perona · rose–violet'], ['draft', 'Sketsa · terakota–biru'], ['crayon', 'Krayon · ceria'],
+    ['headline', 'Headline · oranye–hitam'], ['sticker', 'Stiker · violet–pink'], ['bone', 'Tulang · netral–tanah'], ['motif', 'Motif · karang–biru'],
+    ['panggung', 'Panggung · burgundy–emas'],
   ] },
   { key: 'radius', label: 'Sudut elemen', choices: [['soft', 'Lembut'], ['sharp', 'Tegas'], ['round', 'Membulat']] },
   { key: 'spacing', label: 'Jarak antarbagian', choices: [['relaxed', 'Lapang'], ['compact', 'Rapat']] },

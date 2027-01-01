@@ -1,7 +1,7 @@
 import { Hono } from 'hono';
 import { requestId } from 'hono/request-id';
 import { secureHeaders } from 'hono/secure-headers';
-import type { PublicStorefront } from '../../../packages/contracts/storefront';
+import { storefrontConfig, type PublicStorefront } from '../../../packages/contracts/storefront';
 import { findPublicStorefront } from './stores/repository';
 import { ModularView, siteLinks } from './stores/site-view';
 import { TemplateGallery } from './stores/template-gallery';
@@ -82,7 +82,10 @@ async function publicStore(c: RequestContext) {
 
 function templateStore(c: RequestContext) {
   const template = templates.find(item => item.id === c.req.param('template'));
-  return template ? renderStore(c, template.demo(), '/templates/' + template.id) : c.notFound();
+  if (!template) return c.notFound();
+  const demo = template.demo();
+  const config = storefrontConfig.parse(demo.config);
+  return renderStore(c, { ...demo, config }, '/templates/' + template.id);
 }
 
 app.get('/t/:slug', publicStore);

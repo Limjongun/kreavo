@@ -23,10 +23,13 @@ const link = optionalText(512).refine(value => {
 export const paletteIds = [
   'sky', 'paper', 'coral', 'volt', 'midnight', 'ocean', 'grove', 'berry',
   'neon', 'rose', 'lilac', 'mint', 'noir', 'ember', 'slate', 'candy', 'cobalt',
+  'paprika', 'archipelago', 'signal', 'flashcard', 'botanical', 'blueprint', 'still', 'riso',
+  'gallery', 'vinyl', 'classified', 'dawn', 'pop', 'ledger', 'sheet', 'timeline', 'blush',
+  'draft', 'crayon', 'headline', 'sticker', 'bone', 'motif', 'panggung',
 ] as const;
 export const paletteId = z.enum(paletteIds);
 export type PaletteId = z.infer<typeof paletteId>;
-export const typefaceIds = ['modern', 'editorial', 'tech', 'soft', 'heavy'] as const;
+export const typefaceIds = ['modern', 'editorial', 'tech', 'soft', 'heavy', 'classic'] as const;
 export const radiusIds = ['soft', 'sharp', 'round'] as const;
 export const spacingIds = ['relaxed', 'compact'] as const;
 export const motionIds = ['full', 'subtle'] as const;
@@ -43,14 +46,17 @@ const offerSlug = z.union([z.literal(''), z.string().max(80).regex(/^[a-z0-9]+(?
 export const siteBlock = z.discriminatedUnion('type', [
   defineBlock('hero', {
     eyebrow: optionalText(40), title: text(120), body: optionalText(500),
-    artwork: z.enum(['stack', 'photo', 'none', 'bento', 'orbit', 'words', 'cards', 'window']).default('stack'),
-    layout: z.enum(['split', 'center', 'banner', 'minimal']).default('split'),
+    artwork: z.enum([
+      'stack', 'photo', 'none', 'bento', 'orbit', 'words', 'cards', 'window',
+      'route', 'meter', 'wave', 'journal', 'bloom', 'timeline', 'pattern', 'chat', 'sheet',
+    ]).default('stack'),
+    layout: z.enum(['split', 'center', 'banner', 'minimal', 'immersive']).default('split'),
     image: imageUrl,
     ...action,
   }),
   defineBlock('catalog', {
     title: text(120), body: optionalText(500),
-    layout: z.enum(['grid', 'list', 'showcase', 'bento']).default('grid'),
+    layout: z.enum(['grid', 'list', 'showcase', 'bento', 'rack', 'masonry', 'index', 'table']).default('grid'),
     card: z.enum(['cover', 'minimal', 'ticket', 'glass', 'poster']).default('cover'),
     columns: z.enum(['auto', '2', '3', '4']).default('auto'),
     category: z.enum(['all', 'digital', 'services']).default('all'),
@@ -104,6 +110,15 @@ export const siteBlock = z.discriminatedUnion('type', [
     title: optionalText(120),
     tone: style.default('white'),
     items: list({ value: text(16), label: text(40) }).default([]),
+  }),
+  defineBlock('chapters', {
+    eyebrow: optionalText(40), title: text(120), body: optionalText(500),
+    style: z.enum(['list', 'split', 'cards']).default('list'),
+    items: list({ title: text(80), body: optionalText(160) }).default([]),
+  }),
+  defineBlock('quote', {
+    quote: text(300), name: optionalText(60), role: optionalText(80),
+    tone: style.default('white'),
   }),
 ]);
 
