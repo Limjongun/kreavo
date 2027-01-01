@@ -4,6 +4,7 @@ import { secureHeaders } from 'hono/secure-headers';
 import type { PublicStorefront } from '../../../packages/contracts/storefront';
 import { findPublicStorefront } from './stores/repository';
 import { ModularView, siteLinks } from './stores/site-view';
+import { TemplateGallery } from './stores/template-gallery';
 import { templates } from './stores/templates';
 import { Notice, StoreView } from './stores/view';
 
@@ -16,6 +17,7 @@ app.use('*', secureHeaders({
   overwrite: false,
   contentSecurityPolicy: {
     defaultSrc: ["'self'"],
+    imgSrc: ["'self'", 'https:'],
     objectSrc: ["'none'"],
     frameAncestors: ["'none'"],
     baseUri: ["'none'"],
@@ -50,7 +52,14 @@ app.get('/api/v1/health', c => c.json({
 
 app.get('/api/v1/ready', async c => {
   await c.env.DB.prepare(`
-    SELECT (SELECT id FROM stores LIMIT 1), (SELECT token_hash FROM seller_sessions LIMIT 1)
+    SELECT
+      (SELECT id FROM stores LIMIT 1),
+      (SELECT auth_method FROM seller_sessions LIMIT 1),
+      (SELECT email FROM seller_identities LIMIT 1),
+      (SELECT verified_at FROM seller_credentials LIMIT 1),
+      (SELECT attempted_at FROM seller_password_attempts LIMIT 1),
+      (SELECT email FROM seller_invites LIMIT 1),
+      (SELECT image_url FROM offers LIMIT 1)
   `).first();
   return c.json({ data: { status: 'ready', database: 'ready' }, requestId: c.get('requestId') });
 });
@@ -86,6 +95,7 @@ function templateStore(c: RequestContext) {
 app.get('/t/:slug', publicStore);
 app.get('/t/:slug/pages/:page', publicStore);
 app.get('/t/:slug/p/:offer', publicStore);
+app.get('/templates', c => c.html(<TemplateGallery />));
 app.get('/templates/:template', templateStore);
 app.get('/templates/:template/pages/:page', templateStore);
 app.get('/templates/:template/p/:offer', templateStore);

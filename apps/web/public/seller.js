@@ -78,6 +78,60 @@ function setupOnboarding(form) {
   show(current);
 }
 
+const passwordToggles = document.querySelectorAll('[data-toggle-password]');
+for (const toggle of passwordToggles) {
+  const input = document.getElementById(toggle.dataset.togglePassword);
+  if (!input) continue;
+  toggle.addEventListener('click', () => {
+    const visible = input.type === 'password';
+    input.type = visible ? 'text' : 'password';
+    toggle.classList.toggle('is-visible', visible);
+    toggle.setAttribute('aria-pressed', String(visible));
+    toggle.setAttribute('aria-label', visible ? 'Sembunyikan password' : 'Tampilkan password');
+    input.focus({ preventScroll: true });
+  });
+}
+
+const strengthInput = document.querySelector('[data-password-strength]');
+const strengthMeter = document.querySelector('[data-password-meter]');
+if (strengthInput && strengthMeter) {
+  const hint = document.querySelector('[data-password-hint]');
+  const defaultHint = hint?.textContent ?? '';
+  const confirmInput = document.querySelector('[data-password-confirm]');
+  const confirmHint = document.querySelector('[data-confirm-hint]');
+
+  function scorePassword(value) {
+    if (!value) return 0;
+    let score = 0;
+    if (value.length >= 8) score += 1;
+    if (/[A-Za-z]/.test(value) && /\d/.test(value)) score += 1;
+    if (value.length >= 12) score += 1;
+    if (/[^A-Za-z0-9]/.test(value)) score += 1;
+    return Math.min(4, score);
+  }
+
+  function syncStrength() {
+    const value = strengthInput.value;
+    const score = scorePassword(value);
+    strengthMeter.dataset.score = String(score);
+    if (!hint) return;
+    hint.textContent = !value ? defaultHint
+      : score <= 1 ? 'Lemah — tambahkan panjang, huruf, dan angka.'
+      : score === 2 ? 'Cukup — coba tambah panjang atau simbol.'
+      : score === 3 ? 'Kuat.' : 'Sangat kuat.';
+  }
+
+  function syncConfirm() {
+    if (!confirmInput || !confirmHint) return;
+    if (!confirmInput.value) confirmHint.textContent = '';
+    else confirmHint.textContent = confirmInput.value === strengthInput.value ? 'Password sudah sama.' : 'Password belum sama.';
+  }
+
+  strengthInput.addEventListener('input', () => { syncStrength(); syncConfirm(); });
+  if (confirmInput) confirmInput.addEventListener('input', syncConfirm);
+  syncStrength();
+}
+
 const sharePanel = document.querySelector('[data-share]');
 if (sharePanel) {
   const input = sharePanel.querySelector('[data-share-url]');

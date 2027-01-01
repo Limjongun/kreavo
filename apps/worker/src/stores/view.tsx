@@ -27,8 +27,10 @@ function Layout({ title, description, accent, children }: PropsWithChildren<{
       <meta name="robots" content="noindex, nofollow" />
       <meta name="description" content={description} />
       <title>{title}</title>
+      <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
       <link rel="stylesheet" href="/theme.css" />
       <link rel="stylesheet" href="/storefront.css" />
+      <script type="module" src="/storefront.js"></script>
     </head>
     <body class={accent === 'forest' ? 'lime-store' : 'blue-store'}>
       <header class="container site-nav">

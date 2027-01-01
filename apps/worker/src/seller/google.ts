@@ -1,9 +1,8 @@
 import { createRemoteJWKSet, jwtVerify } from 'jose';
 import { z } from 'zod';
 import type { RequestContext } from '../env';
-import { randomToken } from './identity';
+import { googleIssuer as issuer, randomToken } from './identity';
 
-const issuer = 'https://accounts.google.com';
 const keys = createRemoteJWKSet(new URL('https://www.googleapis.com/oauth2/v3/certs'), { timeoutDuration: 5000 });
 
 export const googleFlowCookie = '__Host-kreavo-oauth';
@@ -59,7 +58,12 @@ export function readGoogleFlow(cookie: string | false | undefined, state: string
   }
 }
 
-export async function verifyGoogleCode(config: GoogleConfig, flow: GoogleFlow, code: string) {
+export type GoogleVerifyResult =
+  | { ok: true; subject: string; email: string }
+  | { ok: false; reason: 'failed' }
+  | { ok: false; reason: 'not_allowed'; email: string };
+
+export async function verifyGoogleCode(config: GoogleConfig, flow: GoogleFlow, code: string): Promise<GoogleVerifyResult> {
   const response = await fetch('https://oauth2.googleapis.com/token', {
     method: 'POST',
     body: new URLSearchParams({
@@ -68,9 +72,9 @@ export async function verifyGoogleCode(config: GoogleConfig, flow: GoogleFlow, c
     }),
     signal: AbortSignal.timeout(5000),
   });
-  if (!response.ok) return null;
+  if (!response.ok) return { ok: false, reason: 'failed' };
   const body = await response.json<{ id_token?: unknown }>();
-  if (typeof body.id_token !== 'string') return null;
+  if (typeof body.id_token !== 'string') return { ok: false, reason: 'failed' };
   const { payload } = await jwtVerify(body.id_token, keys, {
     issuer: [issuer, 'accounts.google.com'],
     audience: config.clientId,
@@ -82,7 +86,10 @@ export async function verifyGoogleCode(config: GoogleConfig, flow: GoogleFlow, c
   const requiresAuthorizedParty = (Array.isArray(payload.aud) && payload.aud.length > 1) || payload.azp !== undefined;
   if (!payload.sub || payload.nonce !== flow.nonce ||
     (requiresAuthorizedParty && payload.azp !== config.clientId) ||
-    payload.email_verified !== true || typeof payload.email !== 'string' ||
-    !config.allowlist.has(payload.email.trim().toLowerCase())) return null;
-  return { issuer, subject: payload.sub };
+    payload.email_verified !== true || typeof payload.email !== 'string') {
+    return { ok: false, reason: 'failed' };
+  }
+  const email = payload.email.trim().toLowerCase();
+  if (!config.allowlist.has(email)) return { ok: false, reason: 'not_allowed', email };
+  return { ok: true, subject: payload.sub, email };
 }

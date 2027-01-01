@@ -100,3 +100,34 @@
   .store-intro :is(h1, h2) { font-size: clamp(2rem, 10cqi, 3.15rem); }
   .catalog-grid { grid-template-columns: 1fr; }
 }
+
+/* ==========================================================================
+   Motion layer — storefront (legacy) & shared scroll reveal
+   ========================================================================== */
+
+.sf-reveal { opacity: 0; }
+.sf-reveal.is-in { opacity: 1; animation: sf-rise .62s cubic-bezier(.22, .61, .36, 1) var(--sf-delay, 0ms) backwards; }
+@keyframes sf-rise { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+
+.store-hero { animation: appear .62s cubic-bezier(.22, .61, .36, 1) both; }
+.store-hero-cover img { animation: cover-in .95s cubic-bezier(.22, .61, .36, 1) both; }
+.store-intro > * { animation: sf-rise .6s cubic-bezier(.22, .61, .36, 1) backwards; }
+.store-intro > :nth-child(1) { animation-delay: .06s; }
+.store-intro > :nth-child(2) { animation-delay: .12s; }
+.store-intro > :nth-child(3) { animation-delay: .18s; }
+.store-intro > :nth-child(4) { animation-delay: .24s; }
+.store-intro > :nth-child(n+5) { animation-delay: .28s; }
+
+.offer-card { transition: transform .3s cubic-bezier(.22, .61, .36, 1), box-shadow .3s ease, border-color .3s ease; }
+.offer-card:hover { transform: translateY(-4px); border-color: #c3d1ee; box-shadow: 0 18px 40px #11358b14; }
+.offer-cover::after { transition: transform .55s cubic-bezier(.22, .61, .36, 1); }
+.offer-card:hover .offer-cover::after { transform: translate(8%, -54%) scale(1.08) rotate(14deg); }
+.offer-content h3 span { display: inline-block; transition: transform .25s ease; }
+.offer-card:hover .offer-content h3 span { transform: translate(2px, -2px); }
+.breadcrumbs a { transition: color .2s ease; }
+.breadcrumbs a:hover { color: var(--royal); }
+
+@media (prefers-reduced-motion: reduce) {
+  .sf-reveal { opacity: 1 !important; animation: none !important; }
+  .store-intro > * { animation: none !important; }
+}
