@@ -26,6 +26,9 @@ export const paletteIds = [
   'paprika', 'archipelago', 'signal', 'flashcard', 'botanical', 'blueprint', 'still', 'riso',
   'gallery', 'vinyl', 'classified', 'dawn', 'pop', 'ledger', 'sheet', 'timeline', 'blush',
   'draft', 'crayon', 'headline', 'sticker', 'bone', 'motif', 'panggung',
+  'kebun', 'espresso', 'darkroom', 'langit', 'catur', 'kapur', 'sinema', 'kayu',
+  'aqua', 'atelier', 'sunburst', 'ujian', 'ikon', 'presentasi', 'tinta', 'pet',
+  'zamrud', 'manuskrip', 'siaran', 'kartu', 'karier', 'kantor', 'rajut', 'glam',
 ] as const;
 export const paletteId = z.enum(paletteIds);
 export type PaletteId = z.infer<typeof paletteId>;
@@ -49,6 +52,9 @@ export const siteBlock = z.discriminatedUnion('type', [
     artwork: z.enum([
       'stack', 'photo', 'none', 'bento', 'orbit', 'words', 'cards', 'window',
       'route', 'meter', 'wave', 'journal', 'bloom', 'timeline', 'pattern', 'chat', 'sheet',
+      'sprout', 'dripper', 'aperture', 'constellation', 'chess', 'chalkboard', 'script', 'plank',
+      'tank', 'spool', 'fretboard', 'omr', 'icons', 'slides', 'calligraphy', 'paw',
+      'ornament', 'manuscript', 'mic', 'envelope', 'ladder', 'stamp', 'yarn', 'makeup',
     ]).default('stack'),
     layout: z.enum(['split', 'center', 'banner', 'minimal', 'immersive']).default('split'),
     image: imageUrl,

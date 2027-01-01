@@ -212,6 +212,173 @@ function HeroArt({ artwork, title }: { artwork: BlockProps<'hero'>['artwork']; t
     <span class="mod-sticker s1">★</span><span class="mod-sticker s2">●</span><span class="mod-sticker s3">✦</span>
     <span class="mod-sticker s4">♥</span><span class="mod-sticker s5">◆</span><span class="mod-sticker s6">☺</span>
   </div>;
+  if (artwork === 'sprout') return <div class="mod-hero-art mod-hero-art-sprout" aria-hidden="true">
+    <span class="mod-sprout-pot" /><span class="mod-sprout-soil" />
+    <span class="mod-sprout-stem" /><span class="mod-sprout-leaf mod-sprout-leaf-a" /><span class="mod-sprout-leaf mod-sprout-leaf-b" /><span class="mod-sprout-leaf mod-sprout-leaf-c" />
+    <span class="mod-sprout-drop mod-sprout-drop-a" /><span class="mod-sprout-drop mod-sprout-drop-b" />
+  </div>;
+  if (artwork === 'dripper') return <div class="mod-hero-art mod-hero-art-dripper" aria-hidden="true">
+    <span class="mod-drip-steam"><i /><i /><i /></span>
+    <span class="mod-drip-cone" /><span class="mod-drip-collar" />
+    <span class="mod-drip-drop" />
+    <span class="mod-drip-server"><i /></span>
+    <span class="mod-drip-base" />
+  </div>;
+  if (artwork === 'aperture') return <div class="mod-hero-art mod-hero-art-aperture" aria-hidden="true">
+    <span class="mod-aperture-ring"><i /></span>
+    <span class="mod-aperture-dot" />
+    <span class="mod-aperture-label">f/1.8</span>
+  </div>;
+  if (artwork === 'constellation') return <div class="mod-hero-art mod-hero-art-constellation" aria-hidden="true">
+    <svg class="mod-const-lines" viewBox="0 0 200 200">
+      <polyline points="30,84 74,48 120,76 154,44 172,104 128,146 84,164 46,132 30,84" />
+      <circle cx="30" cy="84" r="3.2" /><circle cx="74" cy="48" r="4.4" /><circle cx="120" cy="76" r="3.2" />
+      <circle cx="154" cy="44" r="4.8" /><circle cx="172" cy="104" r="3" /><circle cx="128" cy="146" r="3.6" />
+      <circle cx="84" cy="164" r="3" /><circle cx="46" cy="132" r="4" />
+    </svg>
+    <span class="mod-star-shape mod-star-s1">✦</span><span class="mod-star-shape mod-star-s2">✦</span><span class="mod-star-shape mod-star-s3">✦</span>
+    <span class="mod-moon" />
+  </div>;
+  if (artwork === 'chess') return <div class="mod-hero-art mod-hero-art-chess" aria-hidden="true">
+    <span class="mod-chess-board" />
+    <span class="mod-chess-piece mod-chess-knight">♞</span>
+    <span class="mod-chess-piece mod-chess-pawn">♟</span>
+    <span class="mod-chess-rank">A · B · C · D</span>
+  </div>;
+  if (artwork === 'chalkboard') return <div class="mod-hero-art mod-hero-art-chalkboard" aria-hidden="true">
+    <span class="mod-chalk-board">
+      <i class="mod-chalk-title">Hari ini</i>
+      <i class="mod-chalk-line" /><i class="mod-chalk-line is-short" />
+      <b>2 + 3 = 5</b>
+    </span>
+    <span class="mod-chalk-stick" /><span class="mod-chalk-eraser" />
+  </div>;
+  if (artwork === 'script') return <div class="mod-hero-art mod-hero-art-script" aria-hidden="true">
+    <span class="mod-script-page">
+      <i class="mod-script-slug">INT. KAFE — MALAM</i>
+      <i class="mod-script-line" /><i class="mod-script-line" /><i class="mod-script-line is-short" />
+      <i class="mod-script-action">RINA</i>
+      <i class="mod-script-line" /><i class="mod-script-line is-mid" />
+    </span>
+    <span class="mod-clapper-small" />
+  </div>;
+  if (artwork === 'plank') return <div class="mod-hero-art mod-hero-art-plank" aria-hidden="true">
+    <span class="mod-plank-board"><i /><i /><i /><i /></span>
+    <span class="mod-plank-ruler"><i /><i /><i /><i /><i /><i /><i /></span>
+  </div>;
+  if (artwork === 'tank') return <div class="mod-hero-art mod-hero-art-tank" aria-hidden="true">
+    <span class="mod-tank-light" />
+    <span class="mod-tank-glass">
+      <span class="mod-tank-sand" />
+      <span class="mod-tank-plant p1" /><span class="mod-tank-plant p2" /><span class="mod-tank-plant p3" />
+      <span class="mod-tank-fish f1" /><span class="mod-tank-fish f2" />
+      <span class="mod-tank-bubble b1" /><span class="mod-tank-bubble b2" /><span class="mod-tank-bubble b3" /><span class="mod-tank-bubble b4" />
+    </span>
+  </div>;
+  if (artwork === 'spool') return <div class="mod-hero-art mod-hero-art-spool" aria-hidden="true">
+    <span class="mod-spool-top" />
+    <span class="mod-spool-thread"><i /><i /><i /><i /><i /></span>
+    <span class="mod-spool-bottom" />
+    <span class="mod-spool-needle" />
+    <span class="mod-spool-stitch" />
+  </div>;
+  if (artwork === 'fretboard') return <div class="mod-hero-art mod-hero-art-fretboard" aria-hidden="true">
+    <span class="mod-fret-board">
+      <span class="mod-fret-strings"><i /><i /><i /><i /><i /><i /></span>
+      <span class="mod-fret-wires"><i /><i /><i /><i /><i /></span>
+      <span class="mod-fret-dot d1" /><span class="mod-fret-dot d2" /><span class="mod-fret-dot d3" />
+    </span>
+  </div>;
+  if (artwork === 'omr') return <div class="mod-hero-art mod-hero-art-omr" aria-hidden="true">
+    <span class="mod-omr-sheet">
+      <span class="mod-omr-head"><i /><i /></span>
+      <span class="mod-omr-rows">
+        {[0, 1, 2, 3].map(row => <span class="mod-omr-row">
+          {[0, 1, 2, 3, 4].map(col => <i class={((row === 1 && col === 2) || (row === 2 && col === 4) || (row === 3 && col === 0)) ? 'is-fill' : ''} />)}
+        </span>)}
+      </span>
+    </span>
+    <span class="mod-omr-pencil" />
+  </div>;
+  if (artwork === 'icons') return <div class="mod-hero-art mod-hero-art-icons" aria-hidden="true">
+    <span class="mod-icon-panel">
+      <span class="mod-icon-search"><i>cari ikon…</i></span>
+      <span class="mod-icon-grid">
+        <span><i>★</i></span><span><i>⚡</i></span><span><i>♥</i></span>
+        <span><i>✉</i></span><span><i>☁</i></span><span><i>⌂</i></span>
+        <span><i>▶</i></span><span><i>✦</i></span><span><i>⚙</i></span>
+      </span>
+    </span>
+  </div>;
+  if (artwork === 'slides') return <div class="mod-hero-art mod-hero-art-slides" aria-hidden="true">
+    <span class="mod-slide s-back" /><span class="mod-slide s-mid" />
+    <span class="mod-slide s-front">
+      <i class="mod-slide-title" /><i class="mod-slide-line" /><i class="mod-slide-line is-short" />
+      <span class="mod-slide-bars"><b /><b /><b /></span>
+    </span>
+  </div>;
+  if (artwork === 'calligraphy') return <div class="mod-hero-art mod-hero-art-calligraphy" aria-hidden="true">
+    <span class="mod-call-sheet">
+      <i class="mod-call-guide g1" /><i class="mod-call-guide g2" /><i class="mod-call-guide g3" />
+      <b>Aa</b><em>abcdefg</em>
+    </span>
+    <span class="mod-nib" /><span class="mod-ink-drop" />
+  </div>;
+  if (artwork === 'paw') return <div class="mod-hero-art mod-hero-art-paw" aria-hidden="true">
+    <span class="mod-paw"><i class="mod-toe t1" /><i class="mod-toe t2" /><i class="mod-toe t3" /><i class="mod-toe t4" /><b class="mod-pad" /></span>
+    <span class="mod-bone" /><span class="mod-paw-badge">♥</span>
+    <span class="mod-paw-dot d1" /><span class="mod-paw-dot d2" />
+  </div>;
+  if (artwork === 'ornament') return <div class="mod-hero-art mod-hero-art-ornament" aria-hidden="true">
+    <span class="mod-orn-panel">
+      <span class="mod-orn-star"><i /><i /></span>
+      <span class="mod-orn-dots"><i /><i /><i /></span>
+    </span>
+    <span class="mod-orn-base" />
+  </div>;
+  if (artwork === 'manuscript') return <div class="mod-hero-art mod-hero-art-manuscript" aria-hidden="true">
+    <span class="mod-manu-page p-back"><i /><i /><i /><i /></span>
+    <span class="mod-manu-page p-front">
+      <i class="mod-manu-head" /><i /><i /><i /><i class="is-short" /><b />
+    </span>
+    <span class="mod-manu-pen" /><span class="mod-manu-clip" />
+  </div>;
+  if (artwork === 'mic') return <div class="mod-hero-art mod-hero-art-mic" aria-hidden="true">
+    <span class="mod-mic-ring r1" /><span class="mod-mic-ring r2" />
+    <span class="mod-mic-capsule"><i /><i /><i /><i /><i /></span>
+    <span class="mod-mic-yoke" /><span class="mod-mic-stem" /><span class="mod-mic-base" />
+    <span class="mod-onair">ON AIR</span>
+  </div>;
+  if (artwork === 'envelope') return <div class="mod-hero-art mod-hero-art-envelope" aria-hidden="true">
+    <span class="mod-env-flap" />
+    <span class="mod-env-back" />
+    <span class="mod-env-card"><b>Selamat!</b><i /><i /></span>
+    <span class="mod-env-front" />
+    <span class="mod-env-confetti"><i /><i /><i /><i /><i /><i /><i /></span>
+  </div>;
+  if (artwork === 'ladder') return <div class="mod-hero-art mod-hero-art-ladder" aria-hidden="true">
+    <span class="mod-ladder-bar b1"><i>01</i></span><span class="mod-ladder-bar b2"><i>02</i></span>
+    <span class="mod-ladder-bar b3"><i>03</i></span><span class="mod-ladder-bar b4"><i>04</i></span>
+    <span class="mod-ladder-flag"><i>★</i></span>
+  </div>;
+  if (artwork === 'stamp') return <div class="mod-hero-art mod-hero-art-stamp" aria-hidden="true">
+    <span class="mod-doc-sheet s-back"><i /><i /><i /></span>
+    <span class="mod-doc-sheet s-front"><i class="mod-doc-head" /><i /><i /><i /><i class="is-short" /></span>
+    <span class="mod-stamp-seal"><i>✓</i></span>
+    <span class="mod-paperclip" />
+  </div>;
+  if (artwork === 'yarn') return <div class="mod-hero-art mod-hero-art-yarn" aria-hidden="true">
+    <span class="mod-yarn-trail" />
+    <span class="mod-yarn-ball"><i /><i /><i /></span>
+    <span class="mod-crochet-hook" />
+    <span class="mod-yarn-small" />
+  </div>;
+  if (artwork === 'makeup') return <div class="mod-hero-art mod-hero-art-makeup" aria-hidden="true">
+    <span class="mod-lipstick"><b /><i /></span>
+    <span class="mod-compact"><b class="c1" /><b class="c2" /><b class="c3" /></span>
+    <span class="mod-brush" />
+    <span class="mod-swatch s1" /><span class="mod-swatch s2" /><span class="mod-swatch s3" />
+  </div>;
   return null;
 }
 

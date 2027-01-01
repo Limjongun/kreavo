@@ -49,6 +49,12 @@ export const blockLibrary = {
         ['stack', 'Kartu bertumpuk'], ['bento', 'Bento tile'], ['orbit', 'Orbit'], ['cards', 'Kartu penggemar'], ['window', 'Mockup jendela aplikasi'],
         ['route', 'Rute perjalanan'], ['meter', 'Cincin progres'], ['wave', 'Gelombang suara & piringan'], ['journal', 'Buku terbuka'], ['bloom', 'Kelopak lembut'],
         ['timeline', 'Linimasa video'], ['pattern', 'Tile motif'], ['chat', 'Gelembung percakapan'], ['sheet', 'Lembar stiker'],
+        ['sprout', 'Tunas tanaman'], ['dripper', 'Dripper kopi'], ['aperture', 'Diafragma kamera'], ['constellation', 'Rasi bintang'],
+        ['chess', 'Papan catur'], ['chalkboard', 'Papan tulis kapur'], ['script', 'Halaman naskah film'], ['plank', 'Papan kayu & penggaris'],
+        ['tank', 'Akuarium mini'], ['spool', 'Gelendong benang'], ['fretboard', 'Fretboard gitar'], ['omr', 'Lembar jawaban ujian'],
+        ['icons', 'Panel ikon'], ['slides', 'Tumpukan slide'], ['calligraphy', 'Lembar kaligrafi'], ['paw', 'Jejak kaki & tulang'],
+        ['ornament', 'Panel ornamen'], ['manuscript', 'Naskah & pena'], ['mic', 'Mikrofon siaran'], ['envelope', 'Amplop kartu ucapan'],
+        ['ladder', 'Tangga karier'], ['stamp', 'Dokumen & stempel'], ['yarn', 'Bola benang & hakpen'], ['makeup', 'Lipstik & palet'],
         ['words', 'Tipografi besar'], ['photo', 'Foto studio'], ['none', 'Tanpa gambar'],
       ] },
       { key: 'layout', label: 'Susunan hero', choices: [['split', 'Terbelah'], ['center', 'Tengah'], ['banner', 'Banner'], ['minimal', 'Minimal editorial'], ['immersive', 'Imersif (foto penuh)']] },
@@ -3014,6 +3020,1756 @@ const naskahAcara: Template = {
   },
 };
 
+const kebunRumah: Template = {
+  id: 'kebun-rumah',
+  name: 'Kebun Rumah',
+  tagline: 'Toko panduan berkebun bergaya jurnal taman: hijau daun, krem hangat, dan artwork tunas.',
+  description: 'Hero dengan tunas dan foto tangan menanam, katalog kartu lembut, linimasa menanam, galeri tanaman berfoto, serta kutipan bergaya catatan pekebun. Pas untuk panduan berkebun, kalender tanam, dan ebook hidroponik rumahan.',
+  category: 'Panduan berkebun & tanaman',
+  tags: ['Berkebun', 'Tanaman', 'Ebook'],
+  palette: 'kebun',
+  typeface: 'editorial',
+  vibe: 'warm',
+  create({ title, description }): StoreSite {
+    return {
+      template: 'kebun-rumah',
+      appearance: { typeface: 'editorial', spacing: 'relaxed', palette: 'kebun', radius: 'soft', motion: 'subtle' },
+      announcement: { text: 'Musim tanam baru: panduan kebun rumahan edisi 2027 sudah tersedia.', tone: 'soft', buttonLabel: 'Lihat panduan', buttonLink: 'page:panduan' },
+      header: { brand: '', style: 'text', links: true, sticky: false, buttonLabel: 'Mulai berkebun', buttonLink: 'page:kebun' },
+      footer: { title: '', body: 'Panduan berkebun rumahan untuk lahan sempit, pot, dan hidroponik.', links: true, email: '', buttonLabel: '', buttonLink: '' },
+      pages: [
+        page('home', 'Beranda',
+          section('hero', 'hero-kebun', { eyebrow: 'Panduan berkebun rumahan', title, body: description, image: photo('1416879595882-3373a0480b5b', 1400), artwork: 'sprout', layout: 'split', buttonLabel: 'Jelajahi kebun', buttonLink: 'page:kebun' }),
+          section('catalog', 'katalog-beranda', { title: 'Panduan pilihan pekan ini', body: 'Panduan praktis untuk lahan sempit, pot, dan hidroponik rumahan.', layout: 'grid', card: 'cover', columns: '3', search: false }),
+          section('steps', 'langkah-menanam', { style: 'timeline', eyebrow: 'Mulai dari nol', title: 'Empat langkah menanam di rumah', body: '', items: [
+            { title: 'Petakan cahaya', body: 'Amati arah matahari di balkon atau halaman selama satu hari penuh.' },
+            { title: 'Siapkan media tanam', body: 'Campur tanah, kompos, dan sekam dengan perbandingan sederhana.' },
+            { title: 'Pilih tanaman sesuai ruang', body: 'Mulai dari sayuran daun dan herbs yang cepat panen.' },
+            { title: 'Rawat dan catat', body: 'Catat penyiraman dan pertumbuhan di kalender tanam.' },
+          ] }),
+          section('perks', 'kenapa-kebun', { style: 'list', columns: '2', eyebrow: 'Kenapa panduan ini', title: 'Dibuat untuk pekebun kota', body: '', items: [
+            { title: 'Lahan sempit', body: 'Resep pot dan rak vertikal untuk balkon serta teras sempit.' },
+            { title: 'Bahan mudah', body: 'Media tanam dan pupuk yang tersedia di toko pertanian terdekat.' },
+            { title: 'Kalender jelas', body: 'Jadwal semai, pindah tanam, dan panen untuk setiap musim.' },
+            { title: 'Tanpa alat mahal', body: 'Cukup sekop kecil, pot, dan botol semprot untuk memulai.' },
+          ] }),
+          section('gallery', 'cuplikan-kebun', { style: 'tiles', eyebrow: 'Dari kebun pembaca', title: 'Tanaman yang tumbuh dari panduan ini', body: '', items: [
+            { title: 'Semai di tray', caption: 'Bibit sayuran siap pindah ke pot', image: photo('1466692476868-aef1dfb1e735', 900) },
+            { title: 'Sukulen di pot mint', caption: 'Tanaman kecil untuk meja kerja', image: photo('1485955900006-10f4d324d411', 900) },
+            { title: 'Bonsai di teras', caption: 'Merawat tanaman lambat tumbuh', image: photo('1520412099551-62b6bafeb5bb', 900) },
+          ] }),
+          section('quote', 'quote-kebun', { quote: 'Menanam satu pot hari ini lebih baik daripada menunggu halaman luas tahun depan.', name: 'Kebun Rumah', role: 'Catatan penulis', tone: 'white' })),
+        page('kebun', 'Kebun',
+          section('catalog', 'katalog-kebun', { title: 'Semua panduan & kalender', body: 'Cari tanaman atau saring jenis panduannya.', layout: 'grid', card: 'cover', columns: '3', search: true, sort: true, filters: true })),
+        page('panduan', 'Panduan',
+          section('chapters', 'isi-panduan', { style: 'list', eyebrow: 'Isi buku', title: 'Empat bab utama', body: '', items: [
+            { title: 'Menyiapkan ruang tanam', body: 'Memilih lokasi, pot, dan media tanam sesuai cahaya yang tersedia.' },
+            { title: 'Menanam & menyemai', body: 'Kedalaman tanam, jarak, dan cara menyiram bibit muda.' },
+            { title: 'Merawat tiap pekan', body: 'Pupuk, hama, dan tanda-tanda tanaman butuh lebih banyak air.' },
+            { title: 'Panen & menanam ulang', body: 'Waktu panen dan cara menyiapkan pot untuk siklus berikutnya.' },
+          ] }),
+          section('text', 'catatan-panduan', { title: 'Dari balkon ke meja makan', body: 'Panduan ini ditulis untuk rumah dengan ruang terbatas. Setiap bab dimulai dari satu pot, lalu berkembang ke rak dan hidroponik sederhana sesuai kenyamananmu.\n\nTidak perlu membeli semua alat sekaligus. Mulai dari satu jenis tanaman yang paling sering kamu pakai di dapur.', tone: 'white' }),
+          section('contact', 'kontak-kebun', { title: 'Tanya tanaman atau musim tanam?', body: 'Ceritakan kondisi cahaya dan ruang yang kamu punya, kami bantu pilih tanaman yang paling pas.' })),
+        page('tanya-jawab', 'Tanya jawab',
+          section('faq', 'faq-balkon', { question: 'Apakah panduan cocok untuk balkon sempit?', answer: 'Cocok. Ada bagian khusus yang membahas pot gantung, rak vertikal, dan tanaman yang tetap tumbuh di bawah sinar matahari tidak langsung.' }),
+          section('faq', 'faq-format-kebun', { question: 'Format apa yang saya terima?', answer: 'Setiap panduan dikirim dalam PDF berwarna yang nyaman dibaca di ponsel maupun dicetak. Kalender tanam tersedia dalam versi PDF dan salinan digital.' }),
+          section('faq', 'faq-pembaruan-kebun', { question: 'Apakah ada pembaruan musiman?', answer: 'Ya. Pembeli panduan yang sama mendapat pembaruan kalender tanam setiap musim tanpa biaya tambahan.' })),
+      ],
+    };
+  },
+  demo(): ModularStorefront {
+    const site = kebunRumah.create({
+      title: 'Kebun kecil yang rajin berbuah, bahkan di balkon sempit.',
+      description: 'Panduan menanam sayuran dan herbs di rumah dengan langkah sederhana, kalender tanam, dan tips merawat tanaman dari pot pertama.',
+    });
+    site.header.brand = 'Kebun Rumah';
+    site.footer = { title: 'Kebun Rumah', body: 'Panduan berkebun rumahan untuk lahan sempit, pot, dan hidroponik.', links: true, email: '', buttonLabel: 'Kenali kebun kami', buttonLink: 'page:panduan' };
+    return {
+      slug: 'kebun-rumah', name: 'Kebun Rumah', config: { schemaVersion: 2, theme: { accent: 'violet' }, site },
+      offers: [
+        { slug: 'panduan-berkebun-pemula', name: 'Panduan Berkebun untuk Pemula', description: 'Ebook 80 halaman berisi cara memilih pot, media tanam, dan merawat sayuran dari semai sampai panen.', type: 'DIGITAL', priceIdr: 59000 },
+        { slug: 'kalender-tanam-12-bulan', name: 'Kalender Tanam 12 Bulan', description: 'Jadwal semai, pindah tanam, dan panen untuk 24 tanaman sayur dan herbs populer.', type: 'DIGITAL', priceIdr: 39000 },
+        { slug: 'panduan-hidroponik-rumah', name: 'Panduan Hidroponik Rumahan', description: 'Sistem wick dan NFT sederhana dengan daftar alat, nutrisi, dan perawatan mingguan.', type: 'DIGITAL', priceIdr: 69000 },
+      ],
+    };
+  },
+};
+
+const kopiRumahan: Template = {
+  id: 'kopi-rumahan',
+  name: 'Kopi Rumahan',
+  tagline: 'Toko panduan seduh kopi bernuansa kafe malam: cokelat espresso, emas hangat, dan artwork dripper.',
+  description: 'Hero gelap dengan artwork dripper dan foto pour-over, katalog menu dua kolom, daftar bab, galeri suasana seduh, serta kutipan serif miring. Pas untuk panduan manual brew, kartu resep rasio, dan kelas roasting rumahan.',
+  category: 'Panduan kopi & manual brew',
+  tags: ['Kopi', 'Manual brew', 'Kelas'],
+  palette: 'espresso',
+  typeface: 'classic',
+  vibe: 'warm',
+  create({ title, description }): StoreSite {
+    return {
+      template: 'kopi-rumahan',
+      appearance: { typeface: 'classic', spacing: 'relaxed', palette: 'espresso', radius: 'sharp', motion: 'subtle' },
+      announcement: { text: 'Edisi baru: kartu resep rasio 1:15 dan 1:16 sudah masuk paket.', tone: 'accent', buttonLabel: 'Lihat menu', buttonLink: 'page:menu' },
+      header: { brand: '', style: 'mark', links: true, sticky: true, buttonLabel: 'Lihat menu', buttonLink: 'page:menu' },
+      footer: { title: '', body: 'Panduan seduh kopi rumahan dengan takaran yang bisa diulang setiap pagi.', links: true, email: '', buttonLabel: '', buttonLink: '' },
+      pages: [
+        page('home', 'Beranda',
+          section('hero', 'hero-kopi', { eyebrow: 'Panduan manual brew', title, body: description, image: photo('1442512595331-e89e73853f31', 1400), artwork: 'dripper', layout: 'split', buttonLabel: 'Jelajahi menu', buttonLink: 'page:menu' }),
+          section('catalog', 'menu-beranda', { title: 'Racikan pilihan pekan ini', body: 'Panduan seduh, kartu resep, dan kelas singkat untuk kopi rumahan.', layout: 'grid', card: 'cover', columns: '2', search: false }),
+          section('chapters', 'isi-panduan-kopi', { style: 'list', eyebrow: 'Isi panduan', title: 'Dari biji ke cangkir tanpa alat mahal', body: '', items: [
+            { title: 'Kenali sangrai', body: 'Perbedaan sangrai terang dan gelap serta pengaruhnya pada rasa.' },
+            { title: 'Rasio & gilingan', body: 'Takaran kopi dan air yang mudah ditimbang tanpa timbangan digital.' },
+            { title: 'Teknik seduh', body: 'Pour-over, french press, dan kopi tubruk dengan hasil konsisten.' },
+            { title: 'Mencatat rasa', body: 'Lembar catatan sederhana untuk mengulang seduhan favorit.' },
+          ] }),
+          section('gallery', 'suasana-seduh', { style: 'strip', eyebrow: 'Suasana seduh', title: 'Ritual pagi yang bisa diulang', body: '', items: [
+            { title: 'Latte di meja kayu', caption: 'Menu susu untuk akhir pekan', image: photo('1509042239860-f550ce710b93', 900) },
+            { title: 'Cangkir di atas biji', caption: 'Menakar rasio dari biji yang baru digiling', image: photo('1512568400610-62da28bc8a13', 900) },
+            { title: 'Biji & latte', caption: 'Perbandingan sangrai untuk racikan rumahan', image: photo('1511920170033-f8396924c348', 900) },
+          ] }),
+          section('quote', 'quote-kopi', { quote: 'Secangkir kopi yang enak dimulai dari takaran yang dicatat, bukan dari alat yang mahal.', name: 'Kopi Rumahan', role: 'Catatan barista', tone: 'white' })),
+        page('menu', 'Menu',
+          section('catalog', 'katalog-menu', { title: 'Semua resep & panduan', body: 'Cari gaya seduh atau saring jenis panduannya.', layout: 'grid', card: 'cover', columns: '2', search: true, sort: true, filters: true })),
+        page('racik', 'Cara seduh',
+          section('steps', 'ritual-pour-over', { style: 'timeline', eyebrow: 'Ritual 4 menit', title: 'Langkah seduh pour-over di rumah', body: '', items: [
+            { title: 'Panaskan air & bilas filter', body: 'Air sekitar 92 derajat Celsius, bilas filter kertas agar tidak berbau.' },
+            { title: 'Masukkan kopi & blooming', body: 'Tuang air dua kali lipat berat kopi, diamkan 30 detik.' },
+            { title: 'Tuang bertahap', body: 'Tuang melingkar pelan sampai total air sesuai rasio.' },
+            { title: 'Aduk & nikmati', body: 'Aduk ringan carafe, tunggu suhu turun, lalu catat rasanya.' },
+          ] }),
+          section('text', 'catatan-rasio', { title: 'Catat rasio, ulangi rasio favoritmu', body: 'Rasio 1:15 menghasilkan seduhan yang lebih pekat, sedangkan 1:16 terasa lebih ringan. Mulailah dari salah satu, lalu ubah satu variabel saja setiap kali menyeduh: rasio, gilingan, atau suhu.\n\nDengan mencatat perubahan kecil, kamu akan menemukan resep yang paling cocok dengan biji kopi langgananmu.', tone: 'white' }),
+          section('contact', 'kontak-kopi', { title: 'Bingung memilih alat seduh?', body: 'Ceritakan kebiasaan minum kopimu, kami bantu pilih alat dan panduan yang paling pas.' })),
+        page('tanya-jawab', 'Tanya jawab',
+          section('faq', 'faq-alat-kopi', { question: 'Apakah butuh alat mahal?', answer: 'Tidak. Semua resep diuji dengan dripper keramik sederhana, french press, dan gelas ukur rumahan.' }),
+          section('faq', 'faq-biji-kopi', { question: 'Biji kopi apa yang cocok untuk pemula?', answer: 'Biji sangrai sedang dari petani lokal mudah ditemukan dan memaafkan variasi kecil saat menyeduh.' }),
+          section('faq', 'faq-kelas-roasting', { question: 'Apakah kelas roasting memakai alat khusus?', answer: 'Kelas memakai wajan dan oven rumahan. Daftar alat lengkap dikirim sebelum kelas dimulai.' })),
+      ],
+    };
+  },
+  demo(): ModularStorefront {
+    const site = kopiRumahan.create({
+      title: 'Racikan kopi rumahan yang konsisten, tanpa perlu alat mahal.',
+      description: 'Panduan manual brew, kartu resep rasio, dan kelas roasting singkat untuk menikmati kopi yang lebih enak setiap pagi.',
+    });
+    site.header.brand = 'Kopi Rumahan';
+    site.footer = { title: 'Kopi Rumahan', body: 'Panduan seduh kopi rumahan dengan takaran yang bisa diulang.', links: true, email: '', buttonLabel: 'Baca cara seduh', buttonLink: 'page:racik' };
+    return {
+      slug: 'kopi-rumahan', name: 'Kopi Rumahan', config: { schemaVersion: 2, theme: { accent: 'violet' }, site },
+      offers: [
+        { slug: 'panduan-manual-brew', name: 'Panduan Manual Brew di Rumah', description: 'Ebook resep pour-over, french press, dan kopi tubruk dengan takaran gram yang mudah diikuti.', type: 'DIGITAL', priceIdr: 49000 },
+        { slug: 'kartu-resep-kopi', name: 'Kartu Resep Rasio Kopi', description: 'Dua puluh kartu resep rasio dan gilingan siap cetak untuk ditempel di dapur.', type: 'DIGITAL', priceIdr: 29000 },
+        { slug: 'kelas-roasting-rumahan', name: 'Kelas Roasting Kopi Rumahan', description: 'Kelas video singkat menyangrai biji kopi dengan wajan dan oven rumahan.', type: 'DIGITAL', priceIdr: 69000 },
+      ],
+    };
+  },
+};
+
+const fotografiDasar: Template = {
+  id: 'fotografi-dasar',
+  name: 'Fotografi Dasar',
+  tagline: 'Toko kelas fotografi bergaya darkroom: hitam pekat, merah safelight, dan artwork diafragma.',
+  description: 'Hero gelap dengan artwork diafragma dan foto kamera, katalog kartu poster berbingkai merah, materi kurikulum, strip galeri, serta kutipan bergaya catatan ruang gelap. Pas untuk kelas fotografi, preset warna, dan ebook komposisi.',
+  category: 'Kelas fotografi & preset',
+  tags: ['Fotografi', 'Kelas', 'Preset'],
+  palette: 'darkroom',
+  typeface: 'tech',
+  vibe: 'dark',
+  create({ title, description }): StoreSite {
+    return {
+      template: 'fotografi-dasar',
+      appearance: { typeface: 'tech', spacing: 'compact', palette: 'darkroom', radius: 'sharp', motion: 'subtle' },
+      announcement: { text: 'Kelas batch baru dibuka: kuota 30 peserta per angkatan.', tone: 'accent', buttonLabel: 'Lihat kelas', buttonLink: 'page:kelas' },
+      header: { brand: '', style: 'mark', links: true, sticky: true, buttonLabel: 'Ikut kelas', buttonLink: 'page:kelas' },
+      footer: { title: '', body: 'Kelas fotografi digital, preset warna, dan panduan komposisi untuk pemula.', links: true, email: '', buttonLabel: '', buttonLink: '' },
+      pages: [
+        page('home', 'Beranda',
+          section('hero', 'hero-foto', { eyebrow: 'Kelas fotografi digital', title, body: description, image: photo('1492691527719-9d1e07e534b4', 1400), artwork: 'aperture', layout: 'split', buttonLabel: 'Lihat kelas', buttonLink: 'page:kelas' }),
+          section('catalog', 'kelas-beranda-foto', { title: 'Kelas & preset pilihan', body: 'Dari memahami segitiga eksposur sampai menyunting warna secara konsisten.', layout: 'grid', card: 'poster', columns: '3', search: false }),
+          section('chapters', 'kurikulum-foto', { style: 'cards', eyebrow: 'Kurikulum', title: 'Empat bab yang bikin kamu paham kamera', body: '', items: [
+            { title: 'Segitiga eksposur', body: 'ISO, diafragma, dan kecepatan rana dengan contoh nyata.' },
+            { title: 'Cahaya & komposisi', body: 'Membaca arah cahaya dan menyusun bingkai yang enak dilihat.' },
+            { title: 'Potret & jalanan', body: 'Pendekatan memotret orang dan momen tanpa membuat canggung.' },
+            { title: 'Penyuntingan warna', body: 'Alur kerja dasar dan preset untuk hasil yang konsisten.' },
+          ] }),
+          section('steps', 'langkah-foto', { style: 'compact', eyebrow: 'Cara belajar', title: 'Tiga langkah mulai memotret manual', body: '', items: [
+            { title: 'Kuasai mode manual', body: 'Mulai dari satu lensa dan satu objek selama sepekan.' },
+            { title: 'Ikuti tugas mingguan', body: 'Setiap pekan ada tema dan batas jumlah bingkai.' },
+            { title: 'Bahas hasil', body: 'Unggah tiga foto terbaik untuk mendapat umpan balik.' },
+          ] }),
+          section('gallery', 'galeri-foto', { style: 'strip', eyebrow: 'Dunia di balik lensa', title: 'Peralatan & suasana yang menemani', body: '', items: [
+            { title: 'Kamera klasik', caption: 'Belajar membaca cahaya dari kamera sederhana', image: photo('1510127034890-ba27508e9f1c', 900) },
+            { title: 'Cetak instan', caption: 'Menikmati hasil tanpa layar', image: photo('1526170375885-4d8ecf77b99f', 900) },
+            { title: 'Meja penyuntingan', caption: 'Merapikan warna sebelum dibagikan', image: photo('1492619375914-88005aa9e8fb', 900) },
+          ] }),
+          section('faq', 'faq-kamera-hp', { question: 'Apakah perlu kamera mirrorless?', answer: 'Tidak wajib. Materi dasar bisa diikuti dengan kamera apa pun, termasuk kamera ponsel yang memiliki mode manual.' }),
+          section('faq', 'faq-daring-foto', { question: 'Bagaimana kelas berlangsung?', answer: 'Kelas terdiri dari video singkat, tugas mingguan, dan sesi tanya jawab daring setiap Sabtu.' })),
+        page('kelas', 'Kelas',
+          section('catalog', 'katalog-kelas-foto', { title: 'Semua kelas & preset', body: 'Cari topik atau saring jenis materinya.', layout: 'grid', card: 'cover', columns: '3', search: true, sort: true, filters: true })),
+        page('kurikulum', 'Kurikulum',
+          section('chapters', 'daftar-kurikulum-foto', { style: 'split', eyebrow: 'Peta belajar', title: 'Empat keterampilan inti', body: '', items: [
+            { title: 'Melihat cahaya', body: 'Mengenali arah, kualitas, dan warna cahaya di sekitar.' },
+            { title: 'Mengatur kamera', body: 'Memilih diafragma dan kecepatan rana tanpa ragu.' },
+            { title: 'Menyusun bingkai', body: 'Ruang negatif, garis, dan ritme visual di dalam foto.' },
+            { title: 'Menyunting warna', body: 'Menjaga konsistensi warna untuk portofolio.' },
+          ] }),
+          section('text', 'catatan-kurikulum-foto', { title: 'Belajar dengan tugas kecil yang terukur', body: 'Setiap bab disertai tugas 15 menit dan daftar periksa penilaian diri. Kamu bisa mengulang tugas selama sepekan sebelum lanjut ke bab berikutnya.\n\nSemua contoh foto diambil oleh pengajar dengan peralatan sederhana agar mudah dibandingkan dengan hasilmu sendiri.', tone: 'white' }),
+          section('contact', 'kontak-foto', { title: 'Tanya kamera atau lensa?', body: 'Sebutkan kamera yang kamu punya dan gaya foto yang ingin dikuasai, kami bantu pilih kelas yang paling pas.' })),
+        page('tanya-jawab', 'Tanya jawab',
+          section('faq', 'faq-pemula-foto', { question: 'Apakah cocok untuk pemula total?', answer: 'Cocok. Kelas dimulai dari fungsi dasar kamera dan tidak mengandaikan pengalaman fotografi sebelumnya.' }),
+          section('faq', 'faq-preset-aplikasi', { question: 'Preset untuk aplikasi apa?', answer: 'Preset tersedia untuk Lightroom Classic, Lightroom mobile, dan Adobe Camera Raw.' }),
+          section('faq', 'faq-akses-foto', { question: 'Berapa lama akses kelas?', answer: 'Rekaman kelas dan pembaruan materi bisa diakses tanpa batas waktu oleh pembeli yang sama.' })),
+      ],
+    };
+  },
+  demo(): ModularStorefront {
+    const site = fotografiDasar.create({
+      title: 'Belajar memotret manual tanpa istilah yang bikin pusing.',
+      description: 'Kelas fotografi digital dengan tugas mingguan, preset warna siap pakai, dan panduan komposisi yang bisa dipraktikkan dengan kamera apa pun.',
+    });
+    site.header.brand = 'Fotografi Dasar';
+    site.footer = { title: 'Fotografi Dasar', body: 'Kelas fotografi digital dan preset warna untuk pemula.', links: true, email: '', buttonLabel: 'Lihat kurikulum', buttonLink: 'page:kurikulum' };
+    return {
+      slug: 'fotografi-dasar', name: 'Fotografi Dasar', config: { schemaVersion: 2, theme: { accent: 'violet' }, site },
+      offers: [
+        { slug: 'kelas-fotografi-dasar', name: 'Kelas Fotografi Dasar 30 Hari', description: 'Kelas video dan tugas mingguan tentang eksposur, komposisi, potret, dan penyuntingan warna dasar.', type: 'DIGITAL', priceIdr: 149000 },
+        { slug: 'preset-warna-hangat', name: 'Preset Warna Hangat untuk Lightroom', description: 'Dua belas preset warna hangat untuk foto jalanan, potret, dan suasana sore.', type: 'DIGITAL', priceIdr: 59000 },
+        { slug: 'panduan-komposisi-30-hari', name: 'Panduan Komposisi 30 Hari', description: 'Ebook latihan komposisi harian dengan 30 tugas foto dan lembar evaluasi diri.', type: 'DIGITAL', priceIdr: 69000 },
+      ],
+    };
+  },
+};
+
+const rasiLangit: Template = {
+  id: 'rasi-langit',
+  name: 'Rasi Langit',
+  tagline: 'Toko panduan langit malam bernuansa observatorium: indigo pekat, emas bintang, dan artwork rasi.',
+  description: 'Hero gelap dengan artwork rasi bintang dan foto galaksi, katalog kartu peta, deretan angka langit, daftar bab, galeri benda langit, serta kutipan miring di antara garis emas. Pas untuk peta bintang, jurnal pengamatan, dan kelas astrofotografi.',
+  category: 'Panduan astronomi & jurnal langit',
+  tags: ['Astronomi', 'Peta bintang', 'Jurnal'],
+  palette: 'langit',
+  typeface: 'editorial',
+  vibe: 'cool',
+  create({ title, description }): StoreSite {
+    return {
+      template: 'rasi-langit',
+      appearance: { typeface: 'editorial', spacing: 'relaxed', palette: 'langit', radius: 'soft', motion: 'subtle' },
+      announcement: { text: 'Jurnal langit edisi 2027 dengan peta bintang per bulan sudah tersedia.', tone: 'soft', buttonLabel: 'Lihat jurnal', buttonLink: 'page:jurnal' },
+      header: { brand: '', style: 'text', links: true, sticky: false, buttonLabel: 'Lihat peta', buttonLink: 'page:peta' },
+      footer: { title: '', body: 'Peta bintang, jurnal pengamatan, dan panduan astrofotografi untuk langit Indonesia.', links: true, email: '', buttonLabel: '', buttonLink: '' },
+      pages: [
+        page('home', 'Beranda',
+          section('hero', 'hero-langit', { eyebrow: 'Panduan langit malam', title, body: description, image: photo('1519681393784-d120267933ba', 1400), artwork: 'constellation', layout: 'split', buttonLabel: 'Jelajahi peta', buttonLink: 'page:peta' }),
+          section('catalog', 'peta-beranda', { title: 'Peta & jurnal langit', body: 'Panduan mengamati bintang, mencatat fase bulan, dan memotret langit malam.', layout: 'grid', card: 'cover', columns: '3', search: false }),
+          section('stats', 'angka-langit', { tone: 'white', items: [
+            { value: '88', label: 'Rasi terpetakan' }, { value: '12', label: 'Peta bulanan' },
+            { value: '30', label: 'Lembar jurnal' }, { value: '4,9/5', label: 'Rating pembaca' },
+          ] }),
+          section('chapters', 'isi-jurnal', { style: 'list', eyebrow: 'Isi jurnal', title: 'Empat bagian untuk mengenal langit', body: '', items: [
+            { title: 'Mengenal arah & rasi', body: 'Cara membaca peta bintang dan menemukan rasi utama.' },
+            { title: 'Fase bulan', body: 'Kalender fase bulan dan waktu terbaik mengamatinya.' },
+            { title: 'Catatan pengamatan', body: 'Lembar log tanggal, cuaca, dan objek yang terlihat.' },
+            { title: 'Fotografi langit malam', body: 'Pengaturan dasar kamera dan ponsel untuk menangkap bintang.' },
+          ] }),
+          section('gallery', 'cuplikan-langit', { style: 'tiles', eyebrow: 'Cuplikan', title: 'Langit yang akan kamu pelajari', body: '', items: [
+            { title: 'Pita Bima Sakti', caption: 'Waktu terbaik melihatnya di luar kota', image: photo('1444703686981-a3abbc4d4fe3', 900) },
+            { title: 'Bulan purnama', caption: 'Mengenali permukaan bulan dengan teleskop kecil', image: photo('1532693322450-2cb5c511067d', 900) },
+            { title: 'Galaksi jauh', caption: 'Objek langit dalam yang terlihat dengan binokular', image: photo('1543722530-d2c3201371e7', 900) },
+          ] }),
+          section('quote', 'quote-langit', { quote: 'Langit malam tidak pernah sama dua kali. Jurnal membuatmu memperhatikan bedanya.', name: 'Rasi Langit', role: 'Catatan pengamat', tone: 'white' })),
+        page('peta', 'Peta bintang',
+          section('catalog', 'katalog-peta', { title: 'Semua peta & panduan', body: 'Cari rasi atau saring jenis panduannya.', layout: 'grid', card: 'poster', columns: '3', search: true, sort: true, filters: true })),
+        page('jurnal', 'Jurnal',
+          section('chapters', 'bagian-jurnal', { style: 'cards', eyebrow: 'Cara mengisi', title: 'Empat halaman yang diulang tiap bulan', body: '', items: [
+            { title: 'Peta bulan ini', body: 'Posisi rasi utama dan fase bulan sepanjang bulan berjalan.' },
+            { title: 'Log pengamatan', body: 'Catat tanggal, jam, cuaca, dan objek yang berhasil dilihat.' },
+            { title: 'Sketsa langit', body: 'Ruang gambar untuk menandai posisi bintang dan planet.' },
+            { title: 'Refleksi bulanan', body: 'Tiga pertanyaan singkat tentang apa yang paling menarik bulan ini.' },
+          ] }),
+          section('text', 'catatan-langit', { title: 'Cukup 15 menit di depan jendela', body: 'Tidak perlu teleskop untuk mulai mengamati. Sebagian besar bab bisa diikuti dari halaman rumah dengan mata telanjang atau binokular sederhana.\n\nJurnal dirancang untuk iklim tropis dengan catatan musim hujan dan awan yang sering menutup langit.', tone: 'white' }),
+          section('contact', 'kontak-langit', { title: 'Tanya waktu pengamatan di kotamu?', body: 'Sebutkan kota dan bulan pengamatanmu, kami bantu perkirakan objek langit yang paling mudah dilihat.' })),
+        page('tanya-jawab', 'Tanya jawab',
+          section('faq', 'faq-cetak-langit', { question: 'Apakah peta bisa dicetak?', answer: 'Bisa. Setiap peta disiapkan dalam ukuran A4 dan A3 dengan latar gelap yang nyaman dibaca malam hari.' }),
+          section('faq', 'faq-teleskop', { question: 'Apakah perlu teleskop?', answer: 'Tidak. Bab pengamatan dirancang untuk mata telanjang dan binokular 10x50, dengan catatan tambahan bila memakai teleskop.' }),
+          section('faq', 'faq-pembaruan-langit', { question: 'Apakah peta diperbarui?', answer: 'Peta edisi 2027 disertai pembaruan posisi bulan dan planet setiap awal bulan tanpa biaya tambahan.' })),
+      ],
+    };
+  },
+  demo(): ModularStorefront {
+    const site = rasiLangit.create({
+      title: 'Langit malam yang penuh cerita, kalau tahu ke mana harus melihat.',
+      description: 'Peta bintang, jurnal pengamatan, dan panduan astrofotografi pemula yang disusun untuk langit tropis Indonesia.',
+    });
+    site.header.brand = 'Rasi Langit';
+    site.footer = { title: 'Rasi Langit', body: 'Peta bintang, jurnal pengamatan, dan panduan astrofotografi.', links: true, email: '', buttonLabel: 'Baca isi jurnal', buttonLink: 'page:jurnal' };
+    return {
+      slug: 'rasi-langit', name: 'Rasi Langit', config: { schemaVersion: 2, theme: { accent: 'violet' }, site },
+      offers: [
+        { slug: 'peta-bintang-2027', name: 'Peta Bintang 2027 (A4 & A3)', description: 'Dua belas peta langit bulanan beresolusi cetak tinggi untuk wilayah ekuator.', type: 'DIGITAL', priceIdr: 79000 },
+        { slug: 'jurnal-pengamatan-langit', name: 'Jurnal Pengamatan Langit', description: 'Jurnal 30 lembar untuk mencatat fase bulan, rasi, cuaca, dan sketsa langit malam.', type: 'DIGITAL', priceIdr: 49000 },
+        { slug: 'kelas-astrofotografi-pemula', name: 'Kelas Astrofotografi Pemula', description: 'Kelas video singkat memotret Bima Sakti dengan kamera mirrorless maupun ponsel.', type: 'DIGITAL', priceIdr: 149000 },
+      ],
+    };
+  },
+};
+
+const papanCatur: Template = {
+  id: 'papan-catur',
+  name: 'Papan Catur',
+  tagline: 'Toko buku catur bergaya klub klasik: hijau botol, krem, kayu, dan artwork papan catur.',
+  description: 'Hero dengan papan catur miring dan foto bidak kayu, katalog kartu poster berbingkai tinta, angka rating, daftar bab, langkah latihan, serta kutipan berlatar emas. Pas untuk ebook pembukaan catur, kartu taktik, dan puzzle harian.',
+  category: 'Buku & latihan catur',
+  tags: ['Catur', 'Taktik', 'Buku'],
+  palette: 'catur',
+  typeface: 'heavy',
+  vibe: 'bold',
+  create({ title, description }): StoreSite {
+    return {
+      template: 'papan-catur',
+      appearance: { typeface: 'heavy', spacing: 'compact', palette: 'catur', radius: 'sharp', motion: 'full' },
+      announcement: { text: 'Kelas pembukaan catur untuk pemula dibuka setiap Sabtu pagi.', tone: 'accent', buttonLabel: 'Lihat kelas', buttonLink: 'page:kelas' },
+      header: { brand: '', style: 'mark', links: true, sticky: true, buttonLabel: 'Mulai belajar', buttonLink: 'page:katalog' },
+      footer: { title: '', body: 'Buku pembukaan, kartu taktik, dan puzzle catur untuk latihan rutin di rumah.', links: true, email: '', buttonLabel: '', buttonLink: '' },
+      pages: [
+        page('home', 'Beranda',
+          section('hero', 'hero-catur', { eyebrow: 'Buku & kartu catur', title, body: description, image: photo('1529699211952-734e80c4d42b', 1400), artwork: 'chess', layout: 'split', buttonLabel: 'Lihat katalog', buttonLink: 'page:katalog' }),
+          section('catalog', 'pilihan-catur', { title: 'Pilihan catur klub', body: 'Buku pembukaan, kartu taktik, dan puzzle untuk latihan rutin.', layout: 'grid', card: 'poster', columns: '3', search: false }),
+          section('stats', 'angka-catur', { tone: 'blue', items: [
+            { value: '1600', label: 'Rating pemula' }, { value: '120', label: 'Kombinasi taktik' },
+            { value: '24', label: 'Bab pembukaan' }, { value: '30 mnt', label: 'Latihan harian' },
+          ] }),
+          section('chapters', 'struktur-buku', { style: 'split', eyebrow: 'Struktur buku', title: 'Empat bagian sebelum bermain', body: '', items: [
+            { title: 'Papan & notasi', body: 'Mengenal petak, bidak, dan cara membaca notasi langkah.' },
+            { title: 'Prinsip pembukaan', body: 'Kontrol pusat, pengembangan bidak, dan keamanan raja.' },
+            { title: 'Taktik dasar', body: 'Garpu, tusukan, skak terungkap, dan serangan ganda.' },
+            { title: 'Analisis partai', body: 'Cara meninjau ulang permainan sendiri tanpa mesin.' },
+          ] }),
+          section('steps', 'kebiasaan-catur', { style: 'compact', eyebrow: 'Cara latihan', title: 'Tiga kebiasaan pemain klub', body: '', items: [
+            { title: 'Puzzle 10 menit', body: 'Kerjakan lima puzzle taktik sebelum membuka papan permainan.' },
+            { title: 'Satu partai pelan', body: 'Mainkan satu partai 15 menit dan catat alasan setiap langkah.' },
+            { title: 'Tinjau kekalahan', body: 'Tandai satu kesalahan utama untuk dipelajari keesokan hari.' },
+          ] }),
+          section('quote', 'quote-catur', { quote: 'Catur mengajarkan satu hal: langkah yang tenang hampir selalu lebih baik dari langkah yang tergesa-gesa.', name: 'Papan Catur', role: 'Catatan pelatih', tone: 'lime' })),
+        page('katalog', 'Katalog',
+          section('catalog', 'katalog-catur', { title: 'Semua buku & kartu', body: 'Cari judul atau saring jenis materinya.', layout: 'grid', card: 'cover', columns: '3', search: true, sort: true, filters: true })),
+        page('kelas', 'Kelas',
+          section('chapters', 'kurikulum-catur', { style: 'cards', eyebrow: 'Kurikulum kelas', title: 'Empat pekan dari langkah pertama ke partai utuh', body: '', items: [
+            { title: 'Pekan 1 · Papan & bidak', body: 'Gerakan setiap bidak, nilai bidak, dan tujuan permainan.' },
+            { title: 'Pekan 2 · Pembukaan', body: 'Tiga pembukaan putih dan dua pertahanan hitam yang aman.' },
+            { title: 'Pekan 3 · Taktik', body: 'Latihan pola garpu, pin, dan skak terungkap.' },
+            { title: 'Pekan 4 · Partai latihan', body: 'Bermain 15 menit lalu membahas keputusan penting bersama pelatih.' },
+          ] }),
+          section('text', 'catatan-kelas-catur', { title: 'Belajar dengan papan nyata maupun daring', body: 'Kelas berlangsung daring dalam kelompok kecil maksimal delapan orang. Setiap sesi memadukan penjelasan singkat, latihan berpasangan, dan satu partai yang dianalisis bersama.\n\nPeserta cukup memiliki papan lipat sederhana atau akun catur daring gratis.', tone: 'white' }),
+          section('contact', 'kontak-catur', { title: 'Tanya level atau jadwal kelas?', body: 'Ceritakan pengalaman caturmu selama ini, kami bantu pilih kelas dan materi yang paling pas.' })),
+        page('bantuan', 'Bantuan',
+          section('faq', 'faq-pemula-catur', { question: 'Apakah cocok untuk yang belum pernah bermain?', answer: 'Cocok. Bab pertama menjelaskan papan, gerakan bidak, dan tujuan permainan dari nol.' }),
+          section('faq', 'faq-format-catur', { question: 'Format apa yang saya terima?', answer: 'Buku dikirim dalam PDF siap cetak dan versi tablet, kartu taktik dalam PDF A6, serta puzzle dalam berkas latihan interaktif.' }),
+          section('faq', 'faq-pembaruan-catur', { question: 'Apakah puzzle ditambah?', answer: 'Setiap bulan ada tambahan sepuluh puzzle baru yang dikirim ke pembeli paket tanpa biaya lagi.' })),
+      ],
+    };
+  },
+  demo(): ModularStorefront {
+    const site = papanCatur.create({
+      title: 'Langkah pertama yang benar membuat permainan terasa lebih mudah.',
+      description: 'Buku pembukaan catur, kartu taktik, dan puzzle harian yang disusun untuk pemula yang ingin naik level dengan latihan teratur.',
+    });
+    site.header.brand = 'Papan Catur';
+    site.footer = { title: 'Papan Catur', body: 'Buku pembukaan, kartu taktik, dan puzzle catur untuk latihan rutin.', links: true, email: '', buttonLabel: 'Lihat kurikulum', buttonLink: 'page:kelas' };
+    return {
+      slug: 'papan-catur', name: 'Papan Catur', config: { schemaVersion: 2, theme: { accent: 'violet' }, site },
+      offers: [
+        { slug: 'pembukaan-catur-pemula', name: 'Pembukaan Catur untuk Pemula', description: 'Buku 24 bab tentang pembukaan, prinsip pengembangan bidak, dan kesalahan umum pemula.', type: 'DIGITAL', priceIdr: 79000 },
+        { slug: 'kartu-taktik-120', name: 'Kartu Taktik 120 Kombinasi', description: 'Kartu latihan taktik bergradasi dari mudah ke sulit, lengkap dengan kunci jawaban.', type: 'DIGITAL', priceIdr: 39000 },
+        { slug: 'puzzle-catur-harian', name: 'Puzzle Catur Harian (30 Hari)', description: 'Tiga puluh set puzzle harian dengan lembar catatan pola dan evaluasi.', type: 'DIGITAL', priceIdr: 49000 },
+      ],
+    };
+  },
+};
+
+const lembarGuru: Template = {
+  id: 'lembar-guru',
+  name: 'Lembar Guru',
+  tagline: 'Toko perangkat ajar bergaya ruang kelas: papan tulis hijau, krem kapur, dan artwork papan tulis.',
+  description: 'Hero dengan papan tulis kapur dan foto kelas, katalog kartu bersudut lembut, keunggulan guru, daftar isi modul, serta kutipan bergaya buku catatan bergaris. Pas untuk modul ajar, RPP, dan lembar kerja siswa.',
+  category: 'Perangkat ajar guru',
+  tags: ['Guru', 'Modul ajar', 'Worksheet'],
+  palette: 'kapur',
+  typeface: 'soft',
+  vibe: 'light',
+  create({ title, description }): StoreSite {
+    return {
+      template: 'lembar-guru',
+      appearance: { typeface: 'soft', spacing: 'relaxed', palette: 'kapur', radius: 'soft', motion: 'full' },
+      announcement: { text: 'Paket Kurikulum Merdeka semester genap sudah diperbarui.', tone: 'soft', buttonLabel: 'Lihat perangkat', buttonLink: 'page:perangkat' },
+      header: { brand: '', style: 'mark', links: true, sticky: false, buttonLabel: 'Lihat perangkat', buttonLink: 'page:perangkat' },
+      footer: { title: '', body: 'Modul ajar, RPP, dan lembar kerja yang siap dipakai di ruang kelas.', links: true, email: '', buttonLabel: '', buttonLink: '' },
+      pages: [
+        page('home', 'Beranda',
+          section('hero', 'hero-guru', { eyebrow: 'Perangkat ajar guru', title, body: description, image: photo('1509062522246-3755977927d7', 1400), artwork: 'chalkboard', layout: 'split', buttonLabel: 'Lihat perangkat', buttonLink: 'page:perangkat' }),
+          section('catalog', 'perangkat-beranda', { title: 'Perangkat ajar terbaru', body: 'Modul ajar, RPP, dan lembar kerja yang bisa langsung dipakai di kelas.', layout: 'grid', card: 'cover', columns: '3', search: false }),
+          section('perks', 'kenapa-guru', { style: 'cards', columns: '3', eyebrow: 'Kenapa guru suka', title: 'Dibuat oleh guru, untuk ruang kelas nyata', body: '', items: [
+            { title: 'Siap pakai', body: 'Tinggal sesuaikan nama sekolah dan kelas sebelum mengajar.' },
+            { title: 'Selaras capaian', body: 'Setiap modul memuat tujuan pembelajaran dan asesmen singkat.' },
+            { title: 'Hemat waktu', body: 'Lembar kerja dan rubrik sudah disusun dalam satu berkas.' },
+          ] }),
+          section('chapters', 'isi-modul', { style: 'cards', eyebrow: 'Isi paket', title: 'Tiga bagian dalam setiap modul', body: '', items: [
+            { title: 'Rencana pembelajaran', body: 'Langkah kegiatan pembuka, inti, dan penutup per pertemuan.' },
+            { title: 'Lembar kerja siswa', body: 'Latihan bertingkat dengan ruang jawaban yang lapang.' },
+            { title: 'Asesmen & rubrik', body: 'Soal formatif dan rubrik penilaian yang mudah dipakai.' },
+          ] }),
+          section('quote', 'quote-guru', { quote: 'Rencana pelajaran yang rapi memberi guru ruang untuk memperhatikan murid.', name: 'Lembar Guru', role: 'Catatan penyusun', tone: 'white' }),
+          section('faq', 'faq-kurikulum', { question: 'Apakah mengikuti Kurikulum Merdeka?', answer: 'Ya. Struktur modul mengikuti capaian pembelajaran terbaru dan bisa disesuaikan untuk kurikulum sekolahmu.' }),
+          section('faq', 'faq-edit-guru', { question: 'Apakah berkasnya bisa diedit?', answer: 'Semua berkas tersedia dalam DOCX, PDF, dan tautan salinan Google Docs sehingga mudah disunting.' })),
+        page('perangkat', 'Perangkat',
+          section('catalog', 'katalog-perangkat', { title: 'Semua perangkat ajar', body: 'Cari mata pelajaran atau saring jenis berkasnya.', layout: 'grid', card: 'cover', columns: '3', search: true, sort: true, filters: true })),
+        page('kurikulum', 'Kurikulum',
+          section('steps', 'alur-semester', { style: 'timeline', eyebrow: 'Alur semester', title: 'Empat tahap menyiapkan semester', body: '', items: [
+            { title: 'Petakan capaian', body: 'Pilih capaian pembelajaran yang akan dicapai di semester ini.' },
+            { title: 'Susun pertemuan', body: 'Bagi materi ke dalam pertemuan mingguan dengan kegiatan singkat.' },
+            { title: 'Siapkan asesmen', body: 'Tentukan asesmen formatif dan sumatif yang sesuai.' },
+            { title: 'Evaluasi & revisi', body: 'Catat bagian yang berjalan baik untuk diperbaiki di semester berikutnya.' },
+          ] }),
+          section('text', 'catatan-kurikulum-guru', { title: 'Fleksibel untuk kondisi kelas', body: 'Setiap modul punya versi kegiatan 60 menit dan 90 menit. Bila jam pelajaran berkurang, kamu bisa memakai versi ringkas tanpa kehilangan latihan inti.\n\nSemua saran kegiatan memakai alat yang umum tersedia di sekolah, termasuk kelas tanpa proyektor.', tone: 'white' }),
+          section('contact', 'kontak-guru', { title: 'Butuh perangkat untuk mapel tertentu?', body: 'Ceritakan kelas dan topik yang sedang diajarkan, kami bantu carikan modul yang paling dekat.' })),
+        page('bantuan', 'Bantuan',
+          section('faq', 'faq-format-guru', { question: 'Format berkas apa yang saya terima?', answer: 'Setiap paket berisi DOCX, PDF siap cetak, dan tautan salinan Google Docs untuk kelas daring.' }),
+          section('faq', 'faq-lisensi-guru', { question: 'Boleh dipakai di beberapa kelas?', answer: 'Satu pembelian berlaku untuk satu guru dan seluruh kelas yang diajarnya di satu sekolah.' }),
+          section('faq', 'faq-pembaruan-guru', { question: 'Apakah ada pembaruan?', answer: 'Perbaikan materi dan tambahan lembar kerja untuk paket yang sama dikirim tanpa biaya tambahan.' })),
+      ],
+    };
+  },
+  demo(): ModularStorefront {
+    const site = lembarGuru.create({
+      title: 'Perangkat ajar rapi, waktu mengajar lebih fokus pada murid.',
+      description: 'Modul ajar, RPP, dan lembar kerja siswa yang siap edit untuk membantu guru menyiapkan kelas tanpa lembur setiap malam.',
+    });
+    site.header.brand = 'Lembar Guru';
+    site.footer = { title: 'Lembar Guru', body: 'Modul ajar, RPP, dan lembar kerja siap pakai.', links: true, email: '', buttonLabel: 'Lihat alur semester', buttonLink: 'page:kurikulum' };
+    return {
+      slug: 'lembar-guru', name: 'Lembar Guru', config: { schemaVersion: 2, theme: { accent: 'violet' }, site },
+      offers: [
+        { slug: 'modul-ajar-kelas-4', name: 'Modul Ajar Kelas 4 Semester Genap', description: 'Paket modul ajar lengkap dengan lembar kerja dan asesmen untuk semester genap.', type: 'DIGITAL', priceIdr: 69000 },
+        { slug: 'paket-rpp-satu-tahun', name: 'Paket RPP Satu Tahun Ajaran', description: 'RPP seluruh mata pelajaran inti dengan format DOCX dan salinan Google Docs.', type: 'DIGITAL', priceIdr: 129000 },
+        { slug: 'lembar-kerja-siswa', name: 'Lembar Kerja Siswa Bertingkat', description: 'Lima puluh lembar kerja bertingkat untuk latihan mandiri dan tugas rumah.', type: 'DIGITAL', priceIdr: 49000 },
+      ],
+    };
+  },
+};
+
+const naskahFilm: Template = {
+  id: 'naskah-film',
+  name: 'Naskah Film',
+  tagline: 'Toko naskah film bergaya lembar skenario: hitam tegas, merah bioskop, dan artwork halaman naskah.',
+  description: 'Hero dengan halaman naskah dan klapper, katalog kartu ala lembar skenario, dokumen produksi, langkah penulisan, strip galeri bioskop, serta kutipan bergaya dialog. Pas untuk template naskah film pendek, shot list, dan panduan produksi.',
+  category: 'Template naskah & produksi film',
+  tags: ['Naskah', 'Film pendek', 'Produksi'],
+  palette: 'sinema',
+  typeface: 'tech',
+  vibe: 'bold',
+  create({ title, description }): StoreSite {
+    return {
+      template: 'naskah-film',
+      appearance: { typeface: 'tech', spacing: 'compact', palette: 'sinema', radius: 'sharp', motion: 'subtle' },
+      announcement: { text: 'Template naskah film pendek edisi festival sudah tersedia.', tone: 'accent', buttonLabel: 'Lihat naskah', buttonLink: 'page:katalog' },
+      header: { brand: '', style: 'mark', links: true, sticky: true, buttonLabel: 'Lihat naskah', buttonLink: 'page:katalog' },
+      footer: { title: '', body: 'Template naskah, shot list, dan panduan produksi untuk film pendek.', links: true, email: '', buttonLabel: '', buttonLink: '' },
+      pages: [
+        page('home', 'Beranda',
+          section('hero', 'hero-film', { eyebrow: 'Naskah & produksi film pendek', title, body: description, image: photo('1594909122845-11baa439b7bf', 1400), artwork: 'script', layout: 'split', buttonLabel: 'Pilih naskah', buttonLink: 'page:katalog' }),
+          section('catalog', 'paket-beranda-film', { title: 'Paket naskah & produksi', body: 'Template naskah, shot list, dan panduan produksi untuk film pendek.', layout: 'grid', card: 'cover', columns: '3', search: false }),
+          section('chapters', 'isi-paket-film', { style: 'cards', eyebrow: 'Isi paket', title: 'Empat dokumen yang menyertai naskah', body: '', items: [
+            { title: 'Naskah film pendek', body: 'Format industri dengan slugline, aksi, dan dialog siap cetak.' },
+            { title: 'Breakdown adegan', body: 'Daftar lokasi, properti, pemain, dan kebutuhan hari syuting.' },
+            { title: 'Shot list', body: 'Tabel ukuran shot, gerakan kamera, dan estimasi durasi.' },
+            { title: 'Jadwal produksi', body: 'Lembar jadwal syuting harian dan daftar periksa kru.' },
+          ] }),
+          section('steps', 'alur-film', { style: 'compact', eyebrow: 'Alur produksi', title: 'Tiga tahap dari ide ke layar', body: '', items: [
+            { title: 'Tulis & revisi', body: 'Susun naskah dalam format standar lalu minta masukan pembaca.' },
+            { title: 'Rencanakan syuting', body: 'Pecah naskah menjadi shot list dan jadwal yang realistis.' },
+            { title: 'Syuting & sunting', body: 'Ikuti shot list, tandai klapper, dan siapkan berkas untuk penyuntingan.' },
+          ] }),
+          section('gallery', 'referensi-film', { style: 'strip', eyebrow: 'Referensi', title: 'Suasana layar lebar', body: '', items: [
+            { title: 'Kursi bioskop', caption: 'Menulis dengan membayangkan penonton', image: photo('1489599849927-2ee91cede3ba', 900) },
+            { title: 'Klapper', caption: 'Setiap adegan punya nomor dan catatan', image: photo('1485846234645-a62644f84728', 900) },
+            { title: 'Meja sunting', caption: 'Dari naskah ke timeline', image: photo('1492619375914-88005aa9e8fb', 900) },
+          ] }),
+          section('quote', 'quote-film', { quote: 'Naskah yang rapi membuat seluruh kru membaca halaman yang sama.', name: 'Naskah Film', role: 'Catatan penulis skenario', tone: 'white' })),
+        page('katalog', 'Katalog',
+          section('catalog', 'katalog-film', { title: 'Semua paket naskah', body: 'Cari genre atau saring jenis dokumennya.', layout: 'grid', card: 'poster', columns: '3', search: true, sort: true, filters: true })),
+        page('format', 'Format naskah',
+          section('text', 'standar-format-film', { title: 'Format naskah yang mudah dibaca kru', body: 'Naskah yang baik memakai spasi dan margin yang membuat satu halaman kira-kira setara satu menit layar. Template ini sudah mengatur jenis huruf, indentasi dialog, dan posisi slugline.\n\nSetiap paket menyertakan versi DOCX, PDF, dan salinan Google Docs yang bisa dibagikan ke tim.', tone: 'white' }),
+          section('steps', 'cara-menulis-film', { style: 'timeline', eyebrow: 'Proses menulis', title: 'Empat langkah menyelesaikan film pendek', body: '', items: [
+            { title: 'Tentukan premis', body: 'Tulis satu kalimat tentang tokoh, konflik, dan perubahan di akhir cerita.' },
+            { title: 'Buat outline adegan', body: 'Bagi cerita menjadi 6 sampai 10 adegan dengan tujuan masing-masing.' },
+            { title: 'Tulis draf pertama', body: 'Fokus menyelesaikan cerita tanpa menyunting berlebihan.' },
+            { title: 'Revisi & baca keras', body: 'Baca dialog dengan suara untuk menemukan kalimat yang janggal.' },
+          ] }),
+          section('contact', 'kontak-film', { title: 'Butuh masukan untuk naskahmu?', body: 'Kirim sinopsis singkat dan genre ceritamu, kami bantu tunjukkan paket yang paling sesuai.' })),
+        page('bantuan', 'Bantuan',
+          section('faq', 'faq-format-template-film', { question: 'Aplikasi apa yang dibutuhkan?', answer: 'Berkas utama memakai format DOCX dan PDF sehingga bisa dibuka dengan Word, Google Docs, atau Final Draft.' }),
+          section('faq', 'faq-durasi-film', { question: 'Untuk durasi berapa template ini?', answer: 'Template cocok untuk film pendek 5 sampai 15 menit. Contoh naskah disertai versi 5 menit dan 12 menit.' }),
+          section('faq', 'faq-lisensi-film', { question: 'Boleh dipakai untuk proyek berbayar?', answer: 'Boleh. Naskah dan dokumen produksi boleh dipakai untuk proyek pribadi, tugas sekolah, maupun produksi klien.' })),
+      ],
+    };
+  },
+  demo(): ModularStorefront {
+    const site = naskahFilm.create({
+      title: 'Cerita yang layak difilmkan dimulai dari naskah yang rapi.',
+      description: 'Template naskah film pendek, shot list, dan panduan produksi yang membantu penulis dan tim kru bergerak dengan halaman yang sama.',
+    });
+    site.header.brand = 'Naskah Film';
+    site.footer = { title: 'Naskah Film', body: 'Template naskah, shot list, dan panduan produksi film pendek.', links: true, email: '', buttonLabel: 'Baca format naskah', buttonLink: 'page:format' };
+    return {
+      slug: 'naskah-film', name: 'Naskah Film', config: { schemaVersion: 2, theme: { accent: 'violet' }, site },
+      offers: [
+        { slug: 'template-naskah-film-pendek', name: 'Template Naskah Film Pendek', description: 'Template naskah format industri dengan contoh naskah 5 dan 12 menit dalam DOCX dan PDF.', type: 'DIGITAL', priceIdr: 59000 },
+        { slug: 'panduan-shot-list', name: 'Panduan Shot List & Storyboard', description: 'Lembar shot list, storyboard kosong, dan panduan menandai adegan untuk syuting hemat.', type: 'DIGITAL', priceIdr: 39000 },
+        { slug: 'paket-produksi-film-pendek', name: 'Paket Produksi Film Pendek', description: 'Naskah, breakdown, jadwal syuting, dan daftar periksa kru dalam satu paket siap cetak.', type: 'DIGITAL', priceIdr: 89000 },
+      ],
+    };
+  },
+};
+
+const kriyaKayu: Template = {
+  id: 'kriya-kayu',
+  name: 'Kriya Kayu',
+  tagline: 'Toko rencana kayu bergaya bengkel pertukangan: walnut, krem serbuk gergaji, dan artwork papan & penggaris.',
+  description: 'Hero dengan papan kayu dan penggaris berfoto tukang kayu, katalog kartu berbayang tegas, angka skala, daftar isi rencana, langkah pengerjaan, serta kutipan beraksen samping. Pas untuk denah meja, panduan joinery, dan pola rak dinding.',
+  category: 'Rencana kayu & pertukangan',
+  tags: ['Kayu', 'Rencana', 'DIY'],
+  palette: 'kayu',
+  typeface: 'modern',
+  vibe: 'warm',
+  create({ title, description }): StoreSite {
+    return {
+      template: 'kriya-kayu',
+      appearance: { typeface: 'modern', spacing: 'compact', palette: 'kayu', radius: 'sharp', motion: 'subtle' },
+      announcement: { text: 'Rencana meja kayu solid edisi 2027 sudah masuk katalog.', tone: 'soft', buttonLabel: 'Lihat rencana', buttonLink: 'page:katalog' },
+      header: { brand: '', style: 'text', links: true, sticky: false, buttonLabel: 'Lihat katalog', buttonLink: 'page:katalog' },
+      footer: { title: '', body: 'Rencana kayu siap potong, panduan joinery, dan pola furnitur untuk bengkel rumahan.', links: true, email: '', buttonLabel: '', buttonLink: '' },
+      pages: [
+        page('home', 'Beranda',
+          section('hero', 'hero-kayu', { eyebrow: 'Rencana kayu & panduan bengkel', title, body: description, image: photo('1610259998914-d1b9afe0dc55', 1400), artwork: 'plank', layout: 'split', buttonLabel: 'Jelajahi rencana', buttonLink: 'page:katalog' }),
+          section('catalog', 'rencana-beranda', { title: 'Rencana kayu terlaris', body: 'Gambar kerja, daftar potongan, dan langkah perakitan untuk pemula bengkel rumahan.', layout: 'grid', card: 'cover', columns: '3', search: false }),
+          section('stats', 'angka-kayu', { tone: 'white', items: [
+            { value: '1:10', label: 'Skala gambar' }, { value: 'SVG · PDF', label: 'Format berkas' },
+            { value: '18', label: 'Proyek siap potong' }, { value: '3', label: 'Tingkat kesulitan' },
+          ] }),
+          section('chapters', 'isi-rencana-kayu', { style: 'split', eyebrow: 'Isi setiap rencana', title: 'Empat halaman untuk satu proyek', body: '', items: [
+            { title: 'Gambar kerja', body: 'Tampak depan, samping, dan detail sambungan dengan ukuran.' },
+            { title: 'Daftar potongan', body: 'Tabel panjang, lebar, tebal, dan jumlah setiap papan.' },
+            { title: 'Langkah perakitan', body: 'Urutan memotong, membentuk, dan menyatukan komponen.' },
+            { title: 'Finishing', body: 'Pilihan amplas, minyak kayu, dan perawatan akhir.' },
+          ] }),
+          section('steps', 'cara-mulai-kayu', { style: 'compact', eyebrow: 'Cara memulai', title: 'Tiga langkah dari papan ke furnitur', body: '', items: [
+            { title: 'Pilih rencana sesuai alat', body: 'Mulai dari proyek yang hanya membutuhkan gergaji dan bor.' },
+            { title: 'Potong sesuai daftar', body: 'Tandai setiap papan dan periksa ukuran sebelum merakit.' },
+            { title: 'Rakit & finishing', body: 'Gunakan lem kayu dan sekrup, lalu haluskan permukaan.' },
+          ] }),
+          section('quote', 'quote-kayu', { quote: 'Ukur dua kali, potong sekali. Kalimat lama yang tetap menyelamatkan proyek kayu.', name: 'Kriya Kayu', role: 'Catatan tukang kayu', tone: 'lime' })),
+        page('katalog', 'Katalog',
+          section('catalog', 'katalog-kayu', { title: 'Semua rencana kayu', body: 'Cari jenis furnitur atau saring tingkat kesulitannya.', layout: 'grid', card: 'poster', columns: '3', search: true, sort: true, filters: true })),
+        page('proyek', 'Proyek',
+          section('gallery', 'galeri-kayu', { style: 'tiles', eyebrow: 'Suasana bengkel', title: 'Alat dan bahan yang menemani', body: '', items: [
+            { title: 'Palu & paku', caption: 'Sambungan sederhana yang cepat selesai', image: photo('1571505280193-4b4e29712a77', 900) },
+            { title: 'Pahat kayu', caption: 'Merapikan sambungan dan profil tepi', image: photo('1687818800037-325ba3b2752a', 900) },
+            { title: 'Papan siap pakai', caption: 'Memilih papan yang lurus dan kering', image: photo('1522923034308-c53a7abf36b8', 900) },
+          ] }),
+          section('steps', 'tahap-proyek-kayu', { style: 'timeline', eyebrow: 'Tahapan proyek', title: 'Empat tahap mengerjakan rencana kayu', body: '', items: [
+            { title: 'Siapkan bahan', body: 'Beli papan dengan ukuran lebih 1 cm untuk cadangan pemotongan.' },
+            { title: 'Potong & tandai', body: 'Beri label pada setiap potongan sesuai daftar potongan.' },
+            { title: 'Rakit & periksa', body: 'Pasang lem dan sekrup, lalu periksa siku sebelum mengencangkan.' },
+            { title: 'Amplas & finishing', body: 'Amplas bertahap dan olesi minyak kayu sesuai petunjuk.' },
+          ] }),
+          section('contact', 'kontak-kayu', { title: 'Bingung memilih rencana pertama?', body: 'Sebutkan alat yang kamu punya, kami bantu pilih proyek yang paling pas untuk dimulai.' })),
+        page('bantuan', 'Bantuan',
+          section('faq', 'faq-alat-kayu', { question: 'Alat apa yang perlu disiapkan?', answer: 'Setiap rencana mencantumkan daftar alat. Sebagian besar proyek pemula cukup memakai meteran, gergaji, bor, dan amplas.' }),
+          section('faq', 'faq-format-kayu', { question: 'Format gambar apa yang saya terima?', answer: 'Setiap rencana tersedia dalam PDF siap cetak A3 dan berkas SVG yang bisa dibuka di aplikasi gambar gratis.' }),
+          section('faq', 'faq-pembaruan-kayu', { question: 'Apakah ada rencana baru?', answer: 'Rencana baru ditambahkan setiap dua bulan, dan pembeli paket mendapat tambahan gratis.' })),
+      ],
+    };
+  },
+  demo(): ModularStorefront {
+    const site = kriyaKayu.create({
+      title: 'Rencana kayu yang jelas, hasil furniture yang rapi.',
+      description: 'Gambar kerja, daftar potongan, dan panduan perakitan untuk membuat meja, rak, dan furnitur kayu di bengkel rumahan.',
+    });
+    site.header.brand = 'Kriya Kayu';
+    site.footer = { title: 'Kriya Kayu', body: 'Rencana kayu siap potong dan panduan bengkel rumahan.', links: true, email: '', buttonLabel: 'Lihat tahapan proyek', buttonLink: 'page:proyek' };
+    return {
+      slug: 'kriya-kayu', name: 'Kriya Kayu', config: { schemaVersion: 2, theme: { accent: 'violet' }, site },
+      offers: [
+        { slug: 'denah-meja-kayu', name: 'Rencana Meja Kayu Solid', description: 'Gambar kerja meja kayu 120 x 60 cm dengan daftar potongan dan langkah perakitan lengkap.', type: 'DIGITAL', priceIdr: 89000 },
+        { slug: 'panduan-joinery-dasar', name: 'Panduan Joinery Dasar', description: 'Ebook sambungan kayu dasar: butt joint, dado, dan dowel dengan ilustrasi langkah.', type: 'DIGITAL', priceIdr: 59000 },
+        { slug: 'pola-rak-dinding', name: 'Pola Rak Dinding Minimalis', description: 'Tiga variasi rak dinding dari papan pinus dengan skala gambar 1:10.', type: 'DIGITAL', priceIdr: 49000 },
+      ],
+    };
+  },
+};
+
+const aquascape: Template = {
+  id: 'aquascape',
+  name: 'Aquascape',
+  tagline: 'Toko panduan aquascape bergaya akuarium: biru air, hijau tanaman, dan artwork tank mini.',
+  description: 'Hero dengan artwork akuarium mini dan foto bawah air, katalog kartu membulat, linimasa membangun tank, daftar perawatan, strip galeri ikan hias, serta kutipan bernuansa biru. Pas untuk panduan aquascape, desain tank nano, dan ebook ikan hias air tawar.',
+  category: 'Panduan aquascape & ikan hias',
+  tags: ['Aquascape', 'Ikan hias', 'Panduan'],
+  palette: 'aqua',
+  typeface: 'modern',
+  vibe: 'cool',
+  create({ title, description }): StoreSite {
+    return {
+      template: 'aquascape',
+      appearance: { typeface: 'modern', spacing: 'relaxed', palette: 'aqua', radius: 'round', motion: 'full' },
+      announcement: { text: 'Panduan aquascape nano edisi baru sudah tersedia.', tone: 'accent', buttonLabel: 'Lihat panduan', buttonLink: 'page:koleksi' },
+      header: { brand: '', style: 'mark', links: true, sticky: false, buttonLabel: 'Jelajahi koleksi', buttonLink: 'page:koleksi' },
+      footer: { title: '', body: 'Panduan aquascape, desain tank nano, dan perawatan ikan hias air tawar.', links: true, email: '', buttonLabel: '', buttonLink: '' },
+      pages: [
+        page('home', 'Beranda',
+          section('hero', 'hero-aquascape', { eyebrow: 'Panduan aquascape & ikan hias', title, body: description, image: photo('1544551763-46a013bb70d5', 1400), artwork: 'tank', layout: 'split', buttonLabel: 'Lihat koleksi', buttonLink: 'page:koleksi' }),
+          section('catalog', 'tank-beranda', { title: 'Panduan & desain tank', body: 'Dari memilih substrat sampai merawat tanaman aquascape pertama.', layout: 'grid', card: 'cover', columns: '3', search: false }),
+          section('steps', 'tahap-aquascape', { style: 'timeline', eyebrow: 'Langkah pertama', title: 'Empat tahap membangun aquascape', body: '', items: [
+            { title: 'Siapkan tank & filter', body: 'Cuci substrat, pasang filter, dan pastikan tidak ada kebocoran.' },
+            { title: 'Tata hardscape', body: 'Susun batu dan kayu sebelum menanam agar komposisi seimbang.' },
+            { title: 'Tanam & cycling', body: 'Tanam tanaman cepat tumbuh lalu jalankan siklus air 2 sampai 4 pekan.' },
+            { title: 'Masukkan ikan bertahap', body: 'Tambahkan ikan sedikit demi sedikit setelah air matang.' },
+          ] }),
+          section('perks', 'kenapa-aquascape', { style: 'list', columns: '2', eyebrow: 'Kenapa panduan ini', title: 'Dibuat untuk tank pertama', body: '', items: [
+            { title: 'Tank nano', body: 'Ukuran 30 sampai 60 cm dengan alat yang mudah didapat.' },
+            { title: 'Air matang', body: 'Cara menguji amonia dan nitrit tanpa alat laboratorium.' },
+            { title: 'Tanaman mudah', body: 'Enam tanaman rendah perawatan yang cocok untuk pemula.' },
+            { title: 'Ikan damai', body: 'Pilihan ikan yang tidak merusak tanaman dan cocok bersama.' },
+          ] }),
+          section('gallery', 'galeri-aquascape', { style: 'strip', eyebrow: 'Inspirasi', title: 'Warna yang bisa kamu susun di dalam tank', body: '', items: [
+            { title: 'Ikan badut & anemon', caption: 'Kontras oranye dan putih di air laut', image: photo('1535591273668-578e31182c4f', 900) },
+            { title: 'Cupang di tank nano', caption: 'Ikan tenang untuk akuarium kecil', image: photo('1534043464124-3be32fe000c9', 900) },
+            { title: 'Ikan oranye di air tenang', caption: 'Memilih penghuni yang damai', image: photo('1522069169874-c58ec4b76be5', 900) },
+          ] }),
+          section('quote', 'quote-aquascape', { quote: 'Aquascape yang sehat dimulai dari air yang matang, bukan dari tanaman yang mahal.', name: 'Aquascape', role: 'Catatan perawat tank', tone: 'blue' })),
+        page('koleksi', 'Koleksi',
+          section('catalog', 'katalog-aquascape', { title: 'Semua panduan & desain', body: 'Cari jenis tank atau saring jenis panduannya.', layout: 'grid', card: 'cover', columns: '3', search: true, sort: true, filters: true })),
+        page('perawatan', 'Perawatan',
+          section('chapters', 'rutin-perawatan', { style: 'cards', eyebrow: 'Rutin perawatan', title: 'Empat kegiatan yang menjaga tank tetap jernih', body: '', items: [
+            { title: 'Ganti air mingguan', body: 'Ganti 20 sampai 30 persen air dengan suhu yang sama.' },
+            { title: 'Bersihkan kaca & filter', body: 'Menjaga aliran filter dan cahaya tetap masuk ke tanaman.' },
+            { title: 'Pangkas tanaman', body: 'Memangkas tanaman cepat tumbuh agar bentuknya rapi.' },
+            { title: 'Periksa penghuni', body: 'Mengamati nafsu makan dan perilaku ikan setiap hari.' },
+          ] }),
+          section('text', 'catatan-aquascape', { title: 'Air jernih bukan kebetulan', body: 'Tank baru sering terlihat keruh pada pekan pertama. Itu bagian dari proses cycling dan biasanya hilang setelah bakteri baik tumbuh.\n\nJangan tergoda mengganti seluruh air atau menambah ikan terlalu cepat. Kesabaran dua sampai empat pekan awal membuat perawatan berikutnya jauh lebih ringan.', tone: 'white' }),
+          section('contact', 'kontak-aquascape', { title: 'Tankmu keruh atau tanaman menguning?', body: 'Ceritakan ukuran tank, filter, dan kondisi airmu, kami bantu petakan kemungkinan penyebabnya.' })),
+        page('bantuan', 'Bantuan',
+          section('faq', 'faq-ukuran-tank', { question: 'Apakah cocok untuk tank kecil?', answer: 'Cocok. Panduan tank nano dirancang untuk akuarium 30 sampai 45 cm dengan filter sederhana.' }),
+          section('faq', 'faq-biaya-aquascape', { question: 'Berapa perkiraan biaya memulai?', answer: 'Setiap panduan mencantumkan daftar alat dan kisaran harga, mulai dari tank, lampu, filter, substrat, dan tanaman.' }),
+          section('faq', 'faq-pembaruan-aquascape', { question: 'Apakah ada desain baru?', answer: 'Desain tank dan panduan ikan bertambah setiap musim. Pembeli paket yang sama mendapat pembaruan tanpa biaya lagi.' })),
+      ],
+    };
+  },
+  demo(): ModularStorefront {
+    const site = aquascape.create({
+      title: 'Akuarium jernih yang hidup, bahkan untuk tank pertama di rumah.',
+      description: 'Panduan aquascape pemula, desain tank nano, dan perawatan ikan hias air tawar dengan langkah yang sabar dan mudah diikuti.',
+    });
+    site.header.brand = 'Aquascape';
+    site.footer = { title: 'Aquascape', body: 'Panduan aquascape, desain tank nano, dan perawatan ikan hias.', links: true, email: '', buttonLabel: 'Baca rutin perawatan', buttonLink: 'page:perawatan' };
+    return {
+      slug: 'aquascape', name: 'Aquascape', config: { schemaVersion: 2, theme: { accent: 'violet' }, site },
+      offers: [
+        { slug: 'panduan-aquascape-pemula', name: 'Panduan Aquascape Pemula', description: 'Ebook 64 halaman tentang hardscape, tanaman, cycling air, dan perawatan tank nano.', type: 'DIGITAL', priceIdr: 69000 },
+        { slug: 'desain-tank-nano', name: 'Desain Tank Nano 30 cm', description: 'Lima tata letak tank nano lengkap dengan daftar tanaman, hardscape, dan estimasi biaya.', type: 'DIGITAL', priceIdr: 49000 },
+        { slug: 'panduan-ikan-hias-air-tawar', name: 'Panduan Ikan Hias Air Tawar', description: 'Panduan memilih ikan damai untuk aquascape beserta kebutuhan pakan dan suhu air.', type: 'DIGITAL', priceIdr: 59000 },
+      ],
+    };
+  },
+};
+
+const mejaJahit: Template = {
+  id: 'meja-jahit',
+  name: 'Meja Jahit',
+  tagline: 'Toko pola jahit bergaya atelier: wine, krem, sage, dan artwork gelendong benang.',
+  description: 'Hero dengan artwork gelendong benang dan foto mesin jahit klasik, katalog kartu bergaris jahit, daftar isi pola, galeri meja jahit berfoto, serta kutipan serif miring. Pas untuk pola dress, panduan menjahit pemula, dan pola kemeja.',
+  category: 'Pola jahit & kelas menjahit',
+  tags: ['Pola jahit', 'Menjahit', 'Fashion'],
+  palette: 'atelier',
+  typeface: 'editorial',
+  vibe: 'warm',
+  create({ title, description }): StoreSite {
+    return {
+      template: 'meja-jahit',
+      appearance: { typeface: 'editorial', spacing: 'relaxed', palette: 'atelier', radius: 'sharp', motion: 'subtle' },
+      announcement: { text: 'Pola dress edisi musim hujan sudah dilengkapi panduan videonya.', tone: 'soft', buttonLabel: 'Lihat pola', buttonLink: 'page:katalog' },
+      header: { brand: '', style: 'text', links: true, sticky: false, buttonLabel: 'Lihat pola', buttonLink: 'page:katalog' },
+      footer: { title: '', body: 'Pola jahit siap cetak dan panduan menjahit untuk penjahit rumahan.', links: true, email: '', buttonLabel: '', buttonLink: '' },
+      pages: [
+        page('home', 'Beranda',
+          section('hero', 'hero-jahit', { eyebrow: 'Pola jahit & kelas menjahit', title, body: description, image: photo('1586216583605-711f98064249', 1400), artwork: 'spool', layout: 'split', buttonLabel: 'Jelajahi pola', buttonLink: 'page:katalog' }),
+          section('catalog', 'pola-beranda', { title: 'Pola terlaris', body: 'Pola siap cetak dengan petunjuk ukuran dan panduan menjahit langkah demi langkah.', layout: 'grid', card: 'cover', columns: '3', search: false }),
+          section('chapters', 'isi-pola', { style: 'split', eyebrow: 'Di dalam tiap pola', title: 'Empat bagian agar hasil jahitan rapi', body: '', items: [
+            { title: 'Lembar pola A4 & A0', body: 'Pola multiukuran yang tinggal dicetak dan disambung.' },
+            { title: 'Tabel ukuran', body: 'Ukuran lingkar badan, pinggang, dan panjang baju.' },
+            { title: 'Panduan potong kain', body: 'Arah serat, jumlah potongan, dan kebutuhan kain.' },
+            { title: 'Langkah menjahit', body: 'Urutan memasang kampuh, ritsleting, dan penyelesaian tepi.' },
+          ] }),
+          section('gallery', 'meja-kerja-jahit', { style: 'tiles', eyebrow: 'Meja kerja', title: 'Alat dan suasana menjahit', body: '', items: [
+            { title: 'Perlengkapan potong', caption: 'Gunting kain, kapur, dan pola kertas', image: photo('1561822713-da02f57225b2', 900) },
+            { title: 'Menjahit kain', caption: 'Menjaga kecepatan mesin saat mengikuti garis pola', image: photo('1588497883177-f82b883ad0af', 900) },
+            { title: 'Gelendong benang', caption: 'Memilih benang yang sesuai jenis kain', image: photo('1547042591-aae98619aab5', 900) },
+          ] }),
+          section('quote', 'quote-jahit', { quote: 'Pola yang baik terasa seperti teman menjahit yang sabar: jelas, teliti, dan tidak terburu-buru.', name: 'Meja Jahit', role: 'Catatan penjahit', tone: 'white' })),
+        page('katalog', 'Katalog',
+          section('catalog', 'katalog-pola', { title: 'Semua pola & panduan', body: 'Cari jenis pakaian atau saring tingkat kesulitannya.', layout: 'grid', card: 'poster', columns: '3', search: true, sort: true, filters: true })),
+        page('ukuran', 'Panduan ukuran',
+          section('text', 'cara-mengukur', { title: 'Ukur badan dengan benar sebelum memotong kain', body: 'Gunakan pita ukur yang lentur dan minta bantuan orang lain untuk mengukur lingkar badan. Pakai pakaian tipis dan berdiri rileks.\n\nCatat ukuran dalam sentimeter, lalu pilih ukuran pola berdasarkan lingkar badan terbesar. Lebih aman memilih satu ukuran lebih besar lalu menyesuaikan saat fitting.', tone: 'white' }),
+          section('steps', 'langkah-jahit', { style: 'timeline', eyebrow: 'Alur menjahit', title: 'Empat tahap dari pola ke pakaian jadi', body: '', items: [
+            { title: 'Cetak & sambung pola', body: 'Cetak A4 tanpa penyesuaian skala lalu sambungkan sesuai nomor halaman.' },
+            { title: 'Potong kain', body: 'Setrika kain, atur arah serat, dan sematkan pola sebelum memotong.' },
+            { title: 'Jahit bertahap', body: 'Jahit bagian bahu, sisi, lalu finishing kerah dan kelim.' },
+            { title: 'Fitting & rapikan', body: 'Coba pakaian, tandai perubahan, lalu selesaikan jahitan akhir.' },
+          ] }),
+          section('contact', 'kontak-jahit', { title: 'Bingung memilih ukuran atau kain?', body: 'Ceritakan jenis kain dan ukuranmu, kami bantu pilih pola serta ukuran yang paling pas.' })),
+        page('tanya-jawab', 'Tanya jawab',
+          section('faq', 'faq-cetak-pola', { question: 'Bagaimana cara mencetak polanya?', answer: 'Pola tersedia dalam A4 untuk printer rumahan dan A0 untuk percetakan. Panduan skala 100 persen disertakan di setiap berkas.' }),
+          section('faq', 'faq-pemula-jahit', { question: 'Apakah cocok untuk penjahit pemula?', answer: 'Pola level pemula memakai potongan sederhana tanpa ritsleting dan dilengkapi video singkat setiap langkah.' }),
+          section('faq', 'faq-lisensi-pola', { question: 'Boleh dipakai untuk usaha jahit?', answer: 'Boleh untuk pemakaian pribadi dan usaha kecil. Menjual ulang berkas polanya tidak diperbolehkan.' })),
+      ],
+    };
+  },
+  demo(): ModularStorefront {
+    const site = mejaJahit.create({
+      title: 'Pola jahit yang jelas, hasil jahitan yang rapi dan percaya diri.',
+      description: 'Pola siap cetak dan panduan menjahit langkah demi langkah untuk membuat dress, hem, dan kemeja favorit di rumah.',
+    });
+    site.header.brand = 'Meja Jahit';
+    site.footer = { title: 'Meja Jahit', body: 'Pola jahit siap cetak dan panduan menjahit rumahan.', links: true, email: '', buttonLabel: 'Baca panduan ukuran', buttonLink: 'page:ukuran' };
+    return {
+      slug: 'meja-jahit', name: 'Meja Jahit', config: { schemaVersion: 2, theme: { accent: 'violet' }, site },
+      offers: [
+        { slug: 'pola-dress-dasar', name: 'Pola Dress Dasar Multiukuran', description: 'Pola dress sederhana ukuran S sampai XL dalam A4 dan A0 dengan panduan menjahit.', type: 'DIGITAL', priceIdr: 59000 },
+        { slug: 'panduan-menjahit-pemula', name: 'Panduan Menjahit untuk Pemula', description: 'Ebook menjahit dasar: mengenal mesin, kampuh, ritsleting, dan penyelesaian tepi.', type: 'DIGITAL', priceIdr: 49000 },
+        { slug: 'pola-hem-dan-kemeja', name: 'Paket Pola Hem & Kemeja', description: 'Dua pola atasan dengan variasi lengan pendek dan panjang beserta tabel ukuran.', type: 'DIGITAL', priceIdr: 69000 },
+      ],
+    };
+  },
+};
+
+const gitarPemula: Template = {
+  id: 'gitar-pemula',
+  name: 'Gitar Pemula',
+  tagline: 'Toko kursus gitar bergaya poster sunburst: oranye bakar, krem, dan artwork fretboard.',
+  description: 'Hero dengan artwork fretboard dan foto gitar akustik, katalog kartu poster berbingkai tebal, kartu materi, strip galeri gitar, langkah latihan, serta kutipan berlatar gelap. Pas untuk chord sheet, panduan strumming, dan tab lagu.',
+  category: 'Kursus gitar & chord sheet',
+  tags: ['Gitar', 'Chord', 'Kursus'],
+  palette: 'sunburst',
+  typeface: 'heavy',
+  vibe: 'bold',
+  create({ title, description }): StoreSite {
+    return {
+      template: 'gitar-pemula',
+      appearance: { typeface: 'heavy', spacing: 'compact', palette: 'sunburst', radius: 'sharp', motion: 'full' },
+      announcement: { text: 'Paket chord sheet 100 lagu edisi 2027 sudah rilis.', tone: 'accent', buttonLabel: 'Lihat paket', buttonLink: 'page:katalog' },
+      header: { brand: '', style: 'mark', links: true, sticky: true, buttonLabel: 'Lihat paket', buttonLink: 'page:katalog' },
+      footer: { title: '', body: 'Chord sheet, panduan strumming, dan tab lagu untuk gitaris rumahan.', links: true, email: '', buttonLabel: '', buttonLink: '' },
+      pages: [
+        page('home', 'Beranda',
+          section('hero', 'hero-gitar', { eyebrow: 'Kelas gitar untuk pemula', title, body: description, image: photo('1525201548942-d8732f6617a0', 1400), artwork: 'fretboard', layout: 'split', buttonLabel: 'Mulai belajar', buttonLink: 'page:katalog' }),
+          section('catalog', 'paket-beranda-gitar', { title: 'Paket belajar terlaris', body: 'Chord sheet, panduan strumming, dan tab lagu yang ditulis untuk gitaris rumahan.', layout: 'grid', card: 'cover', columns: '3', search: false }),
+          section('chapters', 'materi-gitar', { style: 'cards', eyebrow: 'Isi paket', title: 'Empat materi yang bikin kamu bisa main lagu', body: '', items: [
+            { title: 'Kunci dasar', body: 'Delapan kunci terbuka dengan diagram jari yang mudah dibaca.' },
+            { title: 'Pola strumming', body: 'Ritme naik turun untuk lagu ballad dan lagu cepat.' },
+            { title: 'Perpindahan kunci', body: 'Latihan transisi halus tanpa jeda yang terputus.' },
+            { title: 'Tab lagu', body: 'Notasi tab sederhana untuk melodi dan intro lagu populer.' },
+          ] }),
+          section('gallery', 'galeri-gitar', { style: 'strip', eyebrow: 'Dunia gitar', title: 'Dari kamar ke panggung kecil', body: '', items: [
+            { title: 'Gitar listrik', caption: 'Mengenal suara bersih dan distorsi', image: photo('1564186763535-ebb21ef5277f', 900) },
+            { title: 'Gitar & amplifier', caption: 'Perangkat sederhana untuk latihan di rumah', image: photo('1550985616-10810253b84d', 900) },
+            { title: 'Tampil di panggung', caption: 'Latihan berbuah saatnya bermain untuk orang lain', image: photo('1493225457124-a3eb161ffa5f', 900) },
+          ] }),
+          section('steps', 'rutinitas-gitar', { style: 'compact', eyebrow: 'Rutinitas 15 menit', title: 'Tiga kebiasaan yang mempercepat kemajuan', body: '', items: [
+            { title: 'Strum tanpa putus', body: 'Latih satu pola strumming selama lima menit dengan metronom.' },
+            { title: 'Ganti kunci pelan', body: 'Ulangi perpindahan dua kunci sepuluh kali tanpa berhenti.' },
+            { title: 'Mainkan satu lagu', body: 'Tutup sesi dengan memainkan lagu favorit dari awal sampai akhir.' },
+          ] }),
+          section('quote', 'quote-gitar', { quote: 'Tangan yang kaku akan rileks setelah lagu yang sama dimainkan seratus kali.', name: 'Gitar Pemula', role: 'Catatan pengajar', tone: 'white' })),
+        page('katalog', 'Katalog',
+          section('catalog', 'katalog-gitar', { title: 'Semua paket belajar', body: 'Cari judul lagu atau saring jenis materinya.', layout: 'grid', card: 'poster', columns: '3', search: true, sort: true, filters: true })),
+        page('kursus', 'Alur belajar',
+          section('steps', 'alur-gitar', { style: 'timeline', eyebrow: 'Alur belajar', title: 'Empat tahap dalam 12 pekan', body: '', items: [
+            { title: 'Pekan 1–2 · Memegang gitar', body: 'Postur duduk, cara memetik senar, dan menyetel gitar dengan aplikasi.' },
+            { title: 'Pekan 3–5 · Kunci terbuka', body: 'Kunci C, G, D, Em, dan Am beserta latihan perpindahan.' },
+            { title: 'Pekan 6–9 · Strumming & lagu', body: 'Pola ritme dasar dan memainkan lagu utuh pertama.' },
+            { title: 'Pekan 10–12 · Tab & variasi', body: 'Membaca tab, memainkan melodi intro, dan rekaman hasil latihan.' },
+          ] }),
+          section('text', 'catatan-kursus-gitar', { title: 'Gitar apa pun bisa dipakai', body: 'Materi ditulis untuk gitar akustik maupun listrik dengan enam senar. Bila kamu belum punya gitar, panduan memuat tips memilih gitar pertama yang nyaman dipakai.\n\nSetiap pekan memiliki target yang jelas dan rekaman contoh, sehingga kamu tahu kapan siap lanjut ke tahap berikutnya.', tone: 'white' }),
+          section('contact', 'kontak-gitar', { title: 'Bingung mulai dari gitar akustik atau listrik?', body: 'Ceritakan lagu favorit dan waktu latihanmu, kami bantu pilih paket yang paling cocok.' })),
+        page('tanya-jawab', 'Tanya jawab',
+          section('faq', 'faq-pemula-gitar', { question: 'Apakah cocok untuk yang belum pernah main gitar?', answer: 'Cocok. Paket dimulai dari cara memegang gitar, menyetel senar, dan kunci dasar paling mudah.' }),
+          section('faq', 'faq-format-gitar', { question: 'Format apa yang saya terima?', answer: 'Chord sheet dan tab tersedia dalam PDF siap cetak, plus audio contoh dan video singkat untuk pola strumming.' }),
+          section('faq', 'faq-pembaruan-gitar', { question: 'Apakah ada lagu baru?', answer: 'Setiap bulan ada tambahan chord sheet lagu baru untuk pembeli paket tanpa biaya lagi.' })),
+      ],
+    };
+  },
+  demo(): ModularStorefront {
+    const site = gitarPemula.create({
+      title: 'Dari kunci dasar ke lagu utuh, tanpa les yang membingungkan.',
+      description: 'Chord sheet, panduan strumming, dan tab lagu yang disusun bertahap untuk gitaris pemula yang belajar dari rumah.',
+    });
+    site.header.brand = 'Gitar Pemula';
+    site.footer = { title: 'Gitar Pemula', body: 'Chord sheet, panduan strumming, dan tab lagu untuk gitaris rumahan.', links: true, email: '', buttonLabel: 'Lihat alur belajar', buttonLink: 'page:kursus' };
+    return {
+      slug: 'gitar-pemula', name: 'Gitar Pemula', config: { schemaVersion: 2, theme: { accent: 'violet' }, site },
+      offers: [
+        { slug: 'kunci-gitar-untuk-pemula', name: 'Kunci Gitar untuk Pemula', description: 'Ebook delapan kunci dasar dengan diagram jari, latihan perpindahan, dan audio contoh.', type: 'DIGITAL', priceIdr: 49000 },
+        { slug: 'panduan-strumming-30-hari', name: 'Panduan Strumming 30 Hari', description: 'Latihan ritme harian dari pola dasar sampai variasi syncopation ringan.', type: 'DIGITAL', priceIdr: 39000 },
+        { slug: 'tab-lagu-nusantara', name: 'Kumpulan Tab Lagu Nusantara', description: 'Dua puluh tab melodi dan intro lagu populer dalam notasi yang mudah dibaca.', type: 'DIGITAL', priceIdr: 59000 },
+      ],
+    };
+  },
+};
+
+const kelasUjian: Template = {
+  id: 'kelas-ujian',
+  name: 'Kelas Ujian',
+  tagline: 'Toko persiapan ujian bergaya lembar jawaban: biru kobalt, kertas putih, dan artwork OMR.',
+  description: 'Hero dengan artwork lembar jawaban dan foto mengisi LJK, katalog kartu bersudut lembut, band angka biru, daftar alur belajar, langkah pemakaian, serta kutipan stabilo kuning. Pas untuk try out SNBT, ringkasan materi, dan kartu hafalan rumus.',
+  category: 'Persiapan ujian & try out',
+  tags: ['SNBT', 'Try out', 'Ringkasan'],
+  palette: 'ujian',
+  typeface: 'modern',
+  vibe: 'cool',
+  create({ title, description }): StoreSite {
+    return {
+      template: 'kelas-ujian',
+      appearance: { typeface: 'modern', spacing: 'compact', palette: 'ujian', radius: 'soft', motion: 'subtle' },
+      announcement: { text: 'Try out SNBT batch 2027 gelombang pertama dibuka.', tone: 'accent', buttonLabel: 'Lihat paket', buttonLink: 'page:paket' },
+      header: { brand: '', style: 'mark', links: true, sticky: true, buttonLabel: 'Lihat paket', buttonLink: 'page:paket' },
+      footer: { title: '', body: 'Paket try out, ringkasan materi, dan kartu hafalan untuk persiapan ujian.', links: true, email: '', buttonLabel: '', buttonLink: '' },
+      pages: [
+        page('home', 'Beranda',
+          section('hero', 'hero-ujian', { eyebrow: 'Persiapan ujian berbasis komputer', title, body: description, image: photo('1606326608606-aa0b62935f2b', 1400), artwork: 'omr', layout: 'split', buttonLabel: 'Lihat paket', buttonLink: 'page:paket' }),
+          section('catalog', 'paket-beranda-ujian', { title: 'Paket belajar ujian', body: 'Try out, ringkasan materi, dan kartu hafalan rumus untuk SNBT dan seleksi mandiri.', layout: 'grid', card: 'cover', columns: '3', search: false }),
+          section('stats', 'angka-ujian', { tone: 'blue', items: [
+            { value: '20', label: 'Paket try out' }, { value: '1.200+', label: 'Soal terkurasi' },
+            { value: '4,8/5', label: 'Rating peserta' }, { value: '2027', label: 'Edisi diperbarui' },
+          ] }),
+          section('chapters', 'alur-ujian', { style: 'split', eyebrow: 'Alur belajar', title: 'Empat tahap persiapan yang terukur', body: '', items: [
+            { title: 'Pemetaan kemampuan', body: 'Kerjakan try out diagnostik untuk melihat materi yang lemah.' },
+            { title: 'Penguatan materi', body: 'Pelajari ringkasan sesuai topik yang paling sering salah.' },
+            { title: 'Latihan berwaktu', body: 'Biasakan ritme ujian dengan sesi 20 soal per 15 menit.' },
+            { title: 'Evaluasi akhir', body: 'Tinjau pembahasan dan catat pola kesalahan berulang.' },
+          ] }),
+          section('steps', 'cara-pakai-ujian', { style: 'compact', eyebrow: 'Cara pakai', title: 'Tiga langkah setelah membeli paket', body: '', items: [
+            { title: 'Unduh paket', body: 'Simpan PDF dan tautan try out daring di satu folder.' },
+            { title: 'Atur jadwal', body: 'Tentukan dua sesi belajar 45 menit setiap pekan.' },
+            { title: 'Kerjakan & evaluasi', body: 'Gunakan lembar evaluasi untuk menandai topik yang perlu diulang.' },
+          ] }),
+          section('quote', 'quote-ujian', { quote: 'Latihan yang diulang dengan evaluasi mengalahkan belajar semalam suntuk.', name: 'Kelas Ujian', role: 'Catatan tutor', tone: 'lime' })),
+        page('paket', 'Paket',
+          section('catalog', 'katalog-ujian', { title: 'Semua paket belajar', body: 'Cari mata ujian atau saring jenis materinya.', layout: 'grid', card: 'poster', columns: '3', search: true, sort: true, filters: true })),
+        page('tryout', 'Jadwal try out',
+          section('steps', 'tahap-tryout', { style: 'timeline', eyebrow: 'Jadwal', title: 'Empat tahap try out akbar', body: '', items: [
+            { title: 'Pendaftaran', body: 'Pilih gelombang dan paket ujian yang ingin diikuti.' },
+            { title: 'Simulasi sistem', body: 'Coba antarmuka ujian berbasis komputer sehari sebelum hari H.' },
+            { title: 'Hari pelaksanaan', body: 'Kerjakan soal dalam batas waktu tanpa membuka catatan.' },
+            { title: 'Pembahasan', body: 'Ikuti sesi pembahasan daring dua hari setelah try out.' },
+          ] }),
+          section('text', 'cara-baca-hasil', { title: 'Membaca hasil try out tanpa panik', body: 'Nilai try out bukan ramalan akhir, melainkan peta materi yang perlu diperkuat. Fokuslah pada pola kesalahan, bukan hanya skor total.\n\nSetiap hasil dilengkapi rincian per topik dan rekomendasi urutan belajar untuk pekan berikutnya.', tone: 'white' }),
+          section('contact', 'kontak-ujian', { title: 'Bingung memilih paket try out?', body: 'Ceritakan target kampus atau seleksi yang kamu ikuti, kami bantu pilih paket yang paling sesuai.' })),
+        page('tanya-jawab', 'Tanya jawab',
+          section('faq', 'faq-tryout-daring', { question: 'Apakah try out dilakukan daring?', answer: 'Ya. Try out dikerjakan daring dengan antarmuka yang menyerupai ujian berbasis komputer dan hasil muncul setelah selesai.' }),
+          section('faq', 'faq-pembahasan-ujian', { question: 'Apakah pembahasan lengkap?', answer: 'Setiap soal memiliki pembahasan langkah demi langkah dan catatan jebakan yang sering muncul.' }),
+          section('faq', 'faq-akses-ujian', { question: 'Berapa lama akses materi?', answer: 'Materi dan rekaman pembahasan bisa diakses sampai ujian tahun berjalan selesai.' })),
+      ],
+    };
+  },
+  demo(): ModularStorefront {
+    const site = kelasUjian.create({
+      title: 'Persiapan ujian yang terukur, bukan sekadar belajar semalam suntuk.',
+      description: 'Paket try out, ringkasan materi, dan kartu hafalan rumus yang membantu kamu tahu apa yang perlu dipelajari berikutnya.',
+    });
+    site.header.brand = 'Kelas Ujian';
+    site.footer = { title: 'Kelas Ujian', body: 'Paket try out, ringkasan materi, dan kartu hafalan ujian.', links: true, email: '', buttonLabel: 'Lihat jadwal try out', buttonLink: 'page:tryout' };
+    return {
+      slug: 'kelas-ujian', name: 'Kelas Ujian', config: { schemaVersion: 2, theme: { accent: 'violet' }, site },
+      offers: [
+        { slug: 'paket-tryout-snbt', name: 'Paket Try Out SNBT 2027', description: 'Sepuluh paket try out dengan pembahasan lengkap dan analisis kemampuan per topik.', type: 'DIGITAL', priceIdr: 79000 },
+        { slug: 'ringkasan-materi-ujian', name: 'Ringkasan Materi Ujian Lengkap', description: 'Rangkuman padat untuk penalaran umum, kuantitatif, dan literasi dalam format PDF.', type: 'DIGITAL', priceIdr: 59000 },
+        { slug: 'kartu-hafalan-rumus', name: 'Kartu Hafalan Rumus & Pola Soal', description: 'Enam puluh kartu ringkas berisi rumus penting dan pola soal yang sering keluar.', type: 'DIGITAL', priceIdr: 39000 },
+      ],
+    };
+  },
+};
+
+const pustakaIkon: Template = {
+  id: 'pustaka-ikon',
+  name: 'Pustaka Ikon',
+  tagline: 'Toko ikon & ilustrasi bergaya panel aset: biru listrik, lime, pink, dan artwork panel ikon.',
+  description: 'Hero dengan artwork panel ikon dan foto katalog warna, katalog kartu poster 4 kolom berbingkai tinta, angka koleksi, daftar kategori, kartu lisensi biru, serta kutipan lime. Pas untuk paket ikon UI, ikon presentasi, dan ilustrasi isometrik.',
+  category: 'Ikon & ilustrasi digital',
+  tags: ['Ikon', 'SVG', 'Ilustrasi'],
+  palette: 'ikon',
+  typeface: 'tech',
+  vibe: 'cool',
+  create({ title, description }): StoreSite {
+    return {
+      template: 'pustaka-ikon',
+      appearance: { typeface: 'tech', spacing: 'compact', palette: 'ikon', radius: 'sharp', motion: 'subtle' },
+      announcement: { text: 'Paket 400 ikon UI edisi 2027 sudah tersedia dalam SVG.', tone: 'accent', buttonLabel: 'Lihat paket', buttonLink: 'page:katalog' },
+      header: { brand: '', style: 'mark', links: true, sticky: true, buttonLabel: 'Lihat ikon', buttonLink: 'page:katalog' },
+      footer: { title: '', body: 'Paket ikon dan ilustrasi siap pakai untuk produk digital dan presentasi.', links: true, email: '', buttonLabel: '', buttonLink: '' },
+      pages: [
+        page('home', 'Beranda',
+          section('hero', 'hero-ikon', { eyebrow: 'Pustaka ikon & ilustrasi', title, body: description, image: photo('1561070791-2526d30994b5', 1400), artwork: 'icons', layout: 'split', buttonLabel: 'Jelajahi ikon', buttonLink: 'page:katalog' }),
+          section('catalog', 'katalog-beranda-ikon', { title: 'Paket ikon terbaru', body: 'Ikon garis dan ilustrasi isometrik dengan format SVG, Figma, dan PNG.', layout: 'grid', card: 'poster', columns: '4', search: false }),
+          section('stats', 'angka-ikon', { tone: 'white', items: [
+            { value: '1.200+', label: 'Ikon & ilustrasi' }, { value: 'SVG · Figma', label: 'Format berkas' },
+            { value: '24 px', label: 'Grid konsisten' }, { value: '2×/bln', label: 'Pembaruan gratis' },
+          ] }),
+          section('chapters', 'kategori-ikon', { style: 'cards', eyebrow: 'Kategori', title: 'Empat kelompok aset', body: '', items: [
+            { title: 'Ikon UI dasar', body: 'Navigasi, tombol, formulir, dan status dalam gaya garis 2 px.' },
+            { title: 'Ikon bisnis', body: 'Grafik, keuangan, toko, dan tim untuk dasbor serta laporan.' },
+            { title: 'Ilustrasi isometrik', body: 'Adegan kecil untuk hero, fitur, dan halaman kosong.' },
+            { title: 'Pack media sosial', body: 'Ikon sorotan, stiker, dan penanda kategori konten.' },
+          ] }),
+          section('feature', 'lisensi-ikon', { eyebrow: 'Lisensi', title: 'Satu lisensi untuk proyek pribadi dan klien', body: 'Pakai ikon di situs, aplikasi, presentasi, dan pekerjaan klien tanpa biaya tambahan per proyek.', tone: 'blue', layout: 'row', buttonLabel: 'Baca lisensi', buttonLink: 'page:lisensi' }),
+          section('quote', 'quote-ikon', { quote: 'Ikon yang konsisten membuat antarmuka terasa tenang, bahkan sebelum pengguna membaca satu kata.', name: 'Pustaka Ikon', role: 'Catatan desainer', tone: 'lime' })),
+        page('katalog', 'Katalog',
+          section('catalog', 'katalog-ikon', { title: 'Semua paket ikon', body: 'Cari nama paket atau saring jenis asetnya.', layout: 'grid', card: 'poster', columns: '4', search: true, sort: true, filters: true })),
+        page('lisensi', 'Lisensi',
+          section('text', 'lisensi-pustaka-ikon', { title: 'Lisensi pemakaian aset', body: 'Satu pembelian memberi hak pakai untuk satu kreator atau satu tim kecil di proyek pribadi maupun komersial. Aset boleh diubah warna, ukuran, dan ketebalan garisnya.\n\nBerkas aslinya tidak boleh dijual ulang atau dibagikan sebagai paket ikon. Untuk pemakaian di banyak merek atau produk berbayar massal, tersedia lisensi extended lewat halaman kontak.', tone: 'white' }),
+          section('faq', 'faq-ikon-figma', { question: 'Apakah berkas Figma ikut disertakan?', answer: 'Ya. Setiap paket berisi tautan salinan Figma yang komponennya sudah tersusun rapi per kategori.' }),
+          section('contact', 'kontak-ikon', { title: 'Butuh ikon khusus untuk merek?', body: 'Ceritakan gaya garis dan kategori yang kamu butuhkan, kami bantu buatkan paket ikon yang sesuai.' })),
+        page('bantuan', 'Bantuan',
+          section('faq', 'faq-format-ikon', { question: 'Format apa saja yang saya terima?', answer: 'Setiap paket berisi SVG, PNG transparan 24, 48, dan 96 px, serta berkas sumber Figma.' }),
+          section('faq', 'faq-pembaruan-ikon', { question: 'Apakah paket mendapat ikon baru?', answer: 'Ya. Tambahan ikon untuk paket yang sama dikirim setiap bulan tanpa biaya tambahan.' }),
+          section('faq', 'faq-refund-ikon', { question: 'Bagaimana jika berkas tidak bisa dibuka?', answer: 'Hubungi kami dalam tujuh hari dengan detail kendala, kami bantu perbaiki atau kembalikan dana.' })),
+      ],
+    };
+  },
+  demo(): ModularStorefront {
+    const site = pustakaIkon.create({
+      title: 'Ikon yang konsisten bikin antarmuka dan presentasi langsung terlihat rapi.',
+      description: 'Paket ikon UI, ikon bisnis, dan ilustrasi isometrik dengan grid seragam, format SVG dan Figma, serta lisensi yang mudah dipahami.',
+    });
+    site.header.brand = 'Pustaka Ikon';
+    site.footer = { title: 'Pustaka Ikon', body: 'Paket ikon dan ilustrasi untuk produk digital dan presentasi.', links: true, email: '', buttonLabel: 'Baca lisensi', buttonLink: 'page:lisensi' };
+    return {
+      slug: 'pustaka-ikon', name: 'Pustaka Ikon', config: { schemaVersion: 2, theme: { accent: 'violet' }, site },
+      offers: [
+        { slug: 'paket-ikon-ui-400', name: 'Paket 400 Ikon UI Dasar', description: 'Empat ratus ikon garis untuk navigasi, formulir, dan komponen antarmuka dalam SVG dan Figma.', type: 'DIGITAL', priceIdr: 99000 },
+        { slug: 'ikon-garis-presentasi', name: 'Ikon Garis untuk Presentasi', description: 'Seratus dua puluh ikon bisnis dan edukasi yang tegas untuk slide presentasi.', type: 'DIGITAL', priceIdr: 59000 },
+        { slug: 'ilustrasi-isometrik-bisnis', name: 'Ilustrasi Isometrik Bisnis', description: 'Dua puluh ilustrasi isometrik untuk hero, fitur, dan halaman kosong aplikasi.', type: 'DIGITAL', priceIdr: 129000 },
+        { slug: 'pack-ikon-media-sosial', name: 'Pack Ikon Media Sosial', description: 'Delapan puluh ikon sorotan, stiker, dan penanda kategori konten untuk kreator.', type: 'DIGITAL', priceIdr: 49000 },
+      ],
+    };
+  },
+};
+
+const deckSlide: Template = {
+  id: 'deck-slide',
+  name: 'Deck Slide',
+  tagline: 'Toko template presentasi bergaya ruang rapat: violet listrik, mint, dan artwork tumpukan slide.',
+  description: 'Hero dengan artwork tumpukan slide dan foto presentasi, katalog kartu rasio 16:9, angka koleksi violet, jenis slide, galeri bingkai presentasi, serta kutipan gradien ungu. Pas untuk pitch deck, slide laporan, dan presentasi kelas.',
+  category: 'Template presentasi & pitch deck',
+  tags: ['Presentasi', 'Pitch deck', 'Slide'],
+  palette: 'presentasi',
+  typeface: 'modern',
+  vibe: 'light',
+  create({ title, description }): StoreSite {
+    return {
+      template: 'deck-slide',
+      appearance: { typeface: 'modern', spacing: 'relaxed', palette: 'presentasi', radius: 'soft', motion: 'subtle' },
+      announcement: { text: 'Paket 120 slide presentasi bisnis edisi 2027 sudah masuk katalog.', tone: 'soft', buttonLabel: 'Lihat paket', buttonLink: 'page:katalog' },
+      header: { brand: '', style: 'mark', links: true, sticky: false, buttonLabel: 'Lihat template', buttonLink: 'page:katalog' },
+      footer: { title: '', body: 'Template presentasi siap edit untuk pitch deck, laporan, dan kelas.', links: true, email: '', buttonLabel: '', buttonLink: '' },
+      pages: [
+        page('home', 'Beranda',
+          section('hero', 'hero-slide', { eyebrow: 'Template presentasi siap edit', title, body: description, image: photo('1543269664-56d93c1b41a6', 1400), artwork: 'slides', layout: 'split', buttonLabel: 'Jelajahi template', buttonLink: 'page:katalog' }),
+          section('catalog', 'template-beranda-slide', { title: 'Template presentasi terlaris', body: 'Slide pitch deck, laporan, dan kelas dengan tata letak 16:9 yang tinggal diedit.', layout: 'grid', card: 'cover', columns: '3', search: false }),
+          section('stats', 'angka-slide', { tone: 'blue', items: [
+            { value: '16:9', label: 'Rasio siap pakai' }, { value: '120+', label: 'Slide unik' },
+            { value: 'PPTX · Slides', label: 'Format berkas' }, { value: 'Figma', label: 'Sumber edit' },
+          ] }),
+          section('chapters', 'jenis-slide', { style: 'cards', eyebrow: 'Isi paket', title: 'Empat jenis slide yang lengkap', body: '', items: [
+            { title: 'Slide pembuka & agenda', body: 'Sampul, pembuka masalah, dan agenda presentasi yang ringkas.' },
+            { title: 'Slide data & grafik', body: 'Grafik batang, garis, dan tabel yang mudah diganti angkanya.' },
+            { title: 'Slide proses & peta', body: 'Linimasa, peta jalan, dan diagram alur untuk menjelaskan rencana.' },
+            { title: 'Slide penutup & ajakan', body: 'Ringkasan, ajakan bertindak, dan lembar kontak.' },
+          ] }),
+          section('gallery', 'galeri-slide', { style: 'frames', eyebrow: 'Dipakai di', title: 'Presentasi yang terasa lebih hidup', body: '', items: [
+            { title: 'Ruang presentasi', caption: 'Deck yang rapi menjaga perhatian audiens', image: photo('1542744173-8e7e53415bb0', 900) },
+            { title: 'Sesi kolaborasi', caption: 'Memilih slide bersama tim sebelum rapat', image: photo('1557804506-669a67965ba0', 900) },
+            { title: 'Papan ide', caption: 'Dari catatan dinding ke slide terstruktur', image: photo('1531403009284-440f080d1e12', 900) },
+          ] }),
+          section('quote', 'quote-slide', { quote: 'Presentasi yang rapi membuat audiens mendengar isinya, bukan sibuk membaca slide.', name: 'Deck Slide', role: 'Catatan desainer presentasi', tone: 'lime' })),
+        page('katalog', 'Katalog',
+          section('catalog', 'katalog-slide', { title: 'Semua template presentasi', body: 'Cari jenis presentasi atau saring formatnya.', layout: 'grid', card: 'cover', columns: '3', search: true, sort: true, filters: true })),
+        page('tips', 'Tips presentasi',
+          section('steps', 'langkah-deck', { style: 'timeline', eyebrow: 'Menyusun deck', title: 'Empat langkah sebelum membuka aplikasi', body: '', items: [
+            { title: 'Tentukan satu ide besar', body: 'Tulis pesan utama yang harus diingat audiens setelah presentasi.' },
+            { title: 'Susun kerangka cerita', body: 'Bagi pesan utama menjadi tiga sampai empat poin pendukung.' },
+            { title: 'Pilih slide yang sesuai', body: 'Gunakan satu pesan per slide dan hindari paragraf panjang.' },
+            { title: 'Latih dengan waktu', body: 'Bicara dua menit per slide dan tandai bagian yang terlalu penuh.' },
+          ] }),
+          section('text', 'catatan-slide', { title: 'Slide sederhana lebih mudah diingat', body: 'Gunakan satu gagasan utama per slide, judul yang bisa dibaca dari kursi paling belakang, dan grafik yang tidak perlu dijelaskan berulang kali.\n\nSemua template sudah memiliki ruang untuk catatan pembicara sehingga detail kecil bisa kamu simpan di sana.', tone: 'white' }),
+          section('contact', 'kontak-slide', { title: 'Butuh deck dengan warna merek?', body: 'Kirim palet dan contoh slide yang kamu sukai, kami bantu sesuaikan template untuk timmu.' })),
+        page('tanya-jawab', 'Tanya jawab',
+          section('faq', 'faq-aplikasi-slide', { question: 'Aplikasi apa yang didukung?', answer: 'Template tersedia untuk PowerPoint serta Google Slides, lengkap dengan berkas sumber Figma.' }),
+          section('faq', 'faq-edit-slide', { question: 'Apakah grafiknya bisa diubah?', answer: 'Semua grafik dibuat dari bentuk dan bagan asli, bukan gambar tempel, sehingga mudah diedit.' }),
+          section('faq', 'faq-font-slide', { question: 'Bagaimana jika font tidak tersedia?', answer: 'Paket menyertakan tautan font gratis yang dipakai. Tersedia juga versi dengan font sistem agar tampilan tetap rapi.' })),
+      ],
+    };
+  },
+  demo(): ModularStorefront {
+    const site = deckSlide.create({
+      title: 'Presentasi yang terlihat profesional, selesai tanpa lembur.',
+      description: 'Template presentasi siap edit untuk pitch deck, laporan bisnis, dan kelas dengan tata letak 16:9 serta grafik yang mudah diubah.',
+    });
+    site.header.brand = 'Deck Slide';
+    site.footer = { title: 'Deck Slide', body: 'Template presentasi siap edit untuk berbagai kebutuhan.', links: true, email: '', buttonLabel: 'Baca tips presentasi', buttonLink: 'page:tips' };
+    return {
+      slug: 'deck-slide', name: 'Deck Slide', config: { schemaVersion: 2, theme: { accent: 'violet' }, site },
+      offers: [
+        { slug: 'template-pitch-deck-startup', name: 'Template Pitch Deck Startup', description: 'Dua puluh slide pitch deck lengkap dari masalah, solusi, pasar, hingga ajakan investasi.', type: 'DIGITAL', priceIdr: 99000 },
+        { slug: 'slide-laporan-keuangan', name: 'Slide Laporan Keuangan Bulanan', description: 'Dua belas slide laporan dengan grafik pendapatan, biaya, arus kas, dan ringkasan.', type: 'DIGITAL', priceIdr: 79000 },
+        { slug: 'paket-presentasi-kelas', name: 'Paket Presentasi Kelas & Seminar', description: 'Tiga puluh slide edukatif untuk kelas, seminar, dan tugas akhir dengan gaya bersih.', type: 'DIGITAL', priceIdr: 59000 },
+      ],
+    };
+  },
+};
+
+const latihTulisan: Template = {
+  id: 'latih-tulisan',
+  name: 'Latih Tulisan',
+  tagline: 'Toko worksheet kaligrafi bergaya buku tulis: kertas krem, tinta terakota, dan artwork lembar kaligrafi.',
+  description: 'Hero dengan artwork lembar kaligrafi dan foto pena menulis, katalog kartu bergaris tinta, daftar tahap latihan, langkah rutin, galeri kertas berfoto, serta kutipan miring di antara garis ganda. Pas untuk worksheet brush lettering, panduan kaligrafi, dan latihan lettering.',
+  category: 'Kaligrafi & worksheet menulis',
+  tags: ['Kaligrafi', 'Worksheet', 'Lettering'],
+  palette: 'tinta',
+  typeface: 'classic',
+  vibe: 'warm',
+  create({ title, description }): StoreSite {
+    return {
+      template: 'latih-tulisan',
+      appearance: { typeface: 'classic', spacing: 'relaxed', palette: 'tinta', radius: 'sharp', motion: 'subtle' },
+      announcement: { text: 'Worksheet kaligrafi edisi 2027 dengan panduan garis bantu sudah tersedia.', tone: 'soft', buttonLabel: 'Lihat worksheet', buttonLink: 'page:katalog' },
+      header: { brand: '', style: 'text', links: true, sticky: false, buttonLabel: 'Lihat worksheet', buttonLink: 'page:katalog' },
+      footer: { title: '', body: 'Worksheet dan panduan kaligrafi untuk berlatih menulis rapi setiap hari.', links: true, email: '', buttonLabel: '', buttonLink: '' },
+      pages: [
+        page('home', 'Beranda',
+          section('hero', 'hero-tulisan', { eyebrow: 'Latihan kaligrafi & lettering', title, body: description, image: photo('1455390582262-044cdead277a', 1400), artwork: 'calligraphy', layout: 'split', buttonLabel: 'Jelajahi worksheet', buttonLink: 'page:katalog' }),
+          section('catalog', 'worksheet-beranda', { title: 'Worksheet pilihan', body: 'Lembar latihan brush lettering, kaligrafi klasik, dan lettering untuk pemula.', layout: 'grid', card: 'cover', columns: '3', search: false }),
+          section('chapters', 'tahap-menulis', { style: 'list', eyebrow: 'Urutan latihan', title: 'Empat tahap dari garis dasar ke kata utuh', body: '', items: [
+            { title: 'Garis dasar & goresan', body: 'Melatih tekanan naik turun dan ketebalan garis.' },
+            { title: 'Bentuk huruf kecil', body: 'Menulis a sampai z dengan proporsi yang konsisten.' },
+            { title: 'Huruf kapital & angka', body: 'Variasi huruf kapital dan angka agar komposisi seimbang.' },
+            { title: 'Merangkai kata', body: 'Menyambung huruf menjadi kata dan kalimat pendek.' },
+          ] }),
+          section('steps', 'ritual-menulis', { style: 'compact', eyebrow: 'Ritual 15 menit', title: 'Tiga kebiasaan menulis rapi', body: '', items: [
+            { title: 'Pemanasan 2 menit', body: 'Tarik garis lurus dan lengkung sebelum mulai berlatih huruf.' },
+            { title: 'Fokus satu huruf', body: 'Latih satu huruf selama lima menit, bandingkan dengan contoh.' },
+            { title: 'Tulis satu kalimat', body: 'Tutup sesi dengan kalimat favorit memakai huruf yang baru dipelajari.' },
+          ] }),
+          section('gallery', 'kertas-latihan', { style: 'tiles', eyebrow: 'Contoh latihan', title: 'Kertas yang menemani proses', body: '', items: [
+            { title: 'Buku catatan & pena', caption: 'Menulis bebas untuk melepas kaku tangan', image: photo('1456324504439-367cee3b3c32', 900) },
+            { title: 'Catatan di meja', caption: 'Ruang menulis yang tenang', image: photo('1517842645767-c639042777db', 900) },
+            { title: 'Menulis di pagi hari', caption: 'Lima belas menit sebelum aktivitas lain', image: photo('1506784983877-45594efa4cbe', 900) },
+          ] }),
+          section('quote', 'quote-tulisan', { quote: 'Tulisan yang indah bukan bakat, melainkan hasil latihan yang diulang dengan sabar.', name: 'Latih Tulisan', role: 'Catatan pengajar', tone: 'white' })),
+        page('katalog', 'Katalog',
+          section('catalog', 'katalog-tulisan', { title: 'Semua worksheet & panduan', body: 'Cari gaya tulisan atau saring jenis materinya.', layout: 'grid', card: 'poster', columns: '3', search: true, sort: true, filters: true })),
+        page('panduan', 'Panduan',
+          section('steps', 'langkah-kaligrafi', { style: 'timeline', eyebrow: 'Cara berlatih', title: 'Empat langkah memulai kaligrafi', body: '', items: [
+            { title: 'Pilih alat tulis', body: 'Mulai dari brush pen berujung kecil atau pena bulu sederhana.' },
+            { title: 'Cetak worksheet', body: 'Gunakan kertas 100 gsm atau lebih agar tinta tidak tembus.' },
+            { title: 'Latih goresan dasar', body: 'Ulangi garis naik tipis dan garis turun tebal sepuluh kali.' },
+            { title: 'Arsipkan hasil', body: 'Simpan lembar latihan bertanggal untuk melihat kemajuan.' },
+          ] }),
+          section('text', 'catatan-kaligrafi', { title: 'Tidak perlu alat mahal untuk mulai', body: 'Panduan ini dirancang untuk berlatih di meja makan atau meja kerja biasa. Semua worksheet memakai garis bantu yang jelas sehingga proporsi huruf lebih mudah dijaga.\n\nCetak lembar latihan sebanyak yang kamu perlukan untuk pemakaian pribadi.', tone: 'white' }),
+          section('contact', 'kontak-tulisan', { title: 'Bingung memilih brush pen pertama?', body: 'Ceritakan gaya tulisan yang kamu sukai, kami bantu pilih alat dan worksheet yang paling pas.' })),
+        page('tanya-jawab', 'Tanya jawab',
+          section('faq', 'faq-cetak-worksheet', { question: 'Kertas apa yang sebaiknya dipakai?', answer: 'Kertas HVS 100 gsm atau kertas marker lebih nyaman karena tinta tidak mudah tembus dan seratnya halus.' }),
+          section('faq', 'faq-level-pemula', { question: 'Apakah cocok untuk pemula total?', answer: 'Cocok. Worksheet dimulai dari goresan dasar sebelum masuk ke huruf dan kata.' }),
+          section('faq', 'faq-pemakaian-pribadi', { question: 'Boleh dicetak ulang?', answer: 'Boleh untuk pemakaian pribadi. Untuk kelas atau lokakarya berbayar, tersedia lisensi khusus lewat halaman kontak.' })),
+      ],
+    };
+  },
+  demo(): ModularStorefront {
+    const site = latihTulisan.create({
+      title: 'Tulisan rapi dimulai dari satu lembar latihan setiap hari.',
+      description: 'Worksheet brush lettering dan kaligrafi dengan garis bantu yang jelas, cocok untuk pemula yang ingin berlatih di rumah.',
+    });
+    site.header.brand = 'Latih Tulisan';
+    site.footer = { title: 'Latih Tulisan', body: 'Worksheet dan panduan kaligrafi untuk berlatih setiap hari.', links: true, email: '', buttonLabel: 'Baca panduan berlatih', buttonLink: 'page:panduan' };
+    return {
+      slug: 'latih-tulisan', name: 'Latih Tulisan', config: { schemaVersion: 2, theme: { accent: 'violet' }, site },
+      offers: [
+        { slug: 'worksheet-brush-lettering', name: 'Worksheet Brush Lettering 60 Lembar', description: 'Lembar latihan goresan dasar, huruf kecil, dan kata dengan garis bantu tebal tipis.', type: 'DIGITAL', priceIdr: 39000 },
+        { slug: 'panduan-kaligrafi-pemula', name: 'Panduan Kaligrafi untuk Pemula', description: 'Ebook pengenalan alat, postur duduk, tekanan pena, dan koreksi kesalahan umum.', type: 'DIGITAL', priceIdr: 49000 },
+        { slug: 'worksheet-lettering-30-hari', name: 'Worksheet Lettering 30 Hari', description: 'Tantangan menulis satu kata per hari selama 30 hari dengan lembar evaluasi.', type: 'DIGITAL', priceIdr: 59000 },
+      ],
+    };
+  },
+};
+
+const rumahPet: Template = {
+  id: 'rumah-pet',
+  name: 'Rumah Pet',
+  tagline: 'Toko panduan hewan peliharaan bergaya hangat: teal, kuning mentari, dan artwork jejak kaki.',
+  description: 'Hero dengan artwork jejak kaki dan foto anjing tersenyum, katalog kartu membulat, keunggulan pemilik baru, langkah latihan, strip galeri kucing dan anjing, serta kutipan kuning. Pas untuk panduan toilet training, ebook nutrisi, dan kartu latihan.',
+  category: 'Panduan hewan peliharaan',
+  tags: ['Anjing', 'Kucing', 'Latihan'],
+  palette: 'pet',
+  typeface: 'soft',
+  vibe: 'warm',
+  create({ title, description }): StoreSite {
+    return {
+      template: 'rumah-pet',
+      appearance: { typeface: 'soft', spacing: 'relaxed', palette: 'pet', radius: 'round', motion: 'full' },
+      announcement: { text: 'Panduan toilet training edisi baru sudah dilengkapi video singkat.', tone: 'accent', buttonLabel: 'Lihat panduan', buttonLink: 'page:katalog' },
+      header: { brand: '', style: 'mark', links: true, sticky: false, buttonLabel: 'Mulai latihan', buttonLink: 'page:katalog' },
+      footer: { title: '', body: 'Panduan latihan, nutrisi, dan perawatan untuk anjing dan kucing di rumah.', links: true, email: '', buttonLabel: '', buttonLink: '' },
+      pages: [
+        page('home', 'Beranda',
+          section('hero', 'hero-pet', { eyebrow: 'Panduan latihan & perawatan hewan', title, body: description, image: photo('1543466835-00a7907e9de1', 1400), artwork: 'paw', layout: 'split', buttonLabel: 'Lihat panduan', buttonLink: 'page:katalog' }),
+          section('catalog', 'panduan-beranda-pet', { title: 'Panduan terlaris', body: 'Ebook latihan, kartu perintah, dan panduan nutrisi untuk anjing dan kucing di rumah.', layout: 'grid', card: 'cover', columns: '3', search: false }),
+          section('perks', 'kenapa-pet', { style: 'cards', columns: '3', eyebrow: 'Kenapa praktis', title: 'Latihan yang bisa diikuti pemilik baru', body: '', items: [
+            { title: 'Sesi 10 menit', body: 'Latihan singkat yang tidak membuat hewan atau pemilik lelah.' },
+            { title: 'Bahasa positif', body: 'Menggunakan hadiah dan pujian tanpa hukuman fisik.' },
+            { title: 'Kartu progres', body: 'Centang latihan harian untuk melihat kemajuan tiap pekan.' },
+          ] }),
+          section('steps', 'latihan-pertama-pet', { style: 'compact', eyebrow: 'Mulai hari ini', title: 'Tiga langkah latihan pertama', body: '', items: [
+            { title: 'Siapkan camilan kecil', body: 'Potong camilan menjadi ukuran sekali suap untuk hadiah cepat.' },
+            { title: 'Latih satu perintah', body: 'Mulai dari duduk atau datang, lima pengulangan sudah cukup.' },
+            { title: 'Akhiri dengan gembira', body: 'Tutup sesi saat hewan masih bersemangat mengikuti.' },
+          ] }),
+          section('gallery', 'keluarga-berbulu', { style: 'strip', eyebrow: 'Keluarga berbulu', title: 'Mereka yang jadi alasan panduan ini', body: '', items: [
+            { title: 'Kucing di sofa', caption: 'Latihan kucing lebih sabar dan singkat', image: photo('1514888286974-6c03e2ca1dba', 900) },
+            { title: 'Corgi di halaman', caption: 'Anak anjing butuh rutinitas yang konsisten', image: photo('1537151608828-ea2b11777ee8', 900) },
+            { title: 'Sahabat berbulu', caption: 'Anjing dan kucing bisa akrab dengan pengenalan bertahap', image: photo('1450778869180-41d0601e046e', 900) },
+          ] }),
+          section('quote', 'quote-pet', { quote: 'Anjing tidak butuh pemilik yang sempurna, cukup pemilik yang konsisten.', name: 'Rumah Pet', role: 'Catatan pelatih', tone: 'lime' })),
+        page('katalog', 'Katalog',
+          section('catalog', 'katalog-pet', { title: 'Semua panduan', body: 'Cari jenis hewan atau saring jenis panduannya.', layout: 'grid', card: 'cover', columns: '3', search: true, sort: true, filters: true })),
+        page('latihan', 'Panduan latihan',
+          section('steps', 'tahap-latihan-pet', { style: 'timeline', eyebrow: 'Tahapan latihan', title: 'Empat pekan menuju kebiasaan baik', body: '', items: [
+            { title: 'Pekan 1 · Kenali rutinitas', body: 'Catat jadwal makan, tidur, dan aktivitas hewan setiap hari.' },
+            { title: 'Pekan 2 · Perintah dasar', body: 'Latih duduk, diam, dan datang di ruang tanpa gangguan.' },
+            { title: 'Pekan 3 · Tempat & batas', body: 'Mulai toilet training atau aturan ruang dengan hadiah konsisten.' },
+            { title: 'Pekan 4 · Lingkungan nyata', body: 'Bawa latihan ke halaman atau tamu rumah secara bertahap.' },
+          ] }),
+          section('text', 'catatan-pet', { title: 'Konsistensi lebih penting daripada durasi', body: 'Latihan lima menit tiga kali sehari lebih efektif daripada satu sesi panjang di akhir pekan. Semua anggota keluarga perlu memakai perintah dan hadiah yang sama.\n\nHentikan sesi bila hewan terlihat lelah atau stres, lalu lanjutkan keesokan hari dengan suasana yang lebih tenang.', tone: 'white' }),
+          section('contact', 'kontak-pet', { title: 'Perilaku hewan sulit diubah?', body: 'Ceritakan kebiasaan dan usia hewanmu, kami bantu pilih panduan latihan yang paling sesuai.' })),
+        page('tanya-jawab', 'Tanya jawab',
+          section('faq', 'faq-usia-pet', { question: 'Untuk usia berapa panduan ini?', answer: 'Panduan utama cocok untuk hewan usia 3 bulan ke atas. Ada catatan khusus untuk anak anjing dan kucing yang baru datang.' }),
+          section('faq', 'faq-format-pet', { question: 'Format apa yang saya terima?', answer: 'Setiap paket berisi ebook PDF, kartu latihan siap cetak, dan tautan video singkat demonstrasi.' }),
+          section('faq', 'faq-pembaruan-pet', { question: 'Apakah ada pembaruan?', answer: 'Pembaruan panduan dan kartu latihan baru dikirim ke pembeli yang sama tanpa biaya tambahan.' })),
+      ],
+    };
+  },
+  demo(): ModularStorefront {
+    const site = rumahPet.create({
+      title: 'Latihan yang lembut dan konsisten untuk sahabat berbulu di rumah.',
+      description: 'Panduan toilet training, nutrisi, dan kartu latihan untuk anjing dan kucing yang disusun untuk pemilik baru.',
+    });
+    site.header.brand = 'Rumah Pet';
+    site.footer = { title: 'Rumah Pet', body: 'Panduan latihan dan perawatan hewan peliharaan.', links: true, email: '', buttonLabel: 'Lihat tahapan latihan', buttonLink: 'page:latihan' };
+    return {
+      slug: 'rumah-pet', name: 'Rumah Pet', config: { schemaVersion: 2, theme: { accent: 'violet' }, site },
+      offers: [
+        { slug: 'panduan-toilet-training-puppy', name: 'Panduan Toilet Training Puppy', description: 'Panduan empat pekan toilet training anak anjing dengan jadwal dan kartu progres harian.', type: 'DIGITAL', priceIdr: 59000 },
+        { slug: 'ebook-nutrisi-anjing', name: 'Ebook Nutrisi Anjing Sehat', description: 'Panduan porsi makan, camilan sehat, dan bahan yang perlu dihindari untuk anjing peliharaan.', type: 'DIGITAL', priceIdr: 49000 },
+        { slug: 'kartu-latihan-kucing', name: 'Kartu Latihan Kucing Rumahan', description: 'Dua puluh kartu latihan singkat untuk kucing dan panduan bermain yang menenangkan.', type: 'DIGITAL', priceIdr: 39000 },
+      ],
+    };
+  },
+};
+
+const tajwidMudah: Template = {
+  id: 'tajwid-mudah',
+  name: 'Tajwid Mudah',
+  tagline: 'Toko panduan tajwid bergaya mihrab: hijau zamrud, emas, dan artwork panel ornamen.',
+  description: 'Hero melengkung dengan artwork ornamen geometris dan foto masjid, katalog kartu berbingkai emas, daftar bab, langkah belajar, galeri bernuansa islami, serta kutipan di antara garis emas. Pas untuk panduan tajwid, kartu hafalan hukum, dan workbook makhraj.',
+  category: 'Panduan tajwid & workbook',
+  tags: ['Tajwid', 'Workbook', 'Kartu hafalan'],
+  palette: 'zamrud',
+  typeface: 'classic',
+  vibe: 'cool',
+  create({ title, description }): StoreSite {
+    return {
+      template: 'tajwid-mudah',
+      appearance: { typeface: 'classic', spacing: 'relaxed', palette: 'zamrud', radius: 'soft', motion: 'subtle' },
+      announcement: { text: 'Edisi revisi 2027 dengan kartu hafalan hukum tajwid sudah tersedia.', tone: 'soft', buttonLabel: 'Lihat paket', buttonLink: 'page:katalog' },
+      header: { brand: '', style: 'text', links: true, sticky: false, buttonLabel: 'Lihat paket', buttonLink: 'page:katalog' },
+      footer: { title: '', body: 'Panduan tajwid, kartu hafalan, dan workbook makhraj untuk belajar dengan runtut.', links: true, email: '', buttonLabel: '', buttonLink: '' },
+      pages: [
+        page('home', 'Beranda',
+          section('hero', 'hero-tajwid', { eyebrow: 'Belajar tajwid dengan runtut', title, body: description, image: photo('1519817650390-64a93db51149', 1400), artwork: 'ornament', layout: 'split', buttonLabel: 'Lihat paket', buttonLink: 'page:katalog' }),
+          section('catalog', 'paket-beranda-tajwid', { title: 'Paket belajar pilihan', body: 'Panduan tajwid, kartu hafalan, dan workbook makhraj untuk pemula.', layout: 'grid', card: 'cover', columns: '3', search: false }),
+          section('chapters', 'isi-tajwid', { style: 'split', eyebrow: 'Isi panduan', title: 'Empat bab utama belajar tajwid', body: '', items: [
+            { title: 'Makhraj huruf', body: 'Tempat keluar huruf hijaiyah dengan ilustrasi sederhana.' },
+            { title: 'Sifat huruf', body: 'Sifat yang perlu dikenali agar bacaan tidak tertukar.' },
+            { title: 'Hukum nun & mim', body: 'Idgham, ikhfa, iqlab, dan izhar dengan contoh kata.' },
+            { title: 'Mad & waqaf', body: 'Panjang bacaan dan cara berhenti di akhir ayat.' },
+          ] }),
+          section('gallery', 'galeri-tajwid', { style: 'tiles', eyebrow: 'Suasana belajar', title: 'Tenang dan runtut langkahnya', body: '', items: [
+            { title: 'Buku doa & ornamen', caption: 'Menyiapkan niat sebelum belajar', image: photo('1542816417-0983c9c9ad53', 900) },
+            { title: 'Masjidil Haram', caption: 'Mengingat tujuan membaca dengan tartil', image: photo('1564769625905-50e93615e769', 900) },
+            { title: 'Bentuk geometris', caption: 'Bentuk geometris yang mengingatkan keteraturan', image: photo('1554188248-986adbb73be4', 900) },
+          ] }),
+          section('steps', 'langkah-tajwid', { style: 'compact', eyebrow: 'Cara belajar', title: 'Tiga langkah rutin 15 menit', body: '', items: [
+            { title: 'Dengar contoh', body: 'Dengarkan bacaan ayat pendek dari qari yang jelas.' },
+            { title: 'Tirukan perlahan', body: 'Ulangi satu hukum tajwid pada tiga kata yang sama.' },
+            { title: 'Catat & ulangi', body: 'Tandai hukum yang belum lancar untuk diulang besok.' },
+          ] }),
+          section('quote', 'quote-tajwid', { quote: 'Belajar tajwid bukan untuk tergesa, melainkan agar setiap huruf sampai dengan tenang.', name: 'Tajwid Mudah', role: 'Catatan penyusun', tone: 'white' })),
+        page('katalog', 'Katalog',
+          section('catalog', 'katalog-tajwid', { title: 'Semua paket belajar', body: 'Cari jenis materi atau saring formatnya.', layout: 'grid', card: 'poster', columns: '3', search: true, sort: true, filters: true })),
+        page('panduan', 'Panduan belajar',
+          section('chapters', 'urutan-tajwid', { style: 'list', eyebrow: 'Urutan materi', title: 'Lima bagian yang dipelajari bertahap', body: '', items: [
+            { title: 'Huruf hijaiyah & harakat', body: 'Mengulang pengenalan huruf dan tanda baca dasar.' },
+            { title: 'Makhraj', body: 'Lima kelompok tempat keluar huruf beserta latihannya.' },
+            { title: 'Sifat huruf', body: 'Sifat yang berlawanan dan cara membedakannya saat membaca.' },
+            { title: 'Hukum nun sukun & mim sukun', body: 'Empat hukum utama dengan contoh dari ayat pendek.' },
+            { title: 'Mad & waqaf', body: 'Panjang bacaan dan tanda berhenti yang sering ditemui.' },
+          ] }),
+          section('text', 'catatan-tajwid', { title: 'Belajar bertahap lebih mudah diingat', body: 'Panduan ini disusun untuk ditemani guru atau teman belajar. Setiap bab memiliki contoh ayat pendek, latihan membaca, dan lembar catatan untuk menandai bagian yang perlu diulang.\n\nWorkbook makhraj bisa dicetak ulang untuk pemakaian pribadi dan kelas kecil.', tone: 'white' }),
+          section('contact', 'kontak-tajwid', { title: 'Tanya paket untuk kelas pengajian?', body: 'Untuk pemakaian kelompok kecil atau taman pendidikan, hubungi kami untuk lisensi kelas.' })),
+        page('tanya-jawab', 'Tanya jawab',
+          section('faq', 'faq-pemula-tajwid', { question: 'Apakah cocok untuk pemula?', answer: 'Cocok. Materi dimulai dari pengenalan huruf dan harakat sebelum masuk ke hukum tajwid.' }),
+          section('faq', 'faq-format-tajwid', { question: 'Format apa yang saya terima?', answer: 'Panduan dikirim dalam PDF berwarna, workbook dalam PDF siap cetak A4, dan kartu hafalan dalam lembar A6.' }),
+          section('faq', 'faq-audio-tajwid', { question: 'Apakah ada audio contoh?', answer: 'Setiap contoh bacaan disertai tautan audio pendek agar cara membacanya bisa didengar langsung.' })),
+      ],
+    };
+  },
+  demo(): ModularStorefront {
+    const site = tajwidMudah.create({
+      title: 'Belajar tajwid dengan runtut, satu hukum dalam satu waktu.',
+      description: 'Panduan tajwid, kartu hafalan, dan workbook makhraj yang membantu pemula membaca dengan lebih tenang dan teratur.',
+    });
+    site.header.brand = 'Tajwid Mudah';
+    site.footer = { title: 'Tajwid Mudah', body: 'Panduan tajwid, kartu hafalan, dan workbook makhraj.', links: true, email: '', buttonLabel: 'Lihat urutan materi', buttonLink: 'page:panduan' };
+    return {
+      slug: 'tajwid-mudah', name: 'Tajwid Mudah', config: { schemaVersion: 2, theme: { accent: 'violet' }, site },
+      offers: [
+        { slug: 'panduan-tajwid-dasar', name: 'Panduan Tajwid Dasar', description: 'Ebook panduan makhraj, sifat huruf, hukum nun, dan mad dengan contoh ayat pendek.', type: 'DIGITAL', priceIdr: 59000 },
+        { slug: 'kartu-hafalan-hukum-tajwid', name: 'Kartu Hafalan Hukum Tajwid', description: 'Empat puluh kartu ringkas berisi hukum tajwid, contoh, dan cara membacanya.', type: 'DIGITAL', priceIdr: 39000 },
+        { slug: 'workbook-makhraj-huruf', name: 'Workbook Makhraj Huruf', description: 'Lembar latihan makhraj dan sifat huruf dengan panduan garis serta catatan guru.', type: 'DIGITAL', priceIdr: 49000 },
+      ],
+    };
+  },
+};
+
+const kelasMenulis: Template = {
+  id: 'kelas-menulis',
+  name: 'Kelas Menulis',
+  tagline: 'Toko kelas menulis bergaya naskah: navy tinta, kertas krem, pena merah, dan artwork naskah & pena.',
+  description: 'Hero dengan artwork naskah dan pena serta foto meja menulis, katalog kartu bergaris buku, daftar keterampilan, galeri meja menulis, langkah memulai cerita, serta kutipan miring beraksen pena merah. Pas untuk panduan cerpen, kerangka novel, dan buku kerja penyuntingan.',
+  category: 'Kelas menulis & buku kerja',
+  tags: ['Menulis', 'Cerpen', 'Novel'],
+  palette: 'manuskrip',
+  typeface: 'editorial',
+  vibe: 'warm',
+  create({ title, description }): StoreSite {
+    return {
+      template: 'kelas-menulis',
+      appearance: { typeface: 'editorial', spacing: 'relaxed', palette: 'manuskrip', radius: 'sharp', motion: 'subtle' },
+      announcement: { text: 'Kelas menulis cerpen batch Februari sudah dibuka.', tone: 'soft', buttonLabel: 'Lihat kelas', buttonLink: 'page:kelas' },
+      header: { brand: '', style: 'text', links: true, sticky: false, buttonLabel: 'Ikut kelas', buttonLink: 'page:kelas' },
+      footer: { title: '', body: 'Kelas menulis, buku kerja, dan panduan menyunting naskah untuk penulis pemula.', links: true, email: '', buttonLabel: '', buttonLink: '' },
+      pages: [
+        page('home', 'Beranda',
+          section('hero', 'hero-menulis', { eyebrow: 'Kelas menulis kreatif', title, body: description, image: photo('1456324504439-367cee3b3c32', 1400), artwork: 'manuscript', layout: 'split', buttonLabel: 'Lihat kelas', buttonLink: 'page:kelas' }),
+          section('catalog', 'kelas-beranda-menulis', { title: 'Kelas & buku kerja', body: 'Dari menulis cerpen pertama sampai merapikan naskah untuk dikirim ke penerbit.', layout: 'grid', card: 'cover', columns: '3', search: false }),
+          section('chapters', 'materi-menulis', { style: 'split', eyebrow: 'Materi kelas', title: 'Empat keterampilan yang dilatih', body: '', items: [
+            { title: 'Menemukan ide', body: 'Latihan mengubah pengalaman sehari-hari menjadi cerita.' },
+            { title: 'Membangun tokoh', body: 'Keinginan, ketakutan, dan perubahan tokoh utama.' },
+            { title: 'Menyusun adegan', body: 'Cara menulis adegan yang menggerakkan cerita.' },
+            { title: 'Menyunting naskah', body: 'Memangkas kalimat dan merapikan alur sebelum dikirim.' },
+          ] }),
+          section('gallery', 'meja-menulis', { style: 'tiles', eyebrow: 'Di meja menulis', title: 'Ruang untuk mulai menulis', body: '', items: [
+            { title: 'Buku catatan & pena', caption: 'Menulis draf pertama dengan tangan', image: photo('1517842645767-c639042777db', 900) },
+            { title: 'Kopi & catatan', caption: 'Ritual pagi sebelum mulai menulis', image: photo('1506784983877-45594efa4cbe', 900) },
+            { title: 'Menulis di kertas', caption: 'Latihan menulis tanpa distraksi', image: photo('1517971071642-34a2d3ecc9cd', 900) },
+          ] }),
+          section('steps', 'mulai-cerita', { style: 'compact', eyebrow: 'Ritual menulis', title: 'Tiga langkah memulai cerita', body: '', items: [
+            { title: 'Tulis tanpa menyunting', body: 'Biarkan draf pertama mengalir selama 20 menit.' },
+            { title: 'Baca ulang dengan lantang', body: 'Tandai kalimat yang terasa janggal saat dibaca.' },
+            { title: 'Revisi satu hal', body: 'Fokus memperbaiki satu aspek saja setiap putaran revisi.' },
+          ] }),
+          section('quote', 'quote-menulis', { quote: 'Ide datang saat kamu mulai menulis, bukan saat kamu menunggu siap.', name: 'Kelas Menulis', role: 'Catatan pengajar', tone: 'white' })),
+        page('kelas', 'Kelas',
+          section('catalog', 'katalog-kelas-menulis', { title: 'Semua kelas & buku kerja', body: 'Cari topik atau saring jenis materinya.', layout: 'grid', card: 'poster', columns: '3', search: true, sort: true, filters: true })),
+        page('materi', 'Kurikulum',
+          section('steps', 'pekan-menulis', { style: 'timeline', eyebrow: 'Kurikulum', title: 'Empat pekan dari ide ke cerpen utuh', body: '', items: [
+            { title: 'Pekan 1 · Ide & tokoh', body: 'Menemukan konflik yang cukup kecil untuk diceritakan utuh.' },
+            { title: 'Pekan 2 · Struktur cerita', body: 'Menyusun awal, pergantian, dan akhir yang memuaskan.' },
+            { title: 'Pekan 3 · Draf pertama', body: 'Menulis cerpen 1.500 kata dengan target harian 300 kata.' },
+            { title: 'Pekan 4 · Revisi & berbagi', body: 'Menyunting naskah dan memberi masukan untuk karya teman.' },
+          ] }),
+          section('text', 'catatan-menulis', { title: 'Draf pertama boleh berantakan', body: 'Kelas ini tidak menuntut tulisan sempurna sejak awal. Yang dilatih adalah kebiasaan menulis rutin dan keberanian merevisi.\n\nSetiap pekan ada latihan singkat, contoh naskah yang dibedah, dan ruang diskusi kelompok kecil.', tone: 'white' }),
+          section('contact', 'kontak-menulis', { title: 'Belum yakin mulai dari kelas mana?', body: 'Ceritakan pengalaman menulismu, kami bantu pilih kelas dan buku kerja yang paling pas.' })),
+        page('tanya-jawab', 'Tanya jawab',
+          section('faq', 'faq-pemula-menulis', { question: 'Apakah cocok untuk pemula?', answer: 'Cocok. Kelas dasar dimulai dari kebiasaan menulis 20 menit sehari dan latihan menemukan ide.' }),
+          section('faq', 'faq-kelas-daring', { question: 'Bagaimana kelas berlangsung?', answer: 'Kelas berlangsung daring dalam kelompok kecil dengan video singkat, tugas mingguan, dan sesi umpan balik.' }),
+          section('faq', 'faq-format-menulis', { question: 'Format apa yang saya terima?', answer: 'Setiap kelas menyertakan buku kerja PDF, lembar revisi, dan tautan rekaman sesi.' })),
+      ],
+    };
+  },
+  demo(): ModularStorefront {
+    const site = kelasMenulis.create({
+      title: 'Cerita pertamamu dimulai dari satu halaman yang ditulis hari ini.',
+      description: 'Kelas menulis, buku kerja, dan panduan revisi yang membantu penulis pemula menyelesaikan cerpen atau novel pertamanya.',
+    });
+    site.header.brand = 'Kelas Menulis';
+    site.footer = { title: 'Kelas Menulis', body: 'Kelas menulis dan buku kerja untuk penulis pemula.', links: true, email: '', buttonLabel: 'Lihat kurikulum', buttonLink: 'page:materi' };
+    return {
+      slug: 'kelas-menulis', name: 'Kelas Menulis', config: { schemaVersion: 2, theme: { accent: 'violet' }, site },
+      offers: [
+        { slug: 'panduan-menulis-cerpen', name: 'Panduan Menulis Cerpen 30 Hari', description: 'Ebook dan latihan harian untuk menyelesaikan cerpen pertama dari ide sampai revisi.', type: 'DIGITAL', priceIdr: 59000 },
+        { slug: 'kerangka-novel-30-hari', name: 'Kerangka Novel 30 Hari', description: 'Buku kerja menyusun premis, tokoh, bab, dan target menulis harian selama sebulan.', type: 'DIGITAL', priceIdr: 49000 },
+        { slug: 'buku-kerja-edit-naskah', name: 'Buku Kerja Edit Naskah', description: 'Daftar periksa penyuntingan alur, tokoh, kalimat, dan ejaan untuk naskah sendiri.', type: 'DIGITAL', priceIdr: 69000 },
+      ],
+    };
+  },
+};
+
+const podcastKit: Template = {
+  id: 'podcast-kit',
+  name: 'Podcast Kit',
+  tagline: 'Toko kit podcast bergaya studio siaran: magenta, sian, kuning stabilo, dan artwork mikrofon.',
+  description: 'Hero dengan artwork mikrofon ON AIR dan foto mikrofon studio, katalog kartu berbingkai tinta, angka koleksi, daftar isi kit, strip galeri ruang rekam, serta kutipan gradien magenta. Pas untuk panduan memulai podcast, template cover, dan show notes Notion.',
+  category: 'Kit peluncuran podcast',
+  tags: ['Podcast', 'Show notes', 'Template'],
+  palette: 'siaran',
+  typeface: 'tech',
+  vibe: 'bold',
+  create({ title, description }): StoreSite {
+    return {
+      template: 'podcast-kit',
+      appearance: { typeface: 'tech', spacing: 'compact', palette: 'siaran', radius: 'sharp', motion: 'full' },
+      announcement: { text: 'Template peluncuran podcast season pertama sudah tersedia.', tone: 'accent', buttonLabel: 'Lihat paket', buttonLink: 'page:katalog' },
+      header: { brand: '', style: 'mark', links: true, sticky: true, buttonLabel: 'Mulai siaran', buttonLink: 'page:katalog' },
+      footer: { title: '', body: 'Panduan, template cover, dan show notes untuk memulai podcast pertamamu.', links: true, email: '', buttonLabel: '', buttonLink: '' },
+      pages: [
+        page('home', 'Beranda',
+          section('hero', 'hero-podcast', { eyebrow: 'Kit peluncuran podcast', title, body: description, image: photo('1478737270239-2f02b77fc618', 1400), artwork: 'mic', layout: 'split', buttonLabel: 'Jelajahi paket', buttonLink: 'page:katalog' }),
+          section('catalog', 'paket-beranda-podcast', { title: 'Paket terlaris', body: 'Panduan memulai podcast, template cover, dan lembar show notes siap pakai.', layout: 'grid', card: 'cover', columns: '3', search: false }),
+          section('stats', 'angka-podcast', { tone: 'white', items: [
+            { value: '12', label: 'Template episode' }, { value: '6', label: 'Halaman show notes' },
+            { value: 'PDF · Notion', label: 'Format berkas' }, { value: '4,9/5', label: 'Rating kreator' },
+          ] }),
+          section('chapters', 'isi-kit-podcast', { style: 'cards', eyebrow: 'Isi kit', title: 'Empat bagian untuk mulai siaran', body: '', items: [
+            { title: 'Panduan konsep', body: 'Menentukan tema, format episode, dan target pendengar.' },
+            { title: 'Peralatan & rekaman', body: 'Pilihan mikrofon, posisi duduk, dan pengaturan rekaman jarak jauh.' },
+            { title: 'Template cover', body: 'Sampul episode dan kartu promosi yang bisa diedit di Canva.' },
+            { title: 'Show notes', body: 'Struktur catatan episode dengan ringkasan, tautan, dan cap waktu.' },
+          ] }),
+          section('gallery', 'ruang-rekam', { style: 'strip', eyebrow: 'Ruang rekam', title: 'Suasana di balik mikrofon', body: '', items: [
+            { title: 'Pop filter', caption: 'Mengurangi suara ledakan pada huruf B dan P', image: photo('1589903308904-1010c2294adc', 900) },
+            { title: 'Boom arm', caption: 'Posisi mikrofon yang nyaman untuk episode panjang', image: photo('1590602847861-f357a9332bbc', 900) },
+            { title: 'Studio rumahan', caption: 'Sudut kamar yang bisa disulap jadi ruang rekam', image: photo('1598488035139-bdbb2231ce04', 900) },
+          ] }),
+          section('quote', 'quote-podcast', { quote: 'Podcast yang enak didengar dimulai dari persiapan yang membuat pembicaraan terasa santai.', name: 'Podcast Kit', role: 'Catatan produser', tone: 'blue' })),
+        page('katalog', 'Katalog',
+          section('catalog', 'katalog-podcast', { title: 'Semua kit podcast', body: 'Cari paket atau saring jenis template.', layout: 'grid', card: 'poster', columns: '3', search: true, sort: true, filters: true })),
+        page('produksi', 'Panduan produksi',
+          section('steps', 'tahap-produksi-podcast', { style: 'timeline', eyebrow: 'Alur produksi', title: 'Empat tahap memproduksi satu episode', body: '', items: [
+            { title: 'Rencanakan episode', body: 'Tulis tiga poin utama dan pertanyaan pembuka untuk narasumber.' },
+            { title: 'Rekam dengan tenang', body: 'Uji level suara, matikan notifikasi, dan rekam cadangan.' },
+            { title: 'Sunting & rapikan', body: 'Potong jeda panjang, samakan volume, dan tambahkan musik pembuka.' },
+            { title: 'Terbitkan & catat', body: 'Unggah episode, tulis show notes, dan bagikan potongan pendek.' },
+          ] }),
+          section('text', 'catatan-podcast', { title: 'Satu episode pertama cukup 15 menit', body: 'Jangan menunggu peralatan sempurna. Rekaman pertama yang selesai dan diterbitkan jauh lebih berharga daripada sepuluh rencana yang belum direkam.\n\nGunakan ponsel dengan mikrofon eksternal sederhana, ruang beralas karpet, dan template show notes agar prosesnya terasa ringan.', tone: 'white' }),
+          section('contact', 'kontak-podcast', { title: 'Butuh bantuan konsep podcast?', body: 'Ceritakan tema dan format yang kamu bayangkan, kami bantu pilih paket dan template yang paling pas.' })),
+        page('tanya-jawab', 'Tanya jawab',
+          section('faq', 'faq-pemula-podcast', { question: 'Apakah cocok untuk podcast solo?', answer: 'Cocok. Template show notes dan panduan rekaman mencakup format solo, wawancara, maupun dua pembawa acara.' }),
+          section('faq', 'faq-aplikasi-podcast', { question: 'Aplikasi apa yang dibutuhkan?', answer: 'Panduan memakai aplikasi gratis untuk rekaman dan penyuntingan. Template cover tersedia untuk Canva, show notes untuk Notion dan Google Docs.' }),
+          section('faq', 'faq-lisensi-podcast', { question: 'Boleh dipakai untuk podcast klien?', answer: 'Satu pembelian berlaku untuk satu podcast. Untuk memproduksi beberapa podcast klien, tersedia lisensi studio lewat halaman kontak.' })),
+      ],
+    };
+  },
+  demo(): ModularStorefront {
+    const site = podcastKit.create({
+      title: 'Podcast pertamamu bisa mulai tayang akhir pekan ini.',
+      description: 'Kit peluncuran podcast berisi panduan konsep, template cover, dan show notes siap pakai untuk kreator yang baru memulai.',
+    });
+    site.header.brand = 'Podcast Kit';
+    site.footer = { title: 'Podcast Kit', body: 'Panduan, template cover, dan show notes untuk podcast pertamamu.', links: true, email: '', buttonLabel: 'Baca panduan produksi', buttonLink: 'page:produksi' };
+    return {
+      slug: 'podcast-kit', name: 'Podcast Kit', config: { schemaVersion: 2, theme: { accent: 'violet' }, site },
+      offers: [
+        { slug: 'panduan-memulai-podcast', name: 'Panduan Memulai Podcast', description: 'Ebook konsep, peralatan, rekaman jarak jauh, dan distribusi episode pertama.', type: 'DIGITAL', priceIdr: 69000 },
+        { slug: 'template-cover-podcast', name: 'Template Cover Podcast Canva', description: 'Dua belas template sampul episode dan kartu promosi yang bisa diedit di Canva.', type: 'DIGITAL', priceIdr: 39000 },
+        { slug: 'paket-show-notes-notion', name: 'Paket Show Notes Notion', description: 'Template show notes, perencanaan episode, dan kalender rilis dalam Notion dan Google Docs.', type: 'DIGITAL', priceIdr: 49000 },
+      ],
+    };
+  },
+};
+
+const kartuUcapan: Template = {
+  id: 'kartu-ucapan',
+  name: 'Kartu Ucapan',
+  tagline: 'Toko kartu ucapan digital bergaya pesta: teal, koral, marigold, dan artwork amplop berseru.',
+  description: 'Hero dengan artwork amplop kartu dan foto konfeti, katalog kartu poster berbingkai warna, keunggulan kartu digital, langkah mengirim, galeri balon dan kado, serta kutipan berlatar teal. Pas untuk kartu ulang tahun, kartu Lebaran, dan baby shower.',
+  category: 'Kartu ucapan digital',
+  tags: ['Kartu ucapan', 'Ulang tahun', 'Lebaran'],
+  palette: 'kartu',
+  typeface: 'soft',
+  vibe: 'warm',
+  create({ title, description }): StoreSite {
+    return {
+      template: 'kartu-ucapan',
+      appearance: { typeface: 'soft', spacing: 'relaxed', palette: 'kartu', radius: 'round', motion: 'full' },
+      announcement: { text: 'Koleksi kartu Lebaran 2027 sudah bisa dikustomisasi dan dibagikan.', tone: 'accent', buttonLabel: 'Lihat koleksi', buttonLink: 'page:koleksi' },
+      header: { brand: '', style: 'mark', links: true, sticky: false, buttonLabel: 'Lihat koleksi', buttonLink: 'page:koleksi' },
+      footer: { title: '', body: 'Kartu ucapan digital siap edit untuk ulang tahun, Lebaran, dan momen spesial.', links: true, email: '', buttonLabel: '', buttonLink: '' },
+      pages: [
+        page('home', 'Beranda',
+          section('hero', 'hero-kartu', { eyebrow: 'Kartu ucapan digital', title, body: description, image: photo('1513151233558-d860c5398176', 1400), artwork: 'envelope', layout: 'split', buttonLabel: 'Pilih kartu', buttonLink: 'page:koleksi' }),
+          section('catalog', 'kartu-beranda', { title: 'Kartu paling banyak dikirim', body: 'Desain kartu ucapan siap edit untuk ulang tahun, Lebaran, pernikahan, dan baby shower.', layout: 'grid', card: 'poster', columns: '3', search: false }),
+          section('perks', 'kenapa-kartu-digital', { style: 'cards', columns: '3', eyebrow: 'Kenapa kartu digital', title: 'Cara baru mengirim ucapan', body: '', items: [
+            { title: 'Terkirim seketika', body: 'Bagikan lewat tautan atau kode QR tanpa menunggu kurir.' },
+            { title: 'Bisa disesuaikan', body: 'Ganti nama, foto, dan pesan sesuai penerima.' },
+            { title: 'Ramah lingkungan', body: 'Tidak ada kertas atau kemasan yang terbuang.' },
+          ] }),
+          section('steps', 'cara-kirim-kartu', { style: 'compact', eyebrow: 'Cara kirim', title: 'Tiga langkah mengirim kartu', body: '', items: [
+            { title: 'Pilih desain', body: 'Tentukan tema yang paling dekat dengan momennya.' },
+            { title: 'Ganti nama & pesan', body: 'Sunting teks dan tambahkan foto melalui tautan editor.' },
+            { title: 'Bagikan tautan', body: 'Kirim lewat chat, email, atau tempel kode QR di kado.' },
+          ] }),
+          section('gallery', 'momen-kartu', { style: 'tiles', eyebrow: 'Momen', title: 'Warna untuk setiap perayaan', body: '', items: [
+            { title: 'Balon warna', caption: 'Ulang tahun penuh warna dan kejutan', image: photo('1530103862676-de8c9debad1d', 900) },
+            { title: 'Kado & pita emas', caption: 'Ucapan yang datang bersama kejutan kecil', image: photo('1549465220-1a8b9238cd48', 900) },
+            { title: 'Kotak kado merah muda', caption: 'Untuk pernikahan, baby shower, dan hari istimewa', image: photo('1513201099705-a9746e1e201f', 900) },
+          ] }),
+          section('quote', 'quote-kartu', { quote: 'Kartu yang dikirim tepat waktu menyimpan niat yang tidak sempat diucapkan.', name: 'Kartu Ucapan', role: 'Catatan perancang', tone: 'blue' })),
+        page('koleksi', 'Koleksi',
+          section('catalog', 'katalog-kartu', { title: 'Semua kartu ucapan', body: 'Cari tema atau saring jenis acaranya.', layout: 'grid', card: 'cover', columns: '3', search: true, sort: true, filters: true })),
+        page('fitur', 'Fitur',
+          section('chapters', 'cara-kerja-kartu', { style: 'split', eyebrow: 'Cara kerja', title: 'Empat langkah dari pilih desain sampai terkirim', body: '', items: [
+            { title: 'Pilih desain', body: 'Tentukan tema dan warna yang paling sesuai momen.' },
+            { title: 'Kirim detail', body: 'Isi nama penerima, pesan, dan foto yang ingin ditampilkan.' },
+            { title: 'Kami sesuaikan', body: 'Tim menyiapkan tautan kartu dan memeriksa tampilan di ponsel.' },
+            { title: 'Bagikan', body: 'Kirim tautan atau kode QR sebelum hari perayaannya.' },
+          ] }),
+          section('text', 'catatan-fitur-kartu', { title: 'Bisa diedit sendiri setelah kartu jadi', body: 'Setelah kartu aktif, kamu mendapat halaman pengelola untuk mengganti teks, foto, musik latar, dan urutan ucapan. Tautan kartu aktif selama 90 hari dan bisa diperpanjang mulai Rp 10.000.\n\nKartu juga bisa ditampilkan lewat kode QR yang ditaruh di kado fisik.', tone: 'white' }),
+          section('contact', 'kontak-kartu', { title: 'Ingin desain khusus untuk acara besar?', body: 'Ceritakan tema acara dan jumlah kartu, kami bantu buatkan penawaran desain khusus.' })),
+        page('tanya-jawab', 'Tanya jawab',
+          section('faq', 'faq-kartu-aktif', { question: 'Berapa lama tautan kartu aktif?', answer: 'Tautan kartu aktif selama 90 hari setelah tanggal acara dan bisa diperpanjang dengan biaya kecil.' }),
+          section('faq', 'faq-kartu-edit', { question: 'Apakah bisa mengedit pesan?', answer: 'Bisa. Setelah kartu aktif, kamu dapat mengganti teks, foto, dan musik latar kapan saja melalui halaman pengelola.' }),
+          section('faq', 'faq-kartu-cetak', { question: 'Bisakah dicetak juga?', answer: 'Setiap paket menyertakan berkas PDF siap cetak untuk kartu fisik, di samping versi digital yang bisa dibagikan.' })),
+      ],
+    };
+  },
+  demo(): ModularStorefront {
+    const site = kartuUcapan.create({
+      title: 'Ucapan yang datang tepat waktu, dengan cara yang berkesan.',
+      description: 'Kartu ucapan digital siap edit untuk ulang tahun, Lebaran, pernikahan, dan baby shower yang bisa dibagikan lewat satu tautan.',
+    });
+    site.header.brand = 'Kartu Ucapan';
+    site.footer = { title: 'Kartu Ucapan', body: 'Kartu ucapan digital siap edit untuk setiap momen.', links: true, email: '', buttonLabel: 'Lihat fitur kartu', buttonLink: 'page:fitur' };
+    return {
+      slug: 'kartu-ucapan', name: 'Kartu Ucapan', config: { schemaVersion: 2, theme: { accent: 'violet' }, site },
+      offers: [
+        { slug: 'kartu-ucapan-ulang-tahun', name: 'Kartu Ucapan Ulang Tahun Interaktif', description: 'Template kartu ulang tahun dengan animasi konfeti, foto, dan pesan yang bisa diedit.', type: 'DIGITAL', priceIdr: 35000 },
+        { slug: 'kartu-lebaran-digital', name: 'Kartu Lebaran Digital', description: 'Lima desain kartu Lebaran bernuansa hangat dengan ucapan yang bisa dipersonalisasi.', type: 'DIGITAL', priceIdr: 29000 },
+        { slug: 'paket-kartu-baby-shower', name: 'Paket Kartu Baby Shower & Kelahiran', description: 'Kartu baby shower dan kartu kelahiran dengan bingkai foto dan catatan orang tua.', type: 'DIGITAL', priceIdr: 49000 },
+      ],
+    };
+  },
+};
+
+const kelasKarier: Template = {
+  id: 'kelas-karier',
+  name: 'Kelas Karier',
+  tagline: 'Toko kelas karier bergaya papan tangga: navy, amber, koral, dan artwork tangga karier.',
+  description: 'Hero dengan artwork tangga naik dan foto wawancara kerja, katalog kartu poster bergaris atas amber, angka kelas, daftar langkah karier, persiapan interview, serta kutipan kuning beraksen navy. Pas untuk panduan interview, peta karier 3 tahun, dan kelas negosiasi gaji.',
+  category: 'Kelas karier & persiapan kerja',
+  tags: ['Karier', 'Interview', 'Negosiasi'],
+  palette: 'karier',
+  typeface: 'modern',
+  vibe: 'cool',
+  create({ title, description }): StoreSite {
+    return {
+      template: 'kelas-karier',
+      appearance: { typeface: 'modern', spacing: 'relaxed', palette: 'karier', radius: 'soft', motion: 'subtle' },
+      announcement: { text: 'Kelas negosiasi gaji edisi 2027 dibuka dengan studi kasus baru.', tone: 'soft', buttonLabel: 'Lihat kelas', buttonLink: 'page:kelas' },
+      header: { brand: '', style: 'text', links: true, sticky: true, buttonLabel: 'Lihat kelas', buttonLink: 'page:kelas' },
+      footer: { title: '', body: 'Kelas karier, panduan interview, dan template perencanaan untuk profesional muda.', links: true, email: '', buttonLabel: '', buttonLink: '' },
+      pages: [
+        page('home', 'Beranda',
+          section('hero', 'hero-karier', { eyebrow: 'Kelas karier & persiapan kerja', title, body: description, image: photo('1551836022-d5d88e9218df', 1400), artwork: 'ladder', layout: 'split', buttonLabel: 'Lihat kelas', buttonLink: 'page:kelas' }),
+          section('catalog', 'kelas-beranda-karier', { title: 'Kelas & panduan karier', body: 'Panduan interview, peta karier, dan kelas negosiasi untuk profesional muda.', layout: 'grid', card: 'poster', columns: '3', search: false }),
+          section('stats', 'angka-karier', { tone: 'blue', items: [
+            { value: '3 tahun', label: 'Peta karier' }, { value: '14', label: 'Template interview' },
+            { value: '4,8/5', label: 'Rating peserta' }, { value: '6 jam', label: 'Kelas rekaman' },
+          ] }),
+          section('chapters', 'langkah-karier', { style: 'split', eyebrow: 'Isi kelas', title: 'Empat langkah merancang karier', body: '', items: [
+            { title: 'Memetakan kekuatan', body: 'Mengenali keterampilan yang paling kamu nikmati dan kuasai.' },
+            { title: 'Menentukan target', body: 'Memilih peran dan industri yang sesuai dalam 12 bulan ke depan.' },
+            { title: 'Menyiapkan bukti', body: 'Menyusun portofolio cerita hasil kerja yang relevan.' },
+            { title: 'Bernegosiasi', body: 'Membuka percakapan gaji dengan data dan bahasa yang jelas.' },
+          ] }),
+          section('steps', 'persiapan-interview', { style: 'compact', eyebrow: 'Sebelum interview', title: 'Tiga persiapan wajib', body: '', items: [
+            { title: 'Pelajari perannya', body: 'Pahami tugas harian dan ukuran keberhasilan posisi yang dilamar.' },
+            { title: 'Siapkan tiga cerita', body: 'Gunakan format situasi, tindakan, dan hasil untuk cerita pengalaman.' },
+            { title: 'Latih pertanyaan gaji', body: 'Siapkan kisaran angka dan alasan yang bisa dijelaskan dengan tenang.' },
+          ] }),
+          section('quote', 'quote-karier', { quote: 'Karier yang jelas dimulai dari keputusan kecil yang diambil dengan sadar.', name: 'Kelas Karier', role: 'Catatan mentor', tone: 'lime' })),
+        page('kelas', 'Kelas',
+          section('catalog', 'katalog-kelas-karier', { title: 'Semua kelas & panduan', body: 'Cari topik atau saring jenis materinya.', layout: 'grid', card: 'cover', columns: '3', search: true, sort: true, filters: true })),
+        page('interview', 'Panduan interview',
+          section('chapters', 'jawaban-interview', { style: 'list', eyebrow: 'Pertanyaan umum', title: 'Empat pertanyaan yang paling sering muncul', body: '', items: [
+            { title: 'Ceritakan tentang diri Anda', body: 'Rangkum posisi saat ini, kekuatan utama, dan alasan tertarik pada peran.' },
+            { title: 'Mengapa ingin pindah?', body: 'Fokus pada hal yang ingin dicari, bukan kritik terhadap tempat lama.' },
+            { title: 'Ceritakan tantangan terbesar', body: 'Pilih satu contoh nyata dan jelaskan langkah yang kamu ambil.' },
+            { title: 'Berapa ekspektasi gaji?', body: 'Sampaikan kisaran berdasarkan riset dan ruang negosiasi yang wajar.' },
+          ] }),
+          section('text', 'catatan-interview-karier', { title: 'Interview adalah percakapan dua arah', body: 'Selain menjawab dengan baik, perhatikan juga apakah lingkungan kerja dan cara tim berkomunikasi terasa cocok untukmu. Siapkan tiga pertanyaan tentang peran, tim, dan target enam bulan pertama.\n\nSetelah interview, catat pertanyaan yang paling sulit dijawab agar bisa diperbaiki di kesempatan berikutnya.', tone: 'white' }),
+          section('contact', 'kontak-karier', { title: 'Butuh latihan interview langsung?', body: 'Ceritakan posisi yang kamu incar, kami bantu pilih kelas dan sesi latihan yang paling pas.' })),
+        page('tanya-jawab', 'Tanya jawab',
+          section('faq', 'faq-pemula-karier', { question: 'Apakah cocok untuk fresh graduate?', answer: 'Cocok. Ada bagian khusus untuk lulusan baru yang belum memiliki pengalaman kerja formal.' }),
+          section('faq', 'faq-kelas-karier-daring', { question: 'Bagaimana kelas berlangsung?', answer: 'Kelas berupa rekaman video singkat, buku kerja, dan sesi tanya jawab daring dua kali sebulan.' }),
+          section('faq', 'faq-akses-karier', { question: 'Berapa lama akses kelas?', answer: 'Akses materi dan pembaruan kelas tersedia tanpa batas waktu untuk pembeli yang sama.' })),
+      ],
+    };
+  },
+  demo(): ModularStorefront {
+    const site = kelasKarier.create({
+      title: 'Karier yang lebih jelas dimulai dari langkah kecil yang terencana.',
+      description: 'Kelas karier, panduan interview, dan template perencanaan yang membantu profesional muda menentukan arah dan bernegosiasi dengan percaya diri.',
+    });
+    site.header.brand = 'Kelas Karier';
+    site.footer = { title: 'Kelas Karier', body: 'Kelas karier dan panduan interview untuk profesional muda.', links: true, email: '', buttonLabel: 'Baca panduan interview', buttonLink: 'page:interview' };
+    return {
+      slug: 'kelas-karier', name: 'Kelas Karier', config: { schemaVersion: 2, theme: { accent: 'violet' }, site },
+      offers: [
+        { slug: 'panduan-interview-kerja', name: 'Panduan Interview Kerja', description: 'Ebook persiapan interview dengan bank pertanyaan, contoh jawaban, dan lembar latihan.', type: 'DIGITAL', priceIdr: 59000 },
+        { slug: 'template-peta-karier-3-tahun', name: 'Template Peta Karier 3 Tahun', description: 'Buku kerja perencanaan karier berisi peta keterampilan, target peran, dan evaluasi tiap kuartal.', type: 'DIGITAL', priceIdr: 49000 },
+        { slug: 'kelas-negosiasi-gaji', name: 'Kelas Negosiasi Gaji', description: 'Kelas video dan simulasi menyiapkan angka, alasan, dan percakapan tawaran kerja.', type: 'DIGITAL', priceIdr: 89000 },
+      ],
+    };
+  },
+};
+
+const suratRapi: Template = {
+  id: 'surat-rapi',
+  name: 'Surat Rapi',
+  tagline: 'Toko template surat bergaya arsip kantor: manila, biru tinta, stempel merah, dan artwork dokumen.',
+  description: 'Hero dengan artwork dokumen dan stempel serta foto penandatanganan, katalog kartu berkepala biru, angka template, daftar kategori, langkah membuat surat, serta kutipan kuning berbingkai tinta. Pas untuk surat resmi, invoice, kwitansi, dan surat lamaran.',
+  category: 'Template surat & dokumen kantor',
+  tags: ['Surat resmi', 'Invoice', 'Administrasi'],
+  palette: 'kantor',
+  typeface: 'modern',
+  vibe: 'cool',
+  create({ title, description }): StoreSite {
+    return {
+      template: 'surat-rapi',
+      appearance: { typeface: 'modern', spacing: 'compact', palette: 'kantor', radius: 'sharp', motion: 'subtle' },
+      announcement: { text: 'Paket surat resmi edisi 2027 sudah lolos revisi tata bahasa.', tone: 'soft', buttonLabel: 'Lihat paket', buttonLink: 'page:katalog' },
+      header: { brand: '', style: 'text', links: true, sticky: false, buttonLabel: 'Lihat paket', buttonLink: 'page:katalog' },
+      footer: { title: '', body: 'Template surat resmi, invoice, dan dokumen administrasi yang siap edit.', links: true, email: '', buttonLabel: '', buttonLink: '' },
+      pages: [
+        page('home', 'Beranda',
+          section('hero', 'hero-surat', { eyebrow: 'Template surat & dokumen kantor', title, body: description, image: photo('1450101499163-c8848c66ca85', 1400), artwork: 'stamp', layout: 'split', buttonLabel: 'Jelajahi template', buttonLink: 'page:katalog' }),
+          section('catalog', 'dokumen-beranda-surat', { title: 'Dokumen terlaris', body: 'Template surat resmi, invoice, kwitansi, dan lampiran administrasi siap edit.', layout: 'grid', card: 'cover', columns: '3', search: false }),
+          section('stats', 'angka-surat', { tone: 'blue', items: [
+            { value: '60+', label: 'Template dokumen' }, { value: 'DOCX · PDF', label: 'Format berkas' },
+            { value: '1 klik', label: 'Ganti kop surat' }, { value: '2027', label: 'Edisi diperbarui' },
+          ] }),
+          section('chapters', 'kategori-surat', { style: 'cards', eyebrow: 'Kategori dokumen', title: 'Empat kelompok template', body: '', items: [
+            { title: 'Surat resmi', body: 'Surat undangan, pemberitahuan, permohonan, dan kuasa.' },
+            { title: 'Keuangan', body: 'Invoice, kwitansi, faktur, dan tanda terima dengan nomor otomatis.' },
+            { title: 'Karier', body: 'Surat lamaran, pengunduran diri, dan surat referensi kerja.' },
+            { title: 'Internal kantor', body: 'Memo, notulen rapat, dan lembar disposisi.' },
+          ] }),
+          section('steps', 'langkah-surat', { style: 'compact', eyebrow: 'Cara pakai', title: 'Tiga langkah membuat surat rapi', body: '', items: [
+            { title: 'Pilih template', body: 'Unduh berkas DOCX atau buka salinan Google Docs.' },
+            { title: 'Ganti kop & data', body: 'Sunting nama instansi, alamat, nomor surat, dan tujuan.' },
+            { title: 'Ekspor PDF', body: 'Periksa ejaan lalu simpan sebagai PDF sebelum dikirim.' },
+          ] }),
+          section('quote', 'quote-surat', { quote: 'Dokumen yang rapi tidak membuatmu terlihat sibuk, tetapi membuat orang lain mudah bekerja denganmu.', name: 'Surat Rapi', role: 'Catatan penyusun', tone: 'lime' })),
+        page('katalog', 'Katalog',
+          section('catalog', 'katalog-surat', { title: 'Semua template dokumen', body: 'Cari nama dokumen atau saring jenisnya.', layout: 'grid', card: 'cover', columns: '3', search: true, sort: true, filters: true })),
+        page('format', 'Panduan format',
+          section('chapters', 'bagian-surat', { style: 'list', eyebrow: 'Struktur surat', title: 'Empat bagian surat resmi', body: '', items: [
+            { title: 'Kepala surat', body: 'Nama instansi, logo, alamat, dan kontak resmi.' },
+            { title: 'Nomor & tanggal', body: 'Nomor surat, lampiran, perihal, dan tempat tanggal.' },
+            { title: 'Isi surat', body: 'Paragraf pembuka, inti, dan penutup yang ringkas.' },
+            { title: 'Tanda tangan', body: 'Nama jabatan, tanda tangan, dan cap instansi.' },
+          ] }),
+          section('text', 'catatan-format-surat', { title: 'Gunakan bahasa yang jelas dan sopan', body: 'Surat resmi yang baik langsung menyampaikan maksud pada paragraf pertama. Hindari kalimat berputar dan gunakan sapaan yang sesuai penerima.\n\nTemplate ini memakai gaya huruf standar dinas, margin aman cetak, dan penomoran otomatis untuk invoice serta kwitansi.', tone: 'white' }),
+          section('contact', 'kontak-surat', { title: 'Butuh format khusus instansi?', body: 'Kirim contoh kop surat dan kebutuhanmu, kami bantu sesuaikan template untuk instansi atau usahamu.' })),
+        page('bantuan', 'Bantuan',
+          section('faq', 'faq-aplikasi-surat', { question: 'Aplikasi apa yang dibutuhkan?', answer: 'Template bisa dibuka dengan Microsoft Word, Google Docs, atau LibreOffice Writer.' }),
+          section('faq', 'faq-edit-kop', { question: 'Apakah kop surat bisa diganti?', answer: 'Bisa. Setiap template memakai bagian kop yang terpisah sehingga cukup mengganti logo, nama, dan alamat instansi.' }),
+          section('faq', 'faq-pembaruan-surat', { question: 'Apakah template diperbarui?', answer: 'Perbaikan format dan tambahan dokumen untuk paket yang sama dikirim tanpa biaya tambahan.' })),
+      ],
+    };
+  },
+  demo(): ModularStorefront {
+    const site = suratRapi.create({
+      title: 'Dokumen kantor rapi dalam hitungan menit, tanpa salah format.',
+      description: 'Template surat resmi, invoice, kwitansi, dan dokumen administrasi yang siap edit untuk usaha kecil maupun pekerja kantoran.',
+    });
+    site.header.brand = 'Surat Rapi';
+    site.footer = { title: 'Surat Rapi', body: 'Template surat dan dokumen kantor yang siap edit.', links: true, email: '', buttonLabel: 'Baca panduan format', buttonLink: 'page:format' };
+    return {
+      slug: 'surat-rapi', name: 'Surat Rapi', config: { schemaVersion: 2, theme: { accent: 'violet' }, site },
+      offers: [
+        { slug: 'paket-surat-resmi-perusahaan', name: 'Paket Surat Resmi Perusahaan', description: 'Dua puluh lima template surat resmi, memo, dan undangan dengan kop yang mudah diganti.', type: 'DIGITAL', priceIdr: 69000 },
+        { slug: 'template-invoice-dan-kwitansi', name: 'Template Invoice & Kwitansi', description: 'Dua belas template invoice, kwitansi, dan faktur dengan penomoran otomatis di Sheets dan Excel.', type: 'DIGITAL', priceIdr: 49000 },
+        { slug: 'surat-lamaran-dan-portofolio', name: 'Paket Surat Lamaran & Referensi', description: 'Sepuluh template surat lamaran, pengunduran diri, dan surat referensi kerja.', type: 'DIGITAL', priceIdr: 39000 },
+      ],
+    };
+  },
+};
+
+const benangRajut: Template = {
+  id: 'benang-rajut',
+  name: 'Benang Rajut',
+  tagline: 'Toko pola rajut bergaya meja kerja hangat: rust, mustard, sage, dan artwork bola benang.',
+  description: 'Hero dengan artwork bola benang dan hakpen serta foto benang warna, katalog kartu bergaris putus-putus, keunggulan pemula, langkah mulai merajut, galeri karya rajutan, serta kutipan bernuansa krem lembut. Pas untuk pola amigurumi, panduan rajut pemula, dan paket pola gantungan kunci.',
+  category: 'Pola rajut & amigurumi',
+  tags: ['Rajut', 'Amigurumi', 'Pola'],
+  palette: 'rajut',
+  typeface: 'soft',
+  vibe: 'warm',
+  create({ title, description }): StoreSite {
+    return {
+      template: 'benang-rajut',
+      appearance: { typeface: 'soft', spacing: 'relaxed', palette: 'rajut', radius: 'round', motion: 'full' },
+      announcement: { text: 'Pola amigurumi edisi akhir tahun sudah dilengkapi video tutorial.', tone: 'soft', buttonLabel: 'Lihat pola', buttonLink: 'page:katalog' },
+      header: { brand: '', style: 'mark', links: true, sticky: false, buttonLabel: 'Lihat pola', buttonLink: 'page:katalog' },
+      footer: { title: '', body: 'Pola rajut, amigurumi, dan panduan merajut untuk pemula di rumah.', links: true, email: '', buttonLabel: '', buttonLink: '' },
+      pages: [
+        page('home', 'Beranda',
+          section('hero', 'hero-rajut', { eyebrow: 'Pola rajut & amigurumi', title, body: description, image: photo('1595341595379-cf1cb694ea1f', 1400), artwork: 'yarn', layout: 'split', buttonLabel: 'Jelajahi pola', buttonLink: 'page:katalog' }),
+          section('catalog', 'pola-beranda-rajut', { title: 'Pola terbaru', body: 'Pola rajut, amigurumi, dan gantungan kunci dengan istilah yang mudah diikuti pemula.', layout: 'grid', card: 'cover', columns: '3', search: false }),
+          section('perks', 'kenapa-rajut', { style: 'cards', columns: '3', eyebrow: 'Kenapa mudah diikuti', title: 'Rajut tanpa bingung membaca pola', body: '', items: [
+            { title: 'Istilah dijelaskan', body: 'Setiap singkatan rajutan diberi arti dan contoh langkah.' },
+            { title: 'Video tiap bagian', body: 'Klip pendek untuk simpul dasar dan teknik yang sering terlewat.' },
+            { title: 'Level jelas', body: 'Label pemula, menengah, dan lanjut di setiap pola.' },
+          ] }),
+          section('steps', 'mulai-merajut', { style: 'compact', eyebrow: 'Mulai merajut', title: 'Tiga langkah pertama', body: '', items: [
+            { title: 'Pilih benang & hakpen', body: 'Mulai dari benang kapas sedang dan hakpen nomor 4.' },
+            { title: 'Latih simpul dasar', body: 'Ulangi chain, single crochet, dan magic ring sampai nyaman.' },
+            { title: 'Kerjakan pola kecil', body: 'Pilih proyek 30 menit seperti gantungan kunci sebelum amigurumi.' },
+          ] }),
+          section('gallery', 'karya-rajut', { style: 'tiles', eyebrow: 'Hasil karya', title: 'Warna-warna dari meja rajut', body: '', items: [
+            { title: 'Bola benang & jarum', caption: 'Memilih warna sebelum mulai proyek', image: photo('1468927201227-35e86293a0c8', 900) },
+            { title: 'Merajut dengan tangan', caption: 'Menjaga ketegangan benang tetap nyaman', image: photo('1562469162-c17fc5155156', 900) },
+            { title: 'Bunga rajutan biru', caption: 'Detail kecil untuk bros dan gantungan kunci', image: photo('1700171518313-5dd219beaaa6', 900) },
+          ] }),
+          section('quote', 'quote-rajut', { quote: 'Setiap simpul yang kamu rajut menyimpan waktu yang kamu pilih untuk tenang.', name: 'Benang Rajut', role: 'Catatan perajut', tone: 'white' })),
+        page('katalog', 'Katalog',
+          section('catalog', 'katalog-rajut', { title: 'Semua pola rajutan', body: 'Cari jenis proyek atau saring tingkat kesulitannya.', layout: 'grid', card: 'poster', columns: '3', search: true, sort: true, filters: true })),
+        page('dasar', 'Dasar merajut',
+          section('chapters', 'istilah-rajut', { style: 'split', eyebrow: 'Istilah dasar', title: 'Empat hal yang perlu dikenali lebih dulu', body: '', items: [
+            { title: 'Chain & slip stitch', body: 'Rangkaian awal dan cara menyambung lingkaran.' },
+            { title: 'Single crochet', body: 'Simpul dasar yang menjadi pondasi sebagian besar pola.' },
+            { title: 'Magic ring', body: 'Cara memulai amigurumi agar bagian tengah rapat.' },
+            { title: 'Increase & decrease', body: 'Menambah dan mengurangi jumlah simpul untuk membentuk.' },
+          ] }),
+          section('text', 'catatan-rajut', { title: 'Ketegangan benang lebih penting dari kecepatan', body: 'Di awal berlatih, hasil rajutan bisa terasa terlalu kencang atau longgar. Itu wajar. Pilih satu hakpen dan benang, lalu latih sepuluh baris sampai ukuran simpul konsisten.\n\nSetiap pola sudah dilengkapi catatan ketegangan dan ukuran jadi agar hasilmu mendekati contoh.', tone: 'white' }),
+          section('contact', 'kontak-rajut', { title: 'Pola tidak keluar seperti contoh?', body: 'Ceritakan benang dan hakpen yang dipakai, kami bantu cek ketegangan dan langkah polanya.' })),
+        page('tanya-jawab', 'Tanya jawab',
+          section('faq', 'faq-pemula-rajut', { question: 'Apakah cocok untuk pemula total?', answer: 'Cocok. Pilih pola berlabel pemula yang hanya memakai tiga simpul dasar dan disertai video.' }),
+          section('faq', 'faq-format-rajut', { question: 'Format apa yang saya terima?', answer: 'Setiap pola dikirim dalam PDF dengan diagram simbol, penjelasan tertulis, dan tautan video langkah.' }),
+          section('faq', 'faq-lisensi-rajut', { question: 'Boleh menjual hasil rajutan?', answer: 'Boleh. Kamu boleh menjual hasil karya dari pola ini, tetapi tidak boleh menjual ulang atau membagikan berkas polanya.' })),
+      ],
+    };
+  },
+  demo(): ModularStorefront {
+    const site = benangRajut.create({
+      title: 'Rajutan hangat yang tumbuh dari satu simpul sederhana.',
+      description: 'Pola amigurumi, panduan rajut pemula, dan paket gantungan kunci dengan diagram serta video yang mudah diikuti.',
+    });
+    site.header.brand = 'Benang Rajut';
+    site.footer = { title: 'Benang Rajut', body: 'Pola rajut, amigurumi, dan panduan untuk perajut pemula.', links: true, email: '', buttonLabel: 'Pelajari istilah dasar', buttonLink: 'page:dasar' };
+    return {
+      slug: 'benang-rajut', name: 'Benang Rajut', config: { schemaVersion: 2, theme: { accent: 'violet' }, site },
+      offers: [
+        { slug: 'pola-amigurumi-hewan-lucu', name: 'Pola Amigurumi Hewan Lucu', description: 'Enam pola amigurumi pemula: kucing, beruang, kelinci, dan tiga hewan kecil lainnya.', type: 'DIGITAL', priceIdr: 49000 },
+        { slug: 'panduan-rajut-pemula', name: 'Panduan Rajut untuk Pemula', description: 'Ebook simpul dasar, membaca diagram, memilih benang, dan merawat hasil rajutan.', type: 'DIGITAL', priceIdr: 39000 },
+        { slug: 'paket-pola-gantungan-kunci', name: 'Paket Pola Gantungan Kunci', description: 'Sepuluh pola gantungan kunci cepat selesai untuk latihan dan hadiah kecil.', type: 'DIGITAL', priceIdr: 35000 },
+      ],
+    };
+  },
+};
+
+const riasWajah: Template = {
+  id: 'rias-wajah',
+  name: 'Rias Wajah',
+  tagline: 'Toko kelas makeup bergaya majalah mode: hitam tegas, fuchsia, kuning muda, dan artwork lipstik.',
+  description: 'Hero dengan artwork lipstik dan palet serta foto peralatan makeup, katalog kartu poster berbingkai hitam, daftar kelas, langkah urutan makeup, strip galeri meja rias, serta kutipan fuchsia berhuruf tebal. Pas untuk kelas makeup harian, panduan contour, dan workbook skema warna.',
+  category: 'Kelas makeup & panduan warna',
+  tags: ['Makeup', 'Kelas', 'Workbook'],
+  palette: 'glam',
+  typeface: 'heavy',
+  vibe: 'bold',
+  create({ title, description }): StoreSite {
+    return {
+      template: 'rias-wajah',
+      appearance: { typeface: 'heavy', spacing: 'compact', palette: 'glam', radius: 'sharp', motion: 'full' },
+      announcement: { text: 'Kelas makeup harian batch baru dibuka dengan kit panduan warna kulit.', tone: 'accent', buttonLabel: 'Lihat kelas', buttonLink: 'page:katalog' },
+      header: { brand: '', style: 'mark', links: true, sticky: false, buttonLabel: 'Lihat kelas', buttonLink: 'page:katalog' },
+      footer: { title: '', body: 'Kelas makeup harian, panduan contour, dan workbook skema warna untuk tampilan sehari-hari.', links: true, email: '', buttonLabel: '', buttonLink: '' },
+      pages: [
+        page('home', 'Beranda',
+          section('hero', 'hero-rias', { eyebrow: 'Kelas makeup & panduan warna', title, body: description, image: photo('1596462502278-27bfdc403348', 1400), artwork: 'makeup', layout: 'split', buttonLabel: 'Lihat kelas', buttonLink: 'page:katalog' }),
+          section('catalog', 'kelas-beranda-rias', { title: 'Kelas & panduan terlaris', body: 'Tutorial makeup harian, panduan contour, dan workbook skema warna untuk pemula.', layout: 'grid', card: 'cover', columns: '3', search: false }),
+          section('chapters', 'isi-kelas-rias', { style: 'list', eyebrow: 'Isi kelas', title: 'Empat bagian untuk tampilan sehari-hari', body: '', items: [
+            { title: 'Kulit & base', body: 'Memilih warna foundation dan cara meratakannya tipis.' },
+            { title: 'Alis & mata', body: 'Membentuk alis dan gradasi mata yang tetap natural.' },
+            { title: 'Blush & contour', body: 'Menempatkan warna sesuai bentuk wajah dan undertone.' },
+            { title: 'Bibir & sentuhan akhir', body: 'Memilih warna bibir dan menyegarkan makeup seharian.' },
+          ] }),
+          section('steps', 'urutan-rias', { style: 'compact', eyebrow: 'Urutan makeup', title: 'Tiga langkah dasar sebelum keluar rumah', body: '', items: [
+            { title: 'Siapkan kulit', body: 'Bersihkan, lembapkan, dan gunakan tabir surya sebagai dasar.' },
+            { title: 'Rapikan base', body: 'Aplikasikan base bertipis lalu tambahkan seperlunya.' },
+            { title: 'Beri warna', body: 'Tambahkan blush, alis, dan bibir sesuai suasana hari itu.' },
+          ] }),
+          section('gallery', 'meja-rias', { style: 'strip', eyebrow: 'Di meja rias', title: 'Warna yang berani, hasil yang rapi', body: '', items: [
+            { title: 'Lipstik di latar pink', caption: 'Memilih warna bibir sesuai undertone', image: photo('1631214540553-ff044a3ff1d4', 900) },
+            { title: 'Aplikasi makeup', caption: 'Teknik tipis berlapis untuk hasil alami', image: photo('1487412947147-5cebf100ffc2', 900) },
+            { title: 'Kuas & palet', caption: 'Mengenal fungsi tiap kuas dasar', image: photo('1596462502278-27bfdc403348', 900) },
+          ] }),
+          section('quote', 'quote-rias', { quote: 'Makeup bukan soal menutupi wajah, tapi soal memilih versi dirimu yang ingin ditampilkan hari ini.', name: 'Rias Wajah', role: 'Catatan penata rias', tone: 'blue' })),
+        page('katalog', 'Katalog',
+          section('catalog', 'katalog-rias', { title: 'Semua kelas & panduan', body: 'Cari topik atau saring jenis materinya.', layout: 'grid', card: 'poster', columns: '3', search: true, sort: true, filters: true })),
+        page('urutan', 'Urutan kelas',
+          section('steps', 'tahap-kelas-rias', { style: 'timeline', eyebrow: 'Alur belajar', title: 'Empat tahap dari dasar ke tampilan utuh', body: '', items: [
+            { title: 'Tahap 1 · Mengenal alat', body: 'Fungsi kuas, spons, dan produk dasar yang benar-benar dibutuhkan.' },
+            { title: 'Tahap 2 · Base & kulit', body: 'Memilih warna dan meratakan base sesuai jenis kulit.' },
+            { title: 'Tahap 3 · Mata & alis', body: 'Latihan bentuk sederhana untuk mata dan alis.' },
+            { title: 'Tahap 4 · Tampilan utuh', body: 'Menggabungkan semuanya untuk acara harian dan acara khusus.' },
+          ] }),
+          section('text', 'catatan-rias', { title: 'Latihan di wajah sendiri dulu', body: 'Sebelum mencoba di wajah orang lain, biasakan tangan mengenali tekanan kuas dan formulasi produk di wajah sendiri. Ambil foto dengan cahaya jendela pada waktu yang sama setiap latihan agar perubahan mudah dibandingkan.\n\nSemua rekomendasi produk di kelas bersifat umum berdasarkan jenis formula, bukan merek tertentu.', tone: 'white' }),
+          section('contact', 'kontak-rias', { title: 'Bingung memilih warna foundation?', body: 'Ceritakan jenis kulit dan masalah yang sering dihadapi, kami bantu pilih panduan dan kelas yang paling pas.' })),
+        page('tanya-jawab', 'Tanya jawab',
+          section('faq', 'faq-pemula-rias', { question: 'Apakah cocok untuk pemula?', answer: 'Cocok. Kelas dimulai dari fungsi alat dasar dan urutan makeup yang paling sederhana.' }),
+          section('faq', 'faq-format-rias', { question: 'Format apa yang saya terima?', answer: 'Setiap kelas berisi video singkat, ebook panduan, dan lembar latihan skema warna yang bisa dicetak.' }),
+          section('faq', 'faq-pembaruan-rias', { question: 'Apakah ada video baru?', answer: 'Video tambahan untuk tren makeup harian dan koreksi teknik dikirim ke pembeli yang sama tanpa biaya tambahan.' })),
+      ],
+    };
+  },
+  demo(): ModularStorefront {
+    const site = riasWajah.create({
+      title: 'Makeup harian yang rapi, dimulai dari memahami wajahmu sendiri.',
+      description: 'Kelas makeup harian, panduan contour, dan workbook skema warna yang membantu pemula tampil percaya diri tanpa ribet.',
+    });
+    site.header.brand = 'Rias Wajah';
+    site.footer = { title: 'Rias Wajah', body: 'Kelas makeup harian dan panduan warna untuk pemula.', links: true, email: '', buttonLabel: 'Lihat urutan kelas', buttonLink: 'page:urutan' };
+    return {
+      slug: 'rias-wajah', name: 'Rias Wajah', config: { schemaVersion: 2, theme: { accent: 'violet' }, site },
+      offers: [
+        { slug: 'kelas-makeup-harian', name: 'Kelas Makeup Harian', description: 'Kelas video langkah demi langkah untuk tampilan segar setiap hari, dari base sampai bibir.', type: 'DIGITAL', priceIdr: 79000 },
+        { slug: 'panduan-contour-warna-kulit', name: 'Panduan Contour & Warna Kulit', description: 'Ebook mengenali undertone, bentuk wajah, dan penempatan contour yang natural.', type: 'DIGITAL', priceIdr: 49000 },
+        { slug: 'workbook-skema-warna', name: 'Workbook Skema Warna Makeup', description: 'Lembar latihan memadukan warna eyeshadow, blush, dan lipstik untuk berbagai acara.', type: 'DIGITAL', priceIdr: 39000 },
+      ],
+    };
+  },
+};
+
 const offerPhotos: Record<string, string> = {
   'paket-ilustrasi': '1513364776144-60967b0f800f',
   'kit-identitas': '1561070791-2526d30994b5',
@@ -3142,6 +4898,79 @@ const offerPhotos: Record<string, string> = {
   'naskah-mc-pernikahan': '1465495976277-4387d4b0b4c6',
   'template-pidato-formal': '1475721027785-f74eccf877e2',
   'susunan-acara-seminar': '1505373877841-8d25f7d46678',
+  'panduan-berkebun-pemula': '1523348837708-15d4a09cfac2',
+  'kalender-tanam-12-bulan': '1490750967868-88aa4486c946',
+  'panduan-hidroponik-rumah': '1466692476868-aef1dfb1e735',
+  'panduan-manual-brew': '1442512595331-e89e73853f31',
+  'kartu-resep-kopi': '1514432324607-a09d9b4aefdd',
+  'kelas-roasting-rumahan': '1524350876685-274059332603',
+  'kelas-fotografi-dasar': '1492691527719-9d1e07e534b4',
+  'preset-warna-hangat': '1510127034890-ba27508e9f1c',
+  'panduan-komposisi-30-hari': '1526170375885-4d8ecf77b99f',
+  'peta-bintang-2027': '1543722530-d2c3201371e7',
+  'jurnal-pengamatan-langit': '1444703686981-a3abbc4d4fe3',
+  'kelas-astrofotografi-pemula': '1519681393784-d120267933ba',
+  'pembukaan-catur-pemula': '1529699211952-734e80c4d42b',
+  'kartu-taktik-120': '1586165368502-1bad197a6461',
+  'puzzle-catur-harian': '1528819622765-d6bcf132f793',
+  'modul-ajar-kelas-4': '1588072432836-e10032774350',
+  'paket-rpp-satu-tahun': '1509062522246-3755977927d7',
+  'lembar-kerja-siswa': '1523240795612-9a054b0db644',
+  'template-naskah-film-pendek': '1594909122845-11baa439b7bf',
+  'panduan-shot-list': '1485846234645-a62644f84728',
+  'paket-produksi-film-pendek': '1489599849927-2ee91cede3ba',
+  'denah-meja-kayu': '1610259998914-d1b9afe0dc55',
+  'panduan-joinery-dasar': '1687818800037-325ba3b2752a',
+  'pola-rak-dinding': '1522923034308-c53a7abf36b8',
+  'panduan-aquascape-pemula': '1544551763-46a013bb70d5',
+  'desain-tank-nano': '1534043464124-3be32fe000c9',
+  'panduan-ikan-hias-air-tawar': '1522069169874-c58ec4b76be5',
+  'pola-dress-dasar': '1586216583605-711f98064249',
+  'panduan-menjahit-pemula': '1588497883177-f82b883ad0af',
+  'pola-hem-dan-kemeja': '1561822713-da02f57225b2',
+  'kunci-gitar-untuk-pemula': '1525201548942-d8732f6617a0',
+  'panduan-strumming-30-hari': '1550985616-10810253b84d',
+  'tab-lagu-nusantara': '1564186763535-ebb21ef5277f',
+  'paket-tryout-snbt': '1606326608606-aa0b62935f2b',
+  'ringkasan-materi-ujian': '1456513080510-7bf3a84b82f8',
+  'kartu-hafalan-rumus': '1434030216411-0b793f4b4173',
+  'paket-ikon-ui-400': '1561070791-2526d30994b5',
+  'ikon-garis-presentasi': '1572044162444-ad60f128bdea',
+  'ilustrasi-isometrik-bisnis': '1587440871875-191322ee64b0',
+  'pack-ikon-media-sosial': '1586717791821-3f44a563fa4c',
+  'template-pitch-deck-startup': '1543269664-56d93c1b41a6',
+  'slide-laporan-keuangan': '1542744173-8e7e53415bb0',
+  'paket-presentasi-kelas': '1557804506-669a67965ba0',
+  'worksheet-brush-lettering': '1455390582262-044cdead277a',
+  'panduan-kaligrafi-pemula': '1456324504439-367cee3b3c32',
+  'worksheet-lettering-30-hari': '1517842645767-c639042777db',
+  'panduan-toilet-training-puppy': '1543466835-00a7907e9de1',
+  'ebook-nutrisi-anjing': '1587300003388-59208cc962cb',
+  'kartu-latihan-kucing': '1514888286974-6c03e2ca1dba',
+  'panduan-tajwid-dasar': '1542816417-0983c9c9ad53',
+  'kartu-hafalan-hukum-tajwid': '1554188248-986adbb73be4',
+  'workbook-makhraj-huruf': '1519817650390-64a93db51149',
+  'panduan-menulis-cerpen': '1456324504439-367cee3b3c32',
+  'kerangka-novel-30-hari': '1517842645767-c639042777db',
+  'buku-kerja-edit-naskah': '1517971071642-34a2d3ecc9cd',
+  'panduan-memulai-podcast': '1478737270239-2f02b77fc618',
+  'template-cover-podcast': '1589903308904-1010c2294adc',
+  'paket-show-notes-notion': '1590602847861-f357a9332bbc',
+  'kartu-ucapan-ulang-tahun': '1513151233558-d860c5398176',
+  'kartu-lebaran-digital': '1549465220-1a8b9238cd48',
+  'paket-kartu-baby-shower': '1530103862676-de8c9debad1d',
+  'panduan-interview-kerja': '1551836022-d5d88e9218df',
+  'template-peta-karier-3-tahun': '1521737604893-d14cc237f11d',
+  'kelas-negosiasi-gaji': '1552664730-d307ca884978',
+  'paket-surat-resmi-perusahaan': '1450101499163-c8848c66ca85',
+  'template-invoice-dan-kwitansi': '1586281380349-632531db7ed4',
+  'surat-lamaran-dan-portofolio': '1454165804606-c3d57bc86b40',
+  'pola-amigurumi-hewan-lucu': '1595341595379-cf1cb694ea1f',
+  'panduan-rajut-pemula': '1562469162-c17fc5155156',
+  'paket-pola-gantungan-kunci': '1700171518313-5dd219beaaa6',
+  'kelas-makeup-harian': '1596462502278-27bfdc403348',
+  'panduan-contour-warna-kulit': '1487412947147-5cebf100ffc2',
+  'workbook-skema-warna': '1631214540553-ff044a3ff1d4',
 };
 
 function withOfferPhotos(store: ModularStorefront): ModularStorefront {
@@ -3160,6 +4989,9 @@ export const templates: readonly Template[] = [
   resepDapur, atlasNusantara, latihanFisik, kelasBahasa, undanganDigital, aset3d, jurnalKalma, zinePanel,
   bingkaiStok, lisensiBeat, cvPortofolio, tenangMindful, dindingWallpaper, kelasFinansial, gridKerja, potongVideo,
   rutinKulit, denahInterior, ceritaAnak, strategiKonten, stikerCetak, mockupStudio, motifPola, naskahAcara,
+  kebunRumah, kopiRumahan, fotografiDasar, rasiLangit, papanCatur, lembarGuru, naskahFilm, kriyaKayu,
+  aquascape, mejaJahit, gitarPemula, kelasUjian, pustakaIkon, deckSlide, latihTulisan, rumahPet,
+  tajwidMudah, kelasMenulis, podcastKit, kartuUcapan, kelasKarier, suratRapi, benangRajut, riasWajah,
 ].map(template => ({ ...template, demo: () => withOfferPhotos(template.demo()) }));
 
 export function findTemplate(id: string) {

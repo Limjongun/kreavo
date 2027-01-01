@@ -6,7 +6,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
 
-test('Kreavo isolates public and seller routes with fresh D1 data', { timeout: 180_000 }, async t => {
+test('Kreavo isolates public and seller routes with fresh D1 data', { timeout: 240_000 }, async t => {
   const persistence = await mkdtemp(join(tmpdir(), 'kreavo-test-'));
   const wrangler = 'node_modules/wrangler/bin/wrangler.js';
   const config = ['-c', 'wrangler.local.jsonc', '--local', '--persist-to', persistence];
@@ -609,6 +609,30 @@ async function verifyDigitalTemplates({ get, page, post, command, base, pathA, p
     ['mockup-studio', 'mod-palette-bone', 'mod-art-stack'],
     ['motif-pola', 'mod-palette-motif', 'mod-hero-art-pattern'],
     ['naskah-acara', 'mod-palette-panggung', 'mod-hero-art-cards'],
+    ['kebun-rumah', 'mod-palette-kebun', 'mod-hero-art-sprout'],
+    ['kopi-rumahan', 'mod-palette-espresso', 'mod-hero-art-dripper'],
+    ['fotografi-dasar', 'mod-palette-darkroom', 'mod-hero-art-aperture'],
+    ['rasi-langit', 'mod-palette-langit', 'mod-hero-art-constellation'],
+    ['papan-catur', 'mod-palette-catur', 'mod-hero-art-chess'],
+    ['lembar-guru', 'mod-palette-kapur', 'mod-hero-art-chalkboard'],
+    ['naskah-film', 'mod-palette-sinema', 'mod-hero-art-script'],
+    ['kriya-kayu', 'mod-palette-kayu', 'mod-hero-art-plank'],
+    ['aquascape', 'mod-palette-aqua', 'mod-hero-art-tank'],
+    ['meja-jahit', 'mod-palette-atelier', 'mod-hero-art-spool'],
+    ['gitar-pemula', 'mod-palette-sunburst', 'mod-hero-art-fretboard'],
+    ['kelas-ujian', 'mod-palette-ujian', 'mod-hero-art-omr'],
+    ['pustaka-ikon', 'mod-palette-ikon', 'mod-hero-art-icons'],
+    ['deck-slide', 'mod-palette-presentasi', 'mod-hero-art-slides'],
+    ['latih-tulisan', 'mod-palette-tinta', 'mod-hero-art-calligraphy'],
+    ['rumah-pet', 'mod-palette-pet', 'mod-hero-art-paw'],
+    ['tajwid-mudah', 'mod-palette-zamrud', 'mod-hero-art-ornament'],
+    ['kelas-menulis', 'mod-palette-manuskrip', 'mod-hero-art-manuscript'],
+    ['podcast-kit', 'mod-palette-siaran', 'mod-hero-art-mic'],
+    ['kartu-ucapan', 'mod-palette-kartu', 'mod-hero-art-envelope'],
+    ['kelas-karier', 'mod-palette-karier', 'mod-hero-art-ladder'],
+    ['surat-rapi', 'mod-palette-kantor', 'mod-hero-art-stamp'],
+    ['benang-rajut', 'mod-palette-rajut', 'mod-hero-art-yarn'],
+    ['rias-wajah', 'mod-palette-glam', 'mod-hero-art-makeup'],
   ];
   const gallery = await get('/templates');
   assert.equal(gallery.status, 200);
@@ -666,6 +690,16 @@ async function verifyDigitalTemplates({ get, page, post, command, base, pathA, p
   assert.match(bingkai, /mod-hero-immersive.*mod-hero-bg/s);
   const tenang = await (await get('/templates/tenang-mindful')).text();
   assert.match(tenang, /mod-hero-art-bloom/);
+  const papan = await (await get('/templates/papan-catur')).text();
+  assert.match(papan, /mod-hero-art-chess.*mod-chess-board/s);
+  assert.match(papan, /mod-stats mod-tone-blue.*mod-pullquote mod-tone-lime/s);
+  const ikon = await (await get('/templates/pustaka-ikon')).text();
+  assert.match(ikon, /mod-hero-art-icons.*mod-icon-panel/s);
+  assert.match(ikon, /mod-feature[^"]*mod-tone-blue/);
+  const tajwid = await (await get('/templates/tajwid-mudah')).text();
+  assert.match(tajwid, /mod-hero-art-ornament.*mod-orn-panel/s);
+  const rajut = await (await get('/templates/benang-rajut')).text();
+  assert.match(rajut, /mod-hero-art-yarn/);
 
   const editorB = pathB + '/builder';
   const readB = () => JSON.parse(command('d1', 'execute', 'kreavo-local', '--json', '--command', `
