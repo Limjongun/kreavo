@@ -107,7 +107,7 @@ export function SellerLogin({ mode, intent = 'login', error, passwordEnabled = f
   const pageTitle = forgot ? 'Lupa password' : register ? 'Daftar seller' : 'Masuk seller';
   const heading = forgot ? 'Lupa password?' : register ? 'Daftar sebagai seller' : 'Masuk sebagai seller';
   const sub = forgot
-    ? 'Masukkan email yang kamu pakai untuk akun Kreavo.'
+    ? mode === 'google' ? 'Masuk dengan Google, lalu atur password baru dari akun seller.' : 'Masukkan email yang kamu pakai untuk akun Kreavo.'
     : register
       ? 'Buat akun untuk mulai menyiapkan etalase pertamamu.'
       : 'Buka ruang kerja untuk menyiapkan dan mengelola tokomu.';
@@ -119,7 +119,7 @@ export function SellerLogin({ mode, intent = 'login', error, passwordEnabled = f
   const showcaseLead = register
     ? 'Satu akun untuk membuat toko, memilih template Digital Store, dan membagikan tautan ke pelanggan.'
     : forgot
-      ? 'Pemulihan akun di trial memakai email yang sama dengan akun Google-mu — tanpa menunggu tautan email.'
+      ? 'Setelah masuk dengan Google, buka pengaturan password di ruang seller.'
       : 'Masuk untuk melanjutkan menyiapkan etalase, katalog, dan penerbitan tokomu.';
   const generalError = errors.general ?? error;
   const googleLabel = forgot ? 'Pulihkan dengan Google' : register ? 'Daftar dengan Google' : 'Masuk dengan Google';
@@ -174,7 +174,7 @@ export function SellerLogin({ mode, intent = 'login', error, passwordEnabled = f
           <button class="auth-google" type="submit"><span class="auth-google-mark" aria-hidden="true" />{googleLabel}</button>
         </form>}
 
-        {mode === 'google' && passwordEnabled && <div class="auth-divider"><span>{forgot ? 'atau' : 'atau lanjutkan dengan email'}</span></div>}
+        {mode === 'google' && passwordEnabled && !register && !forgot && <div class="auth-divider"><span>atau lanjutkan dengan email</span></div>}
 
         {passwordEnabled && !forgot && !register && <form class="auth-form" method="post" action="/auth/password/login">
           <div class="auth-field">
@@ -199,7 +199,7 @@ export function SellerLogin({ mode, intent = 'login', error, passwordEnabled = f
           <button class="auth-submit" type="submit">Masuk ke ruang seller <span aria-hidden="true">→</span></button>
         </form>}
 
-        {passwordEnabled && register && <form class="auth-form" method="post" action="/auth/password/register">
+        {mode === 'local' && register && <form class="auth-form" method="post" action="/auth/password/register">
           <div class="auth-field">
             <label for="auth-name">Nama lengkap</label>
             <input id="auth-name" name="name" type="text" autocomplete="name" required minLength={2} maxLength={80}
@@ -212,9 +212,7 @@ export function SellerLogin({ mode, intent = 'login', error, passwordEnabled = f
             <input id="auth-email" name="email" type="email" inputmode="email" autocomplete="email" autocapitalize="none" spellcheck={false}
               required maxLength={254} value={values.email ?? ''} placeholder="nama@email.com"
               aria-invalid={Boolean(errors.email)} aria-describedby={errors.email ? 'auth-error-email' : undefined} />
-            {errors.email
-              ? <span class="field-error" id="auth-error-email">{errors.email}</span>
-              : mode === 'google' && <small class="auth-hint">Gunakan email yang diundang ke trial.</small>}
+            {errors.email && <span class="field-error" id="auth-error-email">{errors.email}</span>}
           </div>
           <div class="auth-field">
             <label for="auth-password">Password</label>
@@ -251,7 +249,7 @@ export function SellerLogin({ mode, intent = 'login', error, passwordEnabled = f
           <button class="auth-submit" type="submit">Buat akun seller <span aria-hidden="true">→</span></button>
         </form>}
 
-        {passwordEnabled && forgot && <form class="auth-form" method="post" action="/auth/password/forgot">
+        {mode === 'local' && forgot && <form class="auth-form" method="post" action="/auth/password/forgot">
           <div class="auth-field">
             <label for="auth-email">Email</label>
             <input id="auth-email" name="email" type="email" inputmode="email" autocomplete="email" autocapitalize="none" spellcheck={false}
@@ -260,9 +258,7 @@ export function SellerLogin({ mode, intent = 'login', error, passwordEnabled = f
             {errors.email && <span class="field-error" id="auth-error-email">{errors.email}</span>}
           </div>
           <button class="auth-submit" type="submit">Lanjutkan <span aria-hidden="true">→</span></button>
-          <p class="auth-legal">{mode === 'google'
-            ? 'Kami tidak mengirim email reset di trial. Jika akun terdaftar, kamu bisa langsung memulihkan akses lewat Google dengan email yang sama.'
-            : 'Kami tidak mengirim email reset di lingkungan lokal. Gunakan akun uji di halaman masuk atau hubungi pengelola.'}</p>
+          <p class="auth-legal">Untuk memulihkan akses lokal, gunakan akun uji di halaman masuk atau hubungi pengelola.</p>
         </form>}
 
         {mode === 'local' && !forgot && <>
@@ -286,6 +282,32 @@ export function SellerLogin({ mode, intent = 'login', error, passwordEnabled = f
       </section>
     </main>
   </AuthShell>;
+}
+
+export function SellerPasswordPage({ email, saved = false, errors = {} }: {
+  email: string | null; saved?: boolean; errors?: AuthErrors;
+}) {
+  return <SellerLayout title="Pengaturan password" signedIn>
+    <section class="seller-panel editor-panel" aria-labelledby="password-heading">
+      <h1 id="password-heading">Pengaturan password</h1>
+      <a class="quiet-link" href="/seller">Kembali ke ruang seller</a>
+      {email ? <>
+        <p>Atur password untuk <strong>{email}</strong>.</p>
+        {saved && <p class="seller-feedback is-success" role="status">Password sudah disimpan.</p>}
+        {errors.general && <p class="seller-feedback is-error" role="alert">{errors.general}</p>}
+        <form class="seller-form" method="post" action="/seller/account/password">
+          {(['password', 'confirm'] as const).map(field => <div class="seller-field">
+            <label for={'seller-new-' + field}>{field === 'password' ? 'Password baru' : 'Konfirmasi password'}</label>
+            <input id={'seller-new-' + field} name={field} type="password" autocomplete="new-password"
+              minLength={8} maxLength={128} required aria-invalid={Boolean(errors[field])}
+              aria-describedby={errors[field] ? 'seller-error-' + field : undefined} />
+            {errors[field] && <span class="field-error" id={'seller-error-' + field}>{errors[field]}</span>}
+          </div>)}
+          <div><button class="button button-lime" type="submit">Simpan password</button></div>
+        </form>
+      </> : <p>Keluar, lalu masuk dengan akun Google yang terdaftar untuk mengatur password.</p>}
+    </section>
+  </SellerLayout>;
 }
 
 export function FieldError({ field, errors }: { field: keyof FormValues; errors: FormErrors }) {

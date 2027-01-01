@@ -3,6 +3,7 @@ import type { OfferSummary } from '../../../../packages/contracts/storefront';
 import type { SitePage } from '../../../../packages/contracts/site-builder';
 import { SiteContent } from '../stores/site-view';
 import { StorefrontContent } from '../stores/view';
+import type { SellerAuthMethod } from './identity';
 import { publicationChecks, type PublicationRevision } from './publication';
 import { canEditStore, type SellerStore } from './stores';
 import { FieldError, ModeChoices, SellerLayout, storeModes, type FormErrors, type FormValues } from './view';
@@ -183,16 +184,20 @@ export function StorePreview({ store, offers, mobile, page, offer }: {
   </Workspace>;
 }
 
-export function SellerAccount({ store, expiresAt, local }: { store: SellerStore; expiresAt: number; local: boolean }) {
+export function SellerAccount({ store, expiresAt, method }: {
+  store: SellerStore; expiresAt: number; method: SellerAuthMethod;
+}) {
+  const labels = { local: 'Akun uji lokal', google: 'Google', password: 'Email dan password' };
   return <Workspace store={store} current="account">
     <PageTitle title="Akun seller" description="Informasi akun dan sesi yang sedang kamu gunakan." />
     <section class="seller-panel" aria-labelledby="account-status">
       <h2 id="account-status">Sesi masuk</h2>
       <dl class="store-facts">
-        <div><dt>Metode masuk</dt><dd>{local ? 'Akun uji lokal' : 'Google'}</dd></div>
+        <div><dt>Metode masuk</dt><dd>{labels[method]}</dd></div>
         <div><dt>Peran</dt><dd>Pemilik toko</dd></div>
         <div><dt>Berlaku sampai</dt><dd>{dateTime.format(expiresAt * 1000)} WIB</dd></div>
       </dl>
+      {method !== 'local' && <a class="quiet-link" href="/seller/account/password">Pengaturan password</a>}
     </section>
   </Workspace>;
 }

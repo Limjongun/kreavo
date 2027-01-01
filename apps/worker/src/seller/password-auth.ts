@@ -1,3 +1,5 @@
+import { googleIssuer } from './identity';
+
 const PASSWORD_ISSUER = 'urn:kreavo:password';
 const HASH_SCHEME = 'pbkdf2-sha256';
 const ITERATIONS = 100_000;
@@ -78,16 +80,19 @@ export type PasswordAccount = {
   status: 'ACTIVE' | 'SUSPENDED';
 };
 
-export async function findPasswordAccount(db: D1Database, email: string) {
+async function findPasswordAccount(db: D1Database, email: string, local: boolean) {
   return db.prepare(`
     SELECT c.user_id AS userId, c.email, c.name, c.password_hash AS passwordHash, u.status
     FROM seller_credentials AS c
     JOIN users AS u ON u.id = c.user_id
-    WHERE c.email = ?
-  `).bind(email).first<PasswordAccount>();
+    WHERE c.email = ? AND (? = 1 OR (c.verified_at IS NOT NULL AND EXISTS (
+      SELECT 1 FROM seller_identities AS i
+      WHERE i.user_id = c.user_id AND i.issuer = ? AND i.email = c.email
+    )))
+  `).bind(email, Number(local), googleIssuer).first<PasswordAccount>();
 }
 
-export async function registerPasswordAccount(db: D1Database, input: { name: string; email: string; password: string; terms: string }) {
+export async function registerLocalPasswordAccount(db: D1Database, input: { name: string; email: string; password: string; terms: string }) {
   const existing = await db.prepare(`
     SELECT 1 AS found FROM seller_credentials WHERE email = ?
     UNION ALL
@@ -110,7 +115,45 @@ export async function registerPasswordAccount(db: D1Database, input: { name: str
   } catch {
     return { ok: false as const, reason: 'exists' as const };
   }
-  return { ok: true as const, userId };
+  return { ok: true as const, userId, passwordHash };
+}
+
+export async function verifiedPasswordEmail(db: D1Database, userId: string) {
+  const identity = await db.prepare(`
+    SELECT email FROM seller_identities WHERE user_id = ? AND issuer = ? AND email IS NOT NULL
+  `).bind(userId, googleIssuer).first<{ email: string }>();
+  return identity?.email ?? null;
+}
+
+export async function setVerifiedPassword(db: D1Database, userId: string, email: string, password: string) {
+  const passwordHash = await hashPassword(password);
+  const verifiedOwner = `
+    SELECT 1 FROM seller_identities AS i JOIN users AS u ON u.id = i.user_id
+    WHERE i.user_id = ? AND i.issuer = ? AND i.email = ? AND u.status = 'ACTIVE'
+  `;
+  const savedPassword = `
+    SELECT 1 FROM seller_credentials WHERE user_id = ? AND password_hash = ? AND verified_at IS NOT NULL
+  `;
+  const [, saved] = await db.batch([
+    // Release an obsolete password credential without reassigning its workspace or identity.
+    db.prepare(`
+      DELETE FROM seller_credentials WHERE email = ? AND user_id <> ? AND verified_at IS NULL
+        AND EXISTS (${verifiedOwner})
+    `).bind(email, userId, userId, googleIssuer, email),
+    db.prepare(`
+      INSERT INTO seller_credentials (user_id, email, name, password_hash, verified_at)
+      SELECT ?, ?, 'Seller Kreavo', ?, unixepoch() WHERE EXISTS (${verifiedOwner})
+      ON CONFLICT (user_id) DO UPDATE SET email = excluded.email, password_hash = excluded.password_hash,
+        verified_at = excluded.verified_at, updated_at = unixepoch()
+    `).bind(userId, email, passwordHash, userId, googleIssuer, email),
+    db.prepare(`
+      DELETE FROM seller_sessions WHERE user_id = ? AND auth_method = 'password' AND EXISTS (${savedPassword})
+    `).bind(userId, userId, passwordHash),
+    db.prepare(`
+      DELETE FROM seller_password_attempts WHERE email = ? AND EXISTS (${savedPassword})
+    `).bind(email, userId, passwordHash),
+  ]);
+  return saved.meta.changes === 1;
 }
 
 async function loginAllowed(db: D1Database, email: string) {
@@ -133,18 +176,18 @@ async function clearLoginFailures(db: D1Database, email: string) {
 }
 
 export type PasswordLoginResult =
-  | { status: 'ok'; userId: string }
+  | { status: 'ok'; userId: string; passwordHash: string }
   | { status: 'invalid' }
   | { status: 'throttled' };
 
-export async function authenticatePassword(db: D1Database, email: string, password: string): Promise<PasswordLoginResult> {
+export async function authenticatePassword(db: D1Database, email: string, password: string, local: boolean): Promise<PasswordLoginResult> {
   if (!await loginAllowed(db, email)) return { status: 'throttled' };
-  const account = await findPasswordAccount(db, email);
+  const account = await findPasswordAccount(db, email, local);
   const valid = account ? await verifyPassword(password, account.passwordHash) : await dummyVerify(password);
   if (!account || !valid || account.status !== 'ACTIVE') {
     await recordLoginFailure(db, email);
     return { status: 'invalid' };
   }
   await clearLoginFailures(db, email);
-  return { status: 'ok', userId: account.userId };
+  return { status: 'ok', userId: account.userId, passwordHash: account.passwordHash };
 }

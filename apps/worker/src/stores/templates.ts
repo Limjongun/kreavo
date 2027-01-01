@@ -1379,10 +1379,66 @@ function withOfferPhotos(store: ModularStorefront): ModularStorefront {
   };
 }
 
+function sellerAction(link: string) {
+  return link.startsWith('page:')
+    ? { buttonLabel: 'Lihat halaman', buttonLink: link }
+    : { buttonLabel: '', buttonLink: '' };
+}
+
+function sellerBlock(block: SiteBlock, profile: { title: string; description: string }): SiteBlock {
+  switch (block.type) {
+    case 'hero':
+      return { ...block, props: {
+        ...blockLibrary.hero.defaults, ...sellerAction(block.props.buttonLink),
+        title: profile.title, body: profile.description, layout: block.props.layout,
+        artwork: block.props.artwork === 'photo' ? 'stack' : block.props.artwork,
+      } };
+    case 'catalog':
+      return { ...block, props: { ...block.props, title: blockLibrary.catalog.defaults.title, body: '' } };
+    case 'text':
+      return { ...block, props: {
+        ...blockLibrary.text.defaults, body: profile.description || blockLibrary.text.defaults.body,
+        tone: block.props.tone, align: block.props.align,
+      }, visible: block.visible && Boolean(profile.description) };
+    case 'contact':
+      return { ...block, props: { ...blockLibrary.contact.defaults } };
+    case 'feature':
+      return { ...block, props: { ...blockLibrary.feature.defaults, tone: block.props.tone, layout: block.props.layout }, visible: false };
+    case 'faq':
+      return { ...block, props: { ...blockLibrary.faq.defaults }, visible: false };
+    case 'steps':
+      return { ...block, props: { ...blockLibrary.steps.defaults, style: block.props.style, items: [] }, visible: false };
+    case 'perks':
+      return { ...block, props: { ...blockLibrary.perks.defaults, style: block.props.style, columns: block.props.columns, items: [] }, visible: false };
+    case 'testimonials':
+      return { ...block, props: { ...blockLibrary.testimonials.defaults, tone: block.props.tone, items: [] }, visible: false };
+    case 'spotlight':
+      return { ...block, props: { ...blockLibrary.spotlight.defaults, tone: block.props.tone, features: [] }, visible: false };
+    case 'gallery':
+      return { ...block, props: { ...blockLibrary.gallery.defaults, style: block.props.style, items: [] }, visible: false };
+    case 'stats':
+      return { ...block, props: { ...blockLibrary.stats.defaults, tone: block.props.tone, items: [] }, visible: false };
+  }
+}
+
+function sellerPreset(site: StoreSite, profile: { title: string; description: string }): StoreSite {
+  return {
+    ...site,
+    announcement: undefined,
+    header: { ...site.header, brand: '', ...sellerAction(site.header.buttonLink) },
+    footer: { ...site.footer, title: '', body: '', email: '', ...sellerAction(site.footer.buttonLink) },
+    pages: site.pages.map(page => ({ ...page, blocks: page.blocks.map(block => sellerBlock(block, profile)) })),
+  };
+}
+
 export const templates: readonly Template[] = [
   digitalStore, kelasKreator, studioArsip, tokoPreset, vaultAudio, lembarNotion, sprintKit, lingkar,
   arenaAkun, rakBuku, kanvasTemplat, notionRapi, hurufSupply, grainPreset, toolboxLisensi, kodekVoucher, promptLab,
-].map(template => ({ ...template, demo: () => withOfferPhotos(template.demo()) }));
+].map(template => ({
+  ...template,
+  create: profile => sellerPreset(template.create(profile), profile),
+  demo: () => withOfferPhotos(template.demo()),
+}));
 
 export function findTemplate(id: string) {
   return templates.find(item => item.id === id);

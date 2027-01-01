@@ -6,6 +6,11 @@ const trialCookie = '__Host-kreavo-seller';
 const sessionLifetime = 8 * 60 * 60;
 const rememberedLifetime = 30 * 24 * 60 * 60;
 const opaquePattern = /^[a-f0-9]{64}$/;
+export const googleIssuer = 'https://accounts.google.com';
+
+export type SellerAuthMethod = 'local' | 'google' | 'password';
+type SessionProof = { method: 'local' | 'google' } |
+  { method: 'password'; hash: string; remember: boolean };
 
 export const personas = {
   'seller-a': 'Seller A',
@@ -42,30 +47,38 @@ export async function currentUser(c: RequestContext) {
   const hash = await sessionHash(c);
   if (!hash) return null;
   return c.env.DB.prepare(`
-    SELECT u.id, s.expires_at AS expiresAt FROM seller_sessions AS s
+    SELECT u.id, s.expires_at AS expiresAt, s.auth_method AS method FROM seller_sessions AS s
     JOIN users AS u ON u.id = s.user_id
     WHERE s.token_hash = ? AND s.expires_at > unixepoch() AND u.status = 'ACTIVE'
-  `).bind(hash).first<{ id: string; expiresAt: number }>();
+      AND (s.auth_method IN ('google', 'password') OR (s.auth_method = 'local' AND ? = 1))
+  `).bind(hash, Number(isLocal(c))).first<{ id: string; expiresAt: number; method: SellerAuthMethod }>();
 }
 
-export async function createSession(c: RequestContext, userId: string, remember = false) {
+export async function createSession(c: RequestContext, userId: string, proof: SessionProof) {
   const token = randomToken();
   const [previous, hash] = await Promise.all([sessionHash(c), digestHex(token)]);
   const db = c.env.DB;
-  const lifetime = remember ? rememberedLifetime : sessionLifetime;
+  const lifetime = proof.method === 'password' && proof.remember ? rememberedLifetime : sessionLifetime;
+  const passwordHash = proof.method === 'password' ? proof.hash : null;
   const result = await db.batch([
-    db.prepare('DELETE FROM seller_sessions WHERE token_hash = ?').bind(previous),
+    db.prepare(`
+      INSERT INTO seller_sessions (token_hash, user_id, expires_at, auth_method)
+      SELECT ?, id, unixepoch() + ?, ? FROM users WHERE id = ? AND status = 'ACTIVE'
+        AND (? IS NULL OR EXISTS (
+          SELECT 1 FROM seller_credentials WHERE user_id = users.id AND password_hash = ?
+        ))
+    `).bind(hash, lifetime, proof.method, userId, passwordHash, passwordHash),
+    db.prepare(`
+      DELETE FROM seller_sessions WHERE token_hash = ?
+        AND EXISTS (SELECT 1 FROM seller_sessions WHERE token_hash = ?)
+    `).bind(previous, hash),
     db.prepare(`
       DELETE FROM seller_sessions WHERE token_hash IN (
         SELECT token_hash FROM seller_sessions WHERE expires_at <= unixepoch() ORDER BY expires_at LIMIT 25
       )
     `),
-    db.prepare(`
-      INSERT INTO seller_sessions (token_hash, user_id, expires_at)
-      SELECT ?, id, unixepoch() + ? FROM users WHERE id = ? AND status = 'ACTIVE'
-    `).bind(hash, lifetime, userId),
   ]);
-  if (result[2].meta.changes !== 1) return false;
+  if (result[0].meta.changes !== 1) return false;
   setCookie(c, sessionCookie(c), token, { ...cookieOptions(c), maxAge: lifetime });
   return true;
 }
@@ -98,48 +111,15 @@ export async function resolveIdentity(db: D1Database, issuer: string, subject: s
   return result[2].results[0] ?? null;
 }
 
-/**
- * Resolves a verified Google identity. If a password account already uses the
- * same verified email, the Google identity is attached to that account so both
- * login methods reach the same seller workspace.
- */
-export async function resolveGoogleIdentity(db: D1Database, issuer: string, subject: string, email: string) {
-  const existing = await db.prepare(`
-    SELECT u.id FROM seller_identities AS i
-    JOIN users AS u ON u.id = i.user_id
-    WHERE i.issuer = ? AND i.subject = ? AND u.status = 'ACTIVE'
-  `).bind(issuer, subject).first<{ id: string }>();
-
-  let userId = existing?.id ?? null;
-  if (!userId) {
-    const credential = await db.prepare(`
-      SELECT c.user_id AS id, u.status FROM seller_credentials AS c
-      JOIN users AS u ON u.id = c.user_id
-      WHERE c.email = ?
-    `).bind(email).first<{ id: string; status: string }>();
-    if (credential) {
-      if (credential.status !== 'ACTIVE') return null;
-      await db.prepare(`
-        INSERT INTO seller_identities (issuer, subject, user_id)
-        SELECT ?, ?, id FROM users WHERE id = ? AND status = 'ACTIVE'
-        ON CONFLICT (issuer, subject) DO NOTHING
-      `).bind(issuer, subject, credential.id).run();
-      userId = credential.id;
-    } else {
-      const created = await resolveIdentity(db, issuer, subject);
-      userId = created?.id ?? null;
-    }
-  }
-  if (!userId) return null;
-
-  // Remember the verified email on the identity so password registration can detect it later.
+export async function resolveGoogleIdentity(db: D1Database, subject: string, email: string) {
+  const user = await resolveIdentity(db, googleIssuer, subject);
+  if (!user) return null;
   await db.prepare(`
-    UPDATE seller_identities SET email = ?
-    WHERE issuer = ? AND subject = ? AND email IS NULL
-      AND NOT EXISTS (
-        SELECT 1 FROM seller_identities AS other
-        WHERE other.email = ? AND (other.issuer <> ? OR other.subject <> ?)
-      )
-  `).bind(email, issuer, subject, email, issuer, subject).run();
-  return { id: userId };
+    UPDATE seller_identities SET email = CASE WHEN EXISTS (
+      SELECT 1 FROM seller_identities AS other
+      WHERE other.email = ? AND (other.issuer <> ? OR other.subject <> ?)
+    ) THEN NULL ELSE ? END
+    WHERE issuer = ? AND subject = ? AND user_id = ?
+  `).bind(email, googleIssuer, subject, email, googleIssuer, subject, user.id).run();
+  return user;
 }

@@ -11,9 +11,9 @@ import { TemplateBuilder, TemplateGalleryPage } from './builder';
 import { authIntent, googleConfig, googleFlowCookie, googleFlowOptions, readGoogleFlow, startGoogle, verifyGoogleCode } from './google';
 import { createSession, currentUser, endSession, isLocal, resolveGoogleIdentity, resolveIdentity } from './identity';
 import { hasSellerInvite, inviteEmails } from './invites';
-import { authenticatePassword, registerPasswordAccount } from './password-auth';
+import { authenticatePassword, registerLocalPasswordAccount, setVerifiedPassword, verifiedPasswordEmail } from './password-auth';
 import { canEditStore, createStore, draftForm, ownedStore, saveDraft, storeForm, trialTerms, writeDraft } from './stores';
-import { CreateStorePage, SellerLogin, type AuthErrors, type AuthIntent, type AuthValues, type FormErrors, type FormValues } from './view';
+import { CreateStorePage, SellerLogin, SellerPasswordPage, type AuthErrors, type AuthIntent, type AuthValues, type FormErrors, type FormValues } from './view';
 import { historyCursor, listRevisions, publishDraft, publishForm, restoreForm, restoreRevision } from './publication';
 import { EditStorePage, PublishPage, RevisionHistory, SellerAccount, SellerDashboard, StorePreview } from './workbench';
 
@@ -68,6 +68,12 @@ const passwordInput = z.string()
   .min(8, 'Password minimal 8 karakter.')
   .max(128, 'Password maksimal 128 karakter.')
   .refine(value => /[A-Za-z]/.test(value) && /\d/.test(value), { message: 'Password harus berisi huruf dan angka.' });
+const changePasswordInput = z.strictObject({
+  password: passwordInput,
+  confirm: z.string().max(128),
+}).refine(input => input.password === input.confirm, {
+  message: 'Konfirmasi password belum sama.', path: ['confirm'],
+});
 const registerInput = z.strictObject({
   name: z.preprocess(
     value => typeof value === 'string' ? value.trim() : value,
@@ -190,26 +196,27 @@ seller.post('/auth/local', formLimit, async c => {
   const parsed = localForm.safeParse(await c.req.parseBody({ all: true }));
   if (!parsed.success) return c.html(<SellerLogin mode={mode} passwordEnabled={passwordEnabled} error="Pilih akun uji yang tersedia." />, 422);
   const user = await resolveIdentity(c.env.DB, 'urn:kreavo:local', parsed.data.persona);
-  return user && await createSession(c, user.id) ? c.redirect('/seller', 303) : c.text('Akses ditolak.', 403);
+  return user && await createSession(c, user.id, { method: 'local' }) ? c.redirect('/seller', 303) : c.text('Akses ditolak.', 403);
 });
 
 seller.post('/auth/password/register', formLimit, async c => {
   if (await currentUser(c)) return c.redirect('/seller', 303);
   const { mode, passwordEnabled } = authMode(c);
+  if (!isLocal(c)) {
+    return c.html(<SellerLogin mode={mode} intent="register" passwordEnabled={passwordEnabled}
+      error="Daftar dengan Google terlebih dahulu. Setelah masuk, atur password di pengaturan akun." />, 403);
+  }
   const body = await c.req.parseBody({ all: true }) as Record<string, unknown>;
   const values = authValues(body);
   const parsed = registerInput.safeParse(body);
   const render = (errors: AuthErrors, status: 409 | 422 | 500 = 422) =>
     c.html(<SellerLogin mode={mode} intent="register" passwordEnabled={passwordEnabled} values={values} errors={errors} />, status);
   if (!parsed.success) return render(authErrors(parsed.error));
-  if (!await emailAllowed(c, parsed.data.email)) {
-    return render({ email: 'Email ini belum terdaftar di trial. Gunakan email yang diundang atau daftar dengan Google.' });
-  }
-  const created = await registerPasswordAccount(c.env.DB, {
+  const created = await registerLocalPasswordAccount(c.env.DB, {
     name: parsed.data.name, email: parsed.data.email, password: parsed.data.password, terms: parsed.data.terms,
   });
   if (!created.ok) return render({ email: 'Email ini sudah terdaftar. Silakan masuk dengan email tersebut.' }, 409);
-  if (!await createSession(c, created.userId, parsed.data.remember === '1')) {
+  if (!await createSession(c, created.userId, { method: 'password', hash: created.passwordHash, remember: parsed.data.remember === '1' })) {
     return render({ general: 'Akun belum bisa dibuat. Coba lagi beberapa saat lagi.' }, 500);
   }
   return c.redirect('/seller', 303);
@@ -224,10 +231,10 @@ seller.post('/auth/password/login', formLimit, async c => {
     c.html(<SellerLogin mode={mode} intent="login" passwordEnabled={passwordEnabled} values={values} errors={errors} />, status);
   if (!parsed.success) return render(authErrors(parsed.error));
   if (!await emailAllowed(c, parsed.data.email)) return render({ general: 'Email atau password salah.' }, 401);
-  const result = await authenticatePassword(c.env.DB, parsed.data.email, parsed.data.password);
+  const result = await authenticatePassword(c.env.DB, parsed.data.email, parsed.data.password, isLocal(c));
   if (result.status === 'throttled') return render({ general: 'Terlalu banyak percobaan masuk. Coba lagi dalam 15 menit.' }, 429);
   if (result.status === 'invalid') return render({ general: 'Email atau password salah.' }, 401);
-  if (!await createSession(c, result.userId, parsed.data.remember === '1')) {
+  if (!await createSession(c, result.userId, { method: 'password', hash: result.passwordHash, remember: parsed.data.remember === '1' })) {
     return render({ general: 'Sesi belum bisa dibuat. Coba lagi beberapa saat lagi.' }, 500);
   }
   return c.redirect('/seller', 303);
@@ -249,8 +256,29 @@ seller.post('/auth/password/forgot', formLimit, async c => {
   }
   return c.html(<SellerLogin mode={mode} view="forgot" passwordEnabled={passwordEnabled} values={values}
     notice={mode === 'google'
-      ? 'Jika email tersebut terdaftar, gunakan tombol Google dengan email yang sama untuk memulihkan akses. Akun tanpa akses Google dapat meminta reset password ke pengelola trial.'
+      ? 'Masuk dengan Google. Setelah masuk, atur password baru di pengaturan akun.'
       : 'Jika akun tersebut ada, hubungi pengelola untuk reset password. Di lingkungan lokal, gunakan akun uji Seller A atau Seller B.'} />);
+});
+
+seller.get('/seller/account/password', async c => {
+  const user = await currentUser(c);
+  if (!user) return c.redirect('/seller/login', 303);
+  const email = user.method === 'google' ? await verifiedPasswordEmail(c.env.DB, user.id) : null;
+  const eligibleEmail = email && await emailAllowed(c, email) ? email : null;
+  return c.html(<SellerPasswordPage email={eligibleEmail} saved={Boolean(eligibleEmail) && c.req.query('saved') === '1'} />);
+});
+
+seller.post('/seller/account/password', formLimit, async c => {
+  const user = await currentUser(c);
+  if (!user) return c.redirect('/seller/login', 303);
+  const email = user.method === 'google' ? await verifiedPasswordEmail(c.env.DB, user.id) : null;
+  if (!email || !await emailAllowed(c, email)) return c.html(<SellerPasswordPage email={null} />, 403);
+  const input = changePasswordInput.safeParse(await c.req.parseBody({ all: true }));
+  if (!input.success) return c.html(<SellerPasswordPage email={email} errors={authErrors(input.error)} />, 422);
+  if (!await setVerifiedPassword(c.env.DB, user.id, email, input.data.password)) {
+    return c.html(<SellerPasswordPage email={null} />, 403);
+  }
+  return c.redirect('/seller/account/password?saved=1', 303);
 });
 
 seller.post('/auth/google/start', formLimit, async c => {
@@ -287,9 +315,9 @@ seller.get('/auth/google/callback', async c => {
     }
     return c.redirect(entry + '?login=failed', 303);
   }
-  const user = await resolveGoogleIdentity(c.env.DB, identity.issuer, identity.subject, identity.email);
+  const user = await resolveGoogleIdentity(c.env.DB, identity.subject, identity.email);
   if (!user) return c.redirect(entry + '?login=denied', 303);
-  if (!await createSession(c, user.id)) return c.redirect(entry + '?login=failed', 303);
+  if (!await createSession(c, user.id, { method: 'google' })) return c.redirect(entry + '?login=failed', 303);
   return c.redirect('/seller', 303);
 });
 
@@ -399,7 +427,7 @@ seller.get('/seller/stores/:id/preview', requireStore, async c => {
 });
 
 seller.get('/seller/stores/:id/account', requireStore, c => c.html(<SellerAccount
-  store={c.get('sellerStore')} expiresAt={c.get('sellerUser').expiresAt} local={isLocal(c)}
+  store={c.get('sellerStore')} expiresAt={c.get('sellerUser').expiresAt} method={c.get('sellerUser').method}
 />));
 
 seller.get('/seller/stores/:id/publish', requireStore, c => c.html(<PublishPage store={c.get('sellerStore')}

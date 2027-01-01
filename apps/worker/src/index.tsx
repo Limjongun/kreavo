@@ -52,7 +52,14 @@ app.get('/api/v1/health', c => c.json({
 
 app.get('/api/v1/ready', async c => {
   await c.env.DB.prepare(`
-    SELECT (SELECT id FROM stores LIMIT 1), (SELECT token_hash FROM seller_sessions LIMIT 1)
+    SELECT
+      (SELECT id FROM stores LIMIT 1),
+      (SELECT auth_method FROM seller_sessions LIMIT 1),
+      (SELECT email FROM seller_identities LIMIT 1),
+      (SELECT verified_at FROM seller_credentials LIMIT 1),
+      (SELECT attempted_at FROM seller_password_attempts LIMIT 1),
+      (SELECT email FROM seller_invites LIMIT 1),
+      (SELECT image_url FROM offers LIMIT 1)
   `).first();
   return c.json({ data: { status: 'ready', database: 'ready' }, requestId: c.get('requestId') });
 });

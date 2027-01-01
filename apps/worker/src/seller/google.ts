@@ -1,9 +1,8 @@
 import { createRemoteJWKSet, jwtVerify } from 'jose';
 import { z } from 'zod';
 import type { RequestContext } from '../env';
-import { randomToken } from './identity';
+import { googleIssuer as issuer, randomToken } from './identity';
 
-const issuer = 'https://accounts.google.com';
 const keys = createRemoteJWKSet(new URL('https://www.googleapis.com/oauth2/v3/certs'), { timeoutDuration: 5000 });
 
 export const googleFlowCookie = '__Host-kreavo-oauth';
@@ -60,7 +59,7 @@ export function readGoogleFlow(cookie: string | false | undefined, state: string
 }
 
 export type GoogleVerifyResult =
-  | { ok: true; issuer: string; subject: string; email: string }
+  | { ok: true; subject: string; email: string }
   | { ok: false; reason: 'failed' }
   | { ok: false; reason: 'not_allowed'; email: string };
 
@@ -92,5 +91,5 @@ export async function verifyGoogleCode(config: GoogleConfig, flow: GoogleFlow, c
   }
   const email = payload.email.trim().toLowerCase();
   if (!config.allowlist.has(email)) return { ok: false, reason: 'not_allowed', email };
-  return { ok: true, issuer, subject: payload.sub, email };
+  return { ok: true, subject: payload.sub, email };
 }
